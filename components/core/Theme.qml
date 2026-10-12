@@ -27,24 +27,29 @@ Singleton {
     readonly property int netToggleW: 36
     readonly property int netToggleH: 20
     readonly property int netKnob: 14
-    readonly property int netFocusInset: 4
-    readonly property int netFocusInsetY: 1
-    readonly property int netFocusMarkX: 7
-    readonly property int netFocusMarkW: 3
-    readonly property int netFocusMarkH: netRowH / 2 - 1
-    readonly property color netFocusFill: chip
+    readonly property int selInset: 4
+    readonly property int selGap: 2
+    readonly property color selFill: Qt.rgba(1, 1, 1, 0.06)
+    readonly property int selDuration: feedbackDuration
+    readonly property int markX: 7
+    readonly property int markW: 3
+    readonly property int markH: 11
+    readonly property real markY: 0.5
+    readonly property int markCapH: 12
+    readonly property int markCapY: -1
+    readonly property int rowTextY: 0
     readonly property color bg: "#000000"
     readonly property color fg: "#ffffff"
     readonly property color chip: "#1c1c1e"
     readonly property color tile: "#2c2c2e"
     readonly property color accent: "#f2b8e2"
     readonly property color red: "#e5534b"
+    readonly property color green: "#34c759"
+    readonly property string passChar: "∙"
 
     readonly property int listGap: 6
     readonly property int rowX: 18
     readonly property int rowR: 14
-    readonly property int markW: 3
-    readonly property int markX: 5
     readonly property int fsXS: 10
     readonly property int fsS: 11
     readonly property int fsM: 12
@@ -95,12 +100,6 @@ Singleton {
     readonly property int launchIconRadius: 7
     readonly property int launchIconBorderWidth: 1
     readonly property real launchIconSelectedScale: 1.02
-    readonly property int launchSelectionX: 4
-    readonly property int launchSelectionRight: 4
-    readonly property int launchSelectionH: rowH - 2
-    readonly property int launchSelectionRadius: launchSelectionH / 2
-    readonly property color launchSelectionFill: Qt.rgba(1, 1, 1, 0.06)
-    readonly property int launchSelectionDuration: feedbackDuration
     readonly property color launchIconFill: Qt.rgba(chip.r, chip.g, chip.b, 0.36)
     readonly property color launchIconSelectedFill: chip
     readonly property color launchIconBorder: Qt.rgba(1, 1, 1, 0.16)
@@ -115,19 +114,26 @@ Singleton {
     readonly property int pwN: 5
     readonly property int powerW: pwW * pwN + pwGap * (pwN - 1) + pwPad * 2
 
-    readonly property int wallPad: 14
-    readonly property int thumbW: 120
-    readonly property int thumbH: 68
-    readonly property int thumbGap: 16
+    readonly property int wallPad: 16
+    readonly property int thumbW: 132
+    readonly property int thumbH: 75
+    readonly property int thumbGap: 12
+    readonly property int wallFocusGap: 7
     readonly property int wallN: 5
-    readonly property int wallPreload: 3
-    readonly property int wallTrackH: thumbH + 20
-    readonly property int wallRadius: 8
-    readonly property int wallRing: 2
+    readonly property int wallPreload: 5
+    readonly property int wallTrackH: thumbH + 22
+    readonly property int wallRadius: 9
+    readonly property int wallRing: 1
+    readonly property int wallBleed: 1
+    readonly property int wallVelocity: 600
+    readonly property int wallCatchup: 20
+    readonly property int wallRepeat: 70
+    readonly property int wallRetries: 2
+    readonly property int wallEasing: 400
     readonly property int wallSourceW: thumbW * 2
     readonly property int wallSourceH: thumbH * 2
     readonly property real wallFocusScale: 1.15
-    readonly property int wallW: thumbW * wallN + thumbGap * (wallN - 1) + wallPad * 2
+    readonly property int wallW: thumbW * wallN + thumbGap * (wallN - 1) + wallFocusGap * 2 + wallPad * 2
 
     readonly property int authW: 380
     readonly property int authPad: 16
@@ -184,12 +190,13 @@ Singleton {
     readonly property int noteBatGap: 1
     readonly property color noteBatNubColor: fg
     readonly property int noteBatBorder: 1
+    readonly property real noteSigScale: 0.8
     readonly property int noteBatRadius: 3
     readonly property int noteBatBoltW: 4
     readonly property int noteBatBoltH: 6
     readonly property color batRed: "#ff3b30"
     readonly property color batYellow: "#ffcc00"
-    readonly property color batGreen: "#34c759"
+    readonly property color batGreen: green
     readonly property int clockGap: 4
     readonly property int rowGap: 8
     readonly property int idlePopDuration: speed
@@ -246,8 +253,8 @@ Singleton {
     readonly property int authBtnGap: 8
     readonly property int authGlyph: 16
     readonly property int authIconR: authFieldR - 2
-    readonly property int authFieldIconX: 12
-    readonly property int authFieldTextX: 40
+    readonly property int authFieldIconX: 6
+    readonly property int authFieldTextX: 34
     readonly property int authFieldTextPad: 52
     readonly property int authBtnPadX: 28
     readonly property real authPressed: 0.82
@@ -312,7 +319,19 @@ Singleton {
     readonly property int netPoll: 4000
     readonly property int netRescanWait: 2500
 
-    readonly property int wallGap: 10
+    readonly property int brightW: 208
+    readonly property int brightPad: 14
+    readonly property int brightTrackH: 24
+    readonly property int brightStep: 5
+    readonly property int brightFineStep: 1
+    readonly property int brightBigStep: 10
+    readonly property int brightMin: 1
+    readonly property int brightGap: 8
+    readonly property int brightIcon: 14
+    readonly property int brightSlop: 4
+    readonly property int brightGlide: 550
+    readonly property int brightEasing: 275
+
     readonly property real wallHoverOpacity: 0.82
     readonly property real wallIdleOpacity: 0.7
     readonly property int launchSearchHandleRot: 45

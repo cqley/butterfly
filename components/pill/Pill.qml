@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import "../audio"
+import "../brightness"
 import "../calendar"
 import "../core"
 import "../launcher"
@@ -39,6 +40,7 @@ Item {
         Modal.register("polkit", Polkit)
         Modal.register("record", Record)
         Modal.register("net", Net)
+        Modal.register("brightness", Brightness)
     }
 
     function sync() {
@@ -90,6 +92,7 @@ Item {
         : Wallpaper.open ? Theme.wallW
         : Record.open ? Theme.recordW
         : Net.open ? Theme.netW
+        : Brightness.open ? Theme.brightW
         : root.hot ? (root.media && !root.full ? Theme.mediaPillW : Theme.openW)
         : root.calm ? root.idleTargetW : Theme.w
 
@@ -100,6 +103,7 @@ Item {
         : Wallpaper.open ? wall.y + wall.height + Theme.wallPad
         : Record.open ? rec.y + rec.height + Theme.recordPad
         : Net.open ? net.y + net.height + Theme.netPad
+        : Brightness.open ? bright.y + bright.height + Theme.brightPad
         : root.full ? cal.y + cal.height + Theme.pad
         : root.hot ? (root.media ? tune.y + tune.height + Theme.pad : Theme.openH)
         : Theme.h
@@ -224,6 +228,14 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: Theme.netPad
             shown: Net.open
+            ready: !root.resizing
+        }
+
+        BrightnessMenu {
+            id: bright
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Theme.brightPad
+            shown: Brightness.open
             ready: !root.resizing
         }
 

@@ -54,15 +54,6 @@ Pick {
         width: parent.width
         spacing: Theme.listGap
 
-        Txt {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Record.active ? "recording " + Record.clock : "record"
-            font.weight: Font.DemiBold
-            color: Record.active ? Theme.red : Theme.fg
-        }
-
-        Rule { visible: root.n > 0 }
-
         Item {
             width: parent.width
             height: list.height
@@ -88,13 +79,33 @@ Pick {
                     }
                 }
 
-                highlight: Hi {
-                    pick: root
-                    row: Theme.recordRowH
-                    width: list.width
-                    mark: {
-                        const it = root.items[root.sel]
-                        return it && it.kind === "stop" ? Theme.red : Theme.accent
+                highlight: Rectangle {
+                    x: Theme.selInset
+                    y: root.sel * Theme.recordRowH + Theme.selGap / 2
+                    width: list.width - Theme.selInset * 2
+                    height: Theme.recordRowH - Theme.selGap
+                    radius: height / 2
+                    color: Theme.selFill
+                    antialiasing: true
+
+                    Rectangle {
+                        readonly property var it: root.items[root.sel]
+                        readonly property bool cap: !!it && /[A-Z0-9]/.test(it.label)
+                        x: Theme.markX
+                        y: Math.round(parent.height / 2 + (cap ? Theme.markCapY - Theme.markCapH / 2 : Theme.markY - Theme.markH / 2))
+                        width: Theme.markW
+                        height: cap ? Theme.markCapH : Theme.markH
+                        radius: width / 2
+                        color: it && it.kind === "stop" ? Theme.red : Theme.accent
+                        antialiasing: true
+                    }
+
+                    Behavior on y {
+                        enabled: !root.snap
+                        NumberAnimation {
+                            duration: root.dur
+                            easing.type: Theme.ease
+                        }
                     }
                 }
 
@@ -103,25 +114,30 @@ Pick {
                     required property var modelData
                     required property int index
                     readonly property bool isStop: !!modelData && modelData.kind === "stop"
+                    readonly property bool selected: root.sel === row.index
 
                     width: list.width
                     height: Theme.recordRowH
 
                     Txt {
                         anchors.left: parent.left
-                        transformOrigin: Item.Center
-                        scale: area.pressed ? Theme.feedbackPressScale : area.containsMouse ? Theme.feedbackHoverScale : 1
-
-                        Behavior on scale { NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease } }
                         anchors.leftMargin: Theme.rowX
                         anchors.right: parent.right
                         anchors.rightMargin: Theme.rowR
                         anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: Theme.rowTextY
                         text: row.modelData ? row.modelData.label : ""
                         elide: Text.ElideRight
                         font.pixelSize: Theme.fsL
-                        font.weight: Font.DemiBold
-                        color: row.isStop ? Theme.red : Theme.fg
+                        font.weight: Font.Normal
+                        color: row.isStop ? Theme.red : row.selected ? Theme.accent : Theme.fg
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theme.glide
+                                easing.type: Theme.ease
+                            }
+                        }
                     }
 
                     MouseArea {
