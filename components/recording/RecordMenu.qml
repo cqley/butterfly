@@ -86,6 +86,8 @@ Pick {
                     height: Theme.recordRowH - Theme.selGap
                     radius: height / 2
                     color: Theme.selFill
+                    border.width: Theme.surfaceBorderWidth
+                    border.color: Theme.surfaceBorder
                     antialiasing: true
 
                     Mark {
@@ -147,10 +149,18 @@ Pick {
                 }
             }
         }
-    }
 
-    Wheel {
-        anchors.fill: parent
-        onStep: n => root.move(n, false)
+        Item {
+            width: parent.width
+            height: empty.implicitHeight + Theme.netEmptyPad
+            visible: root.n === 0
+
+            Txt {
+                id: empty
+                anchors.centerIn: parent
+                text: "no sources"
+                opacity: Theme.dimEmpty
+            }
+        }
     }
 }

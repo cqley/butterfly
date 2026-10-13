@@ -27,9 +27,13 @@ Singleton {
     readonly property int netToggleW: 36
     readonly property int netToggleH: 20
     readonly property int netKnob: 14
+    readonly property int btW: 320
+    readonly property int btTimeout: 15000
     readonly property int selInset: 4
     readonly property int selGap: 2
     readonly property color selFill: Qt.rgba(1, 1, 1, 0.06)
+    readonly property int surfaceBorderWidth: 1
+    readonly property color surfaceBorder: Qt.rgba(1, 1, 1, 0.16)
     readonly property int selDuration: feedbackDuration
     readonly property int markX: 7
     readonly property int markW: 3
@@ -102,12 +106,12 @@ Singleton {
     readonly property int launchIconBox: 24
     readonly property int launchIconSize: 16
     readonly property int launchIconSourceSize: 32
-    readonly property int launchIconRadius: 7
-    readonly property int launchIconBorderWidth: 1
+    readonly property int launchIconRadius: 10
+    readonly property int launchIconBorderWidth: surfaceBorderWidth
     readonly property real launchIconSelectedScale: 1.02
     readonly property color launchIconFill: Qt.rgba(chip.r, chip.g, chip.b, 0.36)
     readonly property color launchIconSelectedFill: chip
-    readonly property color launchIconBorder: Qt.rgba(1, 1, 1, 0.16)
+    readonly property color launchIconBorder: surfaceBorder
     readonly property color launchIconHoverBorder: Qt.rgba(1, 1, 1, 0.34)
     readonly property int launchTextGap: 10
     readonly property int launchFallbackPx: 10
@@ -130,6 +134,7 @@ Singleton {
     readonly property int wallRadius: 9
     readonly property int wallRing: 1
     readonly property int wallBleed: 1
+    readonly property color wallIdleBorder: surfaceBorder
     readonly property int wallVelocity: 600
     readonly property int wallCatchup: 20
     readonly property int wallRetries: 2
@@ -196,6 +201,10 @@ Singleton {
     readonly property int noteBatRadius: 3
     readonly property int noteBatBoltW: 4
     readonly property int noteBatBoltH: 6
+    readonly property int noteBtGlyph: 16
+    readonly property int noteBtBadge: 18
+    readonly property real noteBtRingWidth: 1.5
+    readonly property color greenDim: Qt.darker(green, 1.8)
     readonly property color batRed: "#ff3b30"
     readonly property color batYellow: "#ffcc00"
     readonly property color batGreen: green
@@ -225,8 +234,8 @@ Singleton {
     readonly property real feedbackHoverFill: 0.06
     readonly property real feedbackPressFill: 0.1
     readonly property real feedbackFocusBorder: 1
-    readonly property int dwell: 3000
-    readonly property int dwellCritical: 5000
+    readonly property int dwell: 5000
+    readonly property int dwellCritical: 10000
     readonly property int dwellMax: 15000
     readonly property int notificationQueueMax: 32
     readonly property real batRedAt: 0.15
