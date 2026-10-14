@@ -55,13 +55,20 @@ Item {
             antialiasing: true
 
             Rectangle {
+                id: fill
+                readonly property real span: body.width - Theme.batBorder * 2
+                readonly property real cornerRadius: Math.min(Theme.batFillRadius, width / 2)
                 x: Theme.batBorder
                 y: Theme.batBorder
-                width: root.pct > 0 ? Math.max(1, Math.round((body.width - Theme.batBorder * 2) * root.pct)) : 0
+                width: root.pct > 0 ? Math.max(Theme.batFillMin, fill.span * root.pct) : 0
                 height: body.height - Theme.batBorder * 2
-                radius: Theme.batFillRadius
+                visible: width > 0
                 color: root.tone
                 antialiasing: true
+                topLeftRadius: fill.cornerRadius
+                bottomLeftRadius: fill.cornerRadius
+                topRightRadius: fill.cornerRadius
+                bottomRightRadius: fill.cornerRadius
             }
 
             Rectangle {
@@ -71,24 +78,42 @@ Item {
                 border.color: Theme.fg
                 border.width: Theme.batBorder
                 antialiasing: true
+            }
 
-                Shape {
-                    anchors.centerIn: parent
-                    width: Theme.batBoltW
-                    height: Theme.batBoltH
-                    visible: root.boltEnter > 0
-                    opacity: root.boltEnter
-                    scale: Theme.batBoltScale + (1 - Theme.batBoltScale) * root.boltEnter
-                    preferredRendererType: Shape.CurveRenderer
+            Shape {
+                id: glyph
+                width: Theme.batBoltW
+                height: Theme.batBoltH
+                x: (parent.width - width) / 2
+                y: (parent.height - height) / 2 + Theme.batBoltYOffset
+                visible: root.boltEnter > 0
+                opacity: root.boltEnter
+                scale: Theme.batBoltScale + (1 - Theme.batBoltScale) * root.boltEnter
+                preferredRendererType: Shape.CurveRenderer
 
-                    ShapePath {
-                        fillColor: Theme.fg
-                        strokeColor: "transparent"
-                        strokeWidth: 0
+                ShapePath {
+                    fillColor: Theme.bg
+                    strokeColor: Theme.bg
+                    strokeWidth: Theme.batGlyphSoften + Theme.batGlyphStroke * 2
+                    joinStyle: ShapePath.RoundJoin
+                    capStyle: ShapePath.RoundCap
+                    fillRule: ShapePath.WindingFill
 
-                        PathSvg {
-                            path: "M2.8 0L0.55 3.1H2.1L1.72 7L4.35 3.3H2.75L2.8 0Z"
-                        }
+                    PathSvg {
+                        path: Theme.batBoltPath
+                    }
+                }
+
+                ShapePath {
+                    fillColor: Theme.fg
+                    strokeColor: Theme.fg
+                    strokeWidth: Theme.batGlyphSoften
+                    joinStyle: ShapePath.RoundJoin
+                    capStyle: ShapePath.RoundCap
+                    fillRule: ShapePath.WindingFill
+
+                    PathSvg {
+                        path: Theme.batBoltPath
                     }
                 }
             }

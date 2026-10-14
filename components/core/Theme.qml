@@ -188,26 +188,22 @@ Singleton {
     readonly property int batGap: clockGap
     readonly property int batRadius: 4
     readonly property int batFillRadius: 3
-    readonly property int batBoltW: 5
-    readonly property int batBoltH: 7
+    readonly property int batFillMin: 2
+    readonly property int batBoltW: 9
+    readonly property int batBoltH: 12
+    readonly property string batBoltPath: "M5.66 0L1.2 6.7H3.94L2.91 12L7.37 5.3H4.63Z"
+    readonly property real batGlyphStroke: 1.4
+    readonly property real batGlyphSoften: 0.9
+    readonly property real batBoltYOffset: 0.1
     readonly property real batPopScale: slotScale
     readonly property real batBoltScale: 0.75
     readonly property int batBoltDuration: 140
-    readonly property int noteBatW: 16
-    readonly property int noteBatH: 10
-    readonly property int noteBatNubW: 2
-    readonly property int noteBatNubH: 4
-    readonly property int noteBatGap: 1
-    readonly property color noteBatNubColor: fg
-    readonly property int noteBatBorder: 1
     readonly property real noteSigScale: 0.8
-    readonly property int noteBatRadius: 3
-    readonly property int noteBatBoltW: 4
-    readonly property int noteBatBoltH: 6
     readonly property int noteBtGlyph: 16
+    readonly property real noteBatScale: 0.88
     readonly property int noteBtBadge: 18
     readonly property real noteBtRingWidth: 1.5
-    readonly property color greenDim: Qt.darker(green, 1.8)
+    readonly property color noteBtTrack: Qt.rgba(green.r, green.g, green.b, 0.22)
     readonly property color batRed: "#ff3b30"
     readonly property color batYellow: "#ffcc00"
     readonly property color batGreen: green
@@ -243,6 +239,12 @@ Singleton {
     readonly property int notificationQueueMax: 32
     readonly property real batRedAt: 0.15
     readonly property real batYellowAt: 0.25
+
+    function batTone(pct, plugged) {
+        if (plugged)
+            return batGreen
+        return pct <= batRedAt ? batRed : pct <= batYellowAt ? batYellow : batGreen
+    }
     readonly property int ease: Easing.OutCubic
 
     readonly property int fsXXS: 9
@@ -273,9 +275,6 @@ Singleton {
     readonly property int authBtnPadX: 28
     readonly property real authPressed: 0.82
     readonly property real authDisabled: 0.45
-
-    readonly property int pwIconY: 11
-    readonly property int pwLabelY: 42
 
     readonly property int weekCells: 9
     readonly property int weekCenter: 4
