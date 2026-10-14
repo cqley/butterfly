@@ -141,15 +141,23 @@ Item {
         }
     }
 
+    Rectangle {
+        anchors.fill: body
+        radius: body.radius
+        color: Theme.bg
+        antialiasing: true
+    }
+
     ClippingRectangle {
         id: body
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.alignWhenCentered: false
         y: Theme.gap
         width: root.wAnim
         height: root.hAnim
         radius: Math.min(Math.min(width, height) / 2, Theme.radius)
         antialiasing: true
-        color: Theme.bg
+        color: "transparent"
 
         HoverHandler {
             id: hover
@@ -266,6 +274,7 @@ Item {
     Fade {
         id: idle
         anchors.horizontalCenter: body.horizontalCenter
+        anchors.alignWhenCentered: false
         anchors.top: body.top
         anchors.topMargin: Theme.idleTopOffsetY
         width: row.width
