@@ -13,9 +13,41 @@ Pick {
     height: col.height
     focus: shown
 
+    property string selSsid: ""
+
     function fresh() {
         reset()
+        selSsid = ""
         pass.text = ""
+    }
+
+    function remember() {
+        if (items && items[sel])
+            selSsid = items[sel].ssid
+    }
+
+    function syncSel() {
+        if (!n) {
+            selSsid = ""
+            return
+        }
+        if (selSsid !== "") {
+            for (let i = 0; i < n; i++) {
+                if (items[i] && items[i].ssid === selSsid) {
+                    if (i !== sel) {
+                        hold()
+                        sel = i
+                    }
+                    return
+                }
+            }
+        }
+        const i = Math.max(0, Math.min(n - 1, sel))
+        if (i !== sel) {
+            hold()
+            sel = i
+        }
+        remember()
     }
 
     function run() {
@@ -59,26 +91,18 @@ Pick {
             root.fresh()
             root.forceActiveFocus()
         }
-        function onListChanged() {
-            if (root.sel >= root.n)
-                root.sel = Math.max(0, root.n - 1)
-        }
-        function onPendingChanged() {
-            if (Net.pending === "")
-                return
-            for (let i = 0; i < root.n; i++) {
-                if (root.items[i] && root.items[i].ssid === Net.pending) {
-                    root.sel = i
-                    break
-                }
-            }
-        }
+        function onListChanged() { root.syncSel() }
+    }
+
+    Connections {
+        target: root
+        function onSelChanged() { root.remember() }
     }
 
     Keys.onPressed: e => {
         const k = e.key
         if (k === Qt.Key_Escape) {
-            if (ask || Net.busy)
+            if (ask || (Net.busy && Net.phase === "connecting"))
                 Net.cancelAsk()
             else
                 Net.open = false
@@ -270,7 +294,7 @@ Pick {
                     readonly property string status: root.statusOf(modelData)
                     readonly property real sig: modelData ? modelData.signal : 0
                     readonly property bool locked: !!modelData && !!modelData.locked
-                    readonly property bool selected: root.sel === row.index
+                    readonly property bool selected: !root.ask && root.sel === row.index
 
                     width: list.width
                     height: Theme.netRowH
