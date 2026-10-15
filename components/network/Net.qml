@@ -41,6 +41,16 @@ Singleton {
         return "network"
     }
 
+    function startWatching() {
+        poll.restart()
+        monitor.running = true
+    }
+
+    function stopWatching() {
+        poll.stop()
+        monitor.running = false
+    }
+
     onOpenChanged: if (open) {
         Modal.claim("net")
         if (!open)
@@ -55,10 +65,10 @@ Singleton {
         refresh()
         if (enabled)
             rescan.running = true
-        poll.restart()
+        startWatching()
     } else {
         if (!watch)
-            poll.stop()
+            stopWatching()
         if (asking !== "")
             cancelAsk()
         error = ""
@@ -107,9 +117,9 @@ Singleton {
 
     onWatchChanged: if (watch) {
         watchEnd.restart()
-        poll.restart()
+        startWatching()
     } else if (!open)
-        poll.stop()
+        stopWatching()
 
     function refresh() {
         if (toggling)
@@ -348,6 +358,22 @@ Singleton {
         id: rescan
         command: ["nmcli", "device", "wifi", "rescan"]
         onExited: late.restart()
+    }
+
+    Process {
+        id: monitor
+        running: false
+        command: ["nmcli", "monitor"]
+        stdout: SplitParser {
+            onRead: root.refresh()
+        }
+        onExited: if (root.open || root.watch) monitorRestart.restart()
+    }
+
+    Timer {
+        id: monitorRestart
+        interval: Theme.netMonitorRestart
+        onTriggered: if (root.open || root.watch) monitor.running = true
     }
 
     Timer {
