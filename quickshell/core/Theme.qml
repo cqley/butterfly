@@ -1,0 +1,460 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Singleton {
+    id: root
+    readonly property string screen: "HDMI-A-1"
+    readonly property string font: "sans-serif"
+    readonly property real fontScale: 1
+    readonly property int fsXXS: fs(9)
+    readonly property int fsXS: fs(10)
+    readonly property int fsS: fs(11)
+    readonly property int fsM: fs(12)
+    readonly property int fsL: fs(13)
+    readonly property int fsXL: fs(14)
+    readonly property int fsXXL: fs(15)
+
+    function fs(px) {
+        return Math.max(1, Math.round(px * fontScale))
+    }
+
+    readonly property var terminal: ["sh", "-c", 'for t in "$TERMINAL" alacritty kitty foot ghostty wezterm xterm; do command -v "$t" >/dev/null 2>&1 || continue; case $t in kitty) exec kitty "$@";; wezterm) exec wezterm start -- "$@";; *) exec "$t" -e "$@";; esac; done', "sh"]
+    readonly property string wallDir: url(Quickshell.env("HOME") + "/pictures/wallpapers")
+    readonly property var wallCmd: [Quickshell.shellPath("features/wallpaper/colors.sh")]
+    readonly property string recordDir: Quickshell.env("HOME") + "/videos/records"
+    readonly property string recordBin: ""
+    readonly property string recordBackend: ""
+    readonly property int recordFps: 60
+    readonly property int recordDot: 7
+    readonly property int recordW: 300
+    readonly property int recordPad: 12
+    readonly property int recordRowH: 34
+    readonly property int recordRows: 6
+    readonly property int recordStopGrace: 3000
+    readonly property int netW: 320
+    readonly property int netPad: 12
+    readonly property int netRowH: 36
+    readonly property int netRows: 6
+    readonly property int netTimeout: 30000
+    readonly property int netFieldH: 34
+    readonly property int netToggleW: 36
+    readonly property int netToggleH: 20
+    readonly property int netKnob: 14
+    readonly property int btW: 320
+    readonly property int btTimeout: 15000
+    readonly property int selInset: 4
+    readonly property int selGap: 2
+    readonly property color selFill: Qt.rgba(1, 1, 1, 0.06)
+    readonly property int surfaceBorderWidth: 1
+    readonly property color surfaceBorder: Qt.rgba(1, 1, 1, 0.16)
+    readonly property color surfaceBorderHover: Qt.rgba(1, 1, 1, 0.34)
+    readonly property int selDuration: feedbackDuration
+    readonly property int markX: 7
+    readonly property int markW: 3
+    readonly property int markH: 11
+    readonly property real markY: 0.5
+    readonly property int markCapH: 12
+    readonly property int markCapY: -1
+    readonly property int rowTextY: 0
+    property var pal: null
+    readonly property color bg: pal && pal.special ? pal.special.background : "#000000"
+    readonly property color fg: pal && pal.special ? pal.special.foreground : "#ffffff"
+    readonly property color chip: mix(bg, fg, 0.11)
+    readonly property color tile: mix(bg, fg, 0.172)
+    readonly property color accent: pal && pal.special && pal.special.accent ? pal.special.accent : "#f2b8e2"
+    readonly property color red: "#e5534b"
+    readonly property color redSoft: mix(red, "#ffffff", 0.35)
+    readonly property color green: "#34c759"
+    readonly property string passChar: "∙"
+
+    readonly property int listGap: 6
+    readonly property int rowX: 18
+    readonly property int rowR: 14
+
+    readonly property int gap: 6
+    readonly property int pad: 16
+    readonly property int w: 64
+    readonly property int h: 28
+    readonly property int openW: 252
+    readonly property int openH: 80
+    readonly property int noteW: 264
+    readonly property int noteH: 48
+    readonly property int noteOpenW: 300
+    readonly property int noteTop: (noteH - noteIcon) / 2
+    readonly property int noteIcon: 28
+    readonly property int noteIconR: 14
+    readonly property int noteIconX: 10
+    readonly property int noteTextGap: 10
+    readonly property int noteTextRight: 14
+    readonly property int noteBodyLines: 1
+    readonly property int noteOpenBodyLines: 3
+    readonly property int radius: 28
+    readonly property int pillBorderWidth: 1
+    readonly property real pillBorderOpacity: 0.08
+    readonly property int pillHaloWidth: 1
+    readonly property real pillHaloOpacity: 0.18
+    readonly property int pillHaloSpread: 1
+
+    readonly property int launchW: 340
+    readonly property int lpad: 8
+    readonly property int rowH: 38
+    readonly property int rows: 5
+    readonly property int searchH: 32
+    readonly property real launchSearchOpacity: 0.22
+    readonly property real launchSearchFocusOpacity: 0.42
+    readonly property int launchSearchIconX: 12
+    readonly property int launchSearchIconBox: 16
+    readonly property real launchSearchIconOpacity: 0.62
+    readonly property real launchSearchIconBorder: 1.3
+    readonly property int launchSearchLensInset: 1
+    readonly property int launchSearchLensSize: 10
+    readonly property int launchSearchHandleX: 9
+    readonly property int launchSearchHandleY: 9
+    readonly property int launchSearchHandleW: 5
+    readonly property real launchSearchHandleH: 1.3
+    readonly property int launchSearchTextX: 40
+    readonly property int launchSearchTextRight: 12
+    readonly property int launchIconX: 10
+    readonly property int launchIconBox: 24
+    readonly property int launchIconSize: 16
+    readonly property int launchIconSourceSize: 32
+    readonly property int launchIconRadius: 10
+    readonly property int launchIconBorderWidth: surfaceBorderWidth
+    readonly property real launchIconSelectedScale: 1.02
+    readonly property color launchIconFill: Qt.rgba(chip.r, chip.g, chip.b, 0.36)
+    readonly property color launchIconSelectedFill: chip
+    readonly property color launchIconBorder: surfaceBorder
+    readonly property color launchIconHoverBorder: surfaceBorderHover
+    readonly property int launchTextGap: 10
+    readonly property int launchFallbackPx: fs(10)
+
+    readonly property int pwW: 68
+    readonly property int pwH: 66
+    readonly property int pwGap: 8
+    readonly property int pwPad: 10
+    readonly property int pwN: 5
+    readonly property int powerW: pwW * pwN + pwGap * (pwN - 1) + pwPad * 2
+
+    readonly property int wallPad: 16
+    readonly property int thumbW: 132
+    readonly property int thumbH: 75
+    readonly property int thumbGap: 12
+    readonly property int wallFocusGap: 7
+    readonly property int wallN: 5
+    readonly property int wallPreload: 5
+    readonly property int wallTrackH: thumbH + 22
+    readonly property int wallRadius: 9
+    readonly property int wallRing: 1
+    readonly property int wallBleed: 1
+    readonly property color wallIdleBorder: surfaceBorder
+    readonly property int wallVelocity: 600
+    readonly property int wallCatchup: 20
+    readonly property int wallRetries: 2
+    readonly property int wallSourceW: thumbW * 2
+    readonly property int wallSourceH: thumbH * 2
+    readonly property real wallFocusScale: 1.15
+    readonly property int wallW: thumbW * wallN + thumbGap * (wallN - 1) + wallFocusGap * 2 + wallPad * 2
+
+    readonly property int authW: 340
+    readonly property int authPad: 16
+    readonly property int authFieldH: 38
+    readonly property int authFieldR: 12
+    readonly property int authBtnH: 38
+    readonly property int authIcon: 36
+
+    readonly property int mediaPillW: 300
+    readonly property int mediaW: mediaPillW - 2 * pad
+    readonly property int mediaGap: 10
+    readonly property int artS: 44
+    readonly property int ctlS: 26
+    readonly property int ctlFillInset: 2
+    readonly property int playS: 32
+    readonly property int glyphS: 14
+    readonly property int playGlyph: 14
+    readonly property int barH: 4
+    readonly property int micS: 12
+    readonly property int clockPx: fs(14)
+    readonly property int idleOffsetX: 0
+    readonly property int idleOffsetY: 0
+    readonly property int idleTopOffsetY: 0
+    readonly property int clockOffsetX: 0
+    readonly property int clockOffsetY: 0
+    readonly property int moduleOffsetY: 0
+    readonly property bool idleAlignWhenCentered: true
+    readonly property int batteryOffsetX: 0
+    readonly property int batteryOffsetY: 0
+    readonly property int micOffsetX: 0
+    readonly property int micOffsetY: 0
+    readonly property int recordOffsetX: 0
+    readonly property int recordOffsetY: 0
+    readonly property int batRowH: 16
+    readonly property int batW: 21
+    readonly property int batH: 11
+    readonly property int batBorder: 1
+    readonly property int batNubW: 2
+    readonly property int batNubH: 5
+    readonly property int batNubGap: 1
+    readonly property color batNubColor: fg
+    readonly property int batGap: clockGap
+    readonly property int batRadius: 4
+    readonly property int batFillRadius: 3
+    readonly property int batFillMin: 2
+    readonly property int batBoltW: 9
+    readonly property int batBoltH: 12
+    readonly property string batBoltPath: "M5.66 0L1.2 6.7H3.94L2.91 12L7.37 5.3H4.63Z"
+    readonly property real batGlyphStroke: 1.4
+    readonly property real batGlyphSoften: 0.9
+    readonly property real batBoltYOffset: 0.1
+    readonly property real batPopScale: slotScale
+    readonly property real batBoltScale: 0.75
+    readonly property int batBoltDuration: 140
+    readonly property real noteSigScale: 0.8
+    readonly property int noteBtGlyph: 16
+    readonly property real noteBatScale: 0.88
+    readonly property int noteBtBadge: 18
+    readonly property real noteBtRingWidth: 1.5
+    readonly property color noteBtTrack: Qt.rgba(green.r, green.g, green.b, 0.22)
+    readonly property color batRed: "#ff3b30"
+    readonly property color batYellow: "#ffcc00"
+    readonly property color batGreen: green
+    readonly property int clockGap: 4
+    readonly property int rowGap: 8
+    readonly property int idlePopDuration: speed
+    readonly property int pulse: 1400
+    readonly property int blink: 700
+    readonly property int slotHit: 6
+    readonly property real slotScale: 0.7
+    readonly property real dotLow: 0.65
+
+    readonly property int cellW: 30
+    readonly property int cellH: 24
+    readonly property int stripH: 40
+    readonly property int gridW: cellW * 7
+    readonly property int body: h + 2
+    readonly property int zone: gap + h
+
+    readonly property int speed: 300
+    readonly property int fade: 60
+    readonly property int glide: 240
+    readonly property int fast: 60
+    readonly property int feedbackDuration: 120
+    readonly property real feedbackHoverScale: 1.03
+    readonly property real feedbackPressScale: 0.97
+    readonly property real feedbackHoverFill: 0.06
+    readonly property real feedbackPressFill: 0.1
+    readonly property real feedbackFocusBorder: 1
+    readonly property int dwell: 5000
+    readonly property int dwellCritical: 10000
+    readonly property int dwellMax: 15000
+    readonly property int notificationQueueMax: 32
+    readonly property real batRedAt: 0.15
+    readonly property real batYellowAt: 0.25
+
+    function batTone(pct, plugged) {
+        if (plugged)
+            return batGreen
+        return pct <= batRedAt ? batRed : pct <= batYellowAt ? batYellow : batGreen
+    }
+    readonly property int ease: Easing.OutCubic
+
+    readonly property int iconGrid: 24
+    readonly property real iconStroke: 1.8
+    readonly property real btnStroke: 2
+    readonly property real dimHint: 0.35
+    readonly property real dimGhost: 0.4
+    readonly property real dimEmpty: 0.45
+    readonly property real dimMid: 0.5
+    readonly property real dimMuted: 0.55
+    readonly property real dimSoft: 0.6
+    readonly property int ruleH: 1
+    readonly property real ruleOpacity: 0.1
+    readonly property real settleEps: 0.5
+    readonly property int noteLineGap: 1
+
+    readonly property int authSpacing: 12
+    readonly property int authHeadGap: 12
+    readonly property int authHeadTextGap: 3
+    readonly property int authTitleH: 16
+    readonly property int authMsgLines: 3
+    readonly property int authStatusGap: 6
+    readonly property int authStatusH: 13
+    readonly property int authStatusX: 6
+    readonly property real authLockShut: 11
+    readonly property real authLockOpen: 6
+    readonly property int authLockGlide: 260
+    readonly property int authBtnGap: 8
+    readonly property int authGlyph: 18
+    readonly property int authIconR: 12
+    readonly property int authFieldTextX: 14
+    readonly property int authDots: 3
+    readonly property int authDotS: 4
+    readonly property int authDotGap: 4
+    readonly property int authDotStep: 260
+    readonly property int authDotStagger: 130
+    readonly property int authShake: 6
+    readonly property int authShakeStep: 35
+    readonly property real authPressed: 0.82
+    readonly property real authDisabled: 0.45
+
+    readonly property int weekCells: 9
+    readonly property int weekCenter: 4
+    readonly property int weekLead: 1
+    readonly property int weekDays: 7
+    readonly property int weekGap: 4
+    readonly property int weekTodayR: 11
+    readonly property real weekFadeMin: 0.12
+    readonly property real weekFadeSpan: 4.7
+    readonly property real todayFill: 0.15
+    readonly property real outMonth: 0.25
+    readonly property int calSlide: 10
+    readonly property int calGap: 6
+    readonly property int calTitleX: 4
+    readonly property int calHeadH: 16
+
+    readonly property int mediaColGap: 9
+    readonly property int mediaLenCap: 86400
+    readonly property int mediaTextGap: 2
+    readonly property int mediaCtlGap: 2
+    readonly property int mediaTitleH: 16
+    readonly property int mediaArtistH: 13
+    readonly property int mediaTimeGap: 4
+    readonly property int mediaTimeH: 11
+    readonly property int artR: 12
+    readonly property bool mediaTimes: false
+    readonly property bool mediaScroll: false
+    readonly property int mediaScrollSpeed: 24
+    readonly property int mediaScrollHold: 1600
+    readonly property real mediaPausedArt: 0.94
+    readonly property int mediaArtDuration: 260
+    readonly property color mediaArtBorderHover: surfaceBorderHover
+    readonly property int mediaMorph: 150
+    readonly property real mediaMorphScale: 0.7
+    readonly property int mediaNudge: 2
+    readonly property int mediaNudgeDuration: 110
+    readonly property int playNudge: 1
+    readonly property int barHit: 7
+    readonly property color mediaTrack: tile
+    readonly property real btnDisabled: 0.3
+    readonly property real btnIdle: 0.75
+    readonly property real btnPressed: 0.85
+
+    readonly property int sigBars: 4
+    readonly property int sigGap: 2
+    readonly property int sigW: 3
+    readonly property int sigH: 4
+    readonly property int sigStep: 2
+    readonly property int sigR: 1
+    readonly property real sigOn: 0.9
+    readonly property real sigOff: 0.2
+    readonly property int lockW: 14
+    readonly property int lockH: 12
+    readonly property int lockArcW: 8
+    readonly property int lockArcH: 6
+    readonly property int lockArcR: 4
+    readonly property real lockBorder: 1.4
+    readonly property int lockBodyY: 4
+    readonly property int lockBodyW: 10
+    readonly property int lockBodyH: 8
+    readonly property int lockBodyR: 2
+    readonly property int netTitleX: 4
+    readonly property int netToggleInset: 2
+    readonly property int netMetaR: 12
+    readonly property int netEmptyPad: 8
+    readonly property int netSettle: 600
+    readonly property int netKill: 3000
+    readonly property int netVerify: 600
+    readonly property int netPollBusy: 1500
+    readonly property int netPoll: 4000
+    readonly property int netRescanWait: 2500
+    readonly property int netMonitorRestart: 2000
+    readonly property int netProbe: 2000
+    readonly property int btBatteryWait: 1200
+    readonly property int btPowerSettle: 4000
+
+    readonly property int brightW: 208
+    readonly property int brightPad: 14
+    readonly property int brightTrackH: 24
+    readonly property int brightStep: 5
+    readonly property int brightFineStep: 1
+    readonly property int brightBigStep: 10
+    readonly property int brightMin: 1
+    readonly property int brightGap: 8
+    readonly property int brightIcon: 14
+    readonly property int brightSlop: 4
+    readonly property int brightGlide: 550
+    readonly property int brightEasing: 275
+
+    readonly property int audioW: 272
+    readonly property int audioPad: 14
+    readonly property int audioGap: 12
+    readonly property int audioBtn: 28
+    readonly property int audioBtnGap: 12
+    readonly property int audioIcon: 16
+    readonly property int audioRailH: 6
+    readonly property int audioSlop: 4
+    readonly property int audioStep: 5
+    readonly property int audioFineStep: 1
+    readonly property int audioBigStep: 10
+    readonly property int audioGlide: glide
+    readonly property int audioEasing: 120
+    readonly property int audioMeterDecay: 90
+    readonly property real audioMeterGamma: 0.4
+    readonly property color audioFill: Qt.rgba(accent.r, accent.g, accent.b, 0.45)
+    readonly property real audioIconStroke: iconStroke * iconGrid / audioIcon
+    readonly property real audioSlashStroke: 2.2 * iconGrid / audioIcon
+    readonly property string audioOutPath: "M4 8H9.8V16H4Z M9.8 8L19 2.8V21.2L9.8 16Z"
+    readonly property string audioInPath: "M12 3A3.25 3.25 0 0 1 15.25 6.25V9.25A3.25 3.25 0 0 1 8.75 9.25V6.25A3.25 3.25 0 0 1 12 3Z"
+    readonly property string audioInCradlePath: "M18 10.5A6 6 0 0 1 6 10.5 M12 16.5V20.5"
+    readonly property string audioSlashPath: "M4 4L20 20"
+
+    readonly property int launchSearchHandleRot: 45
+    readonly property int launchTextRowGap: 1
+    readonly property int recordTick: 1000
+    readonly property int imageRetry: 200
+
+    readonly property int dwellMin: 500
+    readonly property int dwellNever: 5000
+
+    readonly property int visBars: 4
+    readonly property int visBarW: 3
+    readonly property int visGap: 3
+    readonly property int visMinH: 4
+    readonly property int visMaxH: 14
+    readonly property int visIdleH: 4
+    readonly property int visCycle: 900
+    readonly property real visFreqStep: 0.35
+    readonly property real visOffset: 1.1
+    readonly property int visSettle: speed
+    readonly property color visFallback: accent
+    readonly property int visSampleSize: 8
+
+    function url(path) {
+        const value = String(path || "")
+        if (value === "" || /^[a-z][a-z0-9+.-]*:/i.test(value))
+            return value
+        return "file://" + value.split("/").map(encodeURIComponent).join("/")
+    }
+
+    function mix(a, b, t) {
+        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1)
+    }
+
+    FileView {
+        path: Quickshell.env("HOME") + "/.colors/colors.json"
+        preload: true
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+        onLoadFailed: root.pal = null
+        onLoaded: {
+            try {
+                root.pal = JSON.parse(text())
+            } catch (e) {
+                root.pal = null
+            }
+        }
+    }
+}
+
