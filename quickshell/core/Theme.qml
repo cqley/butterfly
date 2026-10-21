@@ -33,6 +33,18 @@ Singleton {
     readonly property int recordRowH: 34
     readonly property int recordRows: 6
     readonly property int recordStopGrace: 3000
+    readonly property string screenshotDir: Quickshell.env("HOME") + "/pictures/screenshots"
+    readonly property string screenshotBin: ""
+    readonly property int screenshotCheckDelay: 300
+    readonly property int screenshotSettleDelay: fall + speed + 40
+    readonly property int regionMinSize: 4
+    readonly property real regionDim: 0.8
+    readonly property int regionBorderWidth: 2
+    readonly property int regionLabelGap: 8
+    readonly property int regionLabelPadX: 8
+    readonly property int regionLabelPadY: 4
+    readonly property int regionLabelR: 8
+    readonly property real regionGuideOpacity: 0.6
     readonly property int netW: 320
     readonly property int netPad: 12
     readonly property int netRowH: 36
@@ -100,6 +112,7 @@ Singleton {
     readonly property int pillHaloSpread: 1
 
     readonly property int launchW: 340
+    readonly property int launchRadius: 24
     readonly property int lpad: 8
     readonly property int rowH: 38
     readonly property int rows: 5
@@ -448,6 +461,13 @@ Singleton {
     readonly property color dndToneHover: mix(dndTone, white, 0.16)
     readonly property color dndGlyph: white
     readonly property int noteMoonGlyph: 15
+    readonly property string shotBodyPath: "M5 8H10L12 6H16L18 8H19A2 2 0 0 1 21 10V17A2 2 0 0 1 19 19H5A2 2 0 0 1 3 17V10A2 2 0 0 1 5 8Z"
+    readonly property string shotLensPath: "M8 13A4 4 0 1 0 16 13A4 4 0 1 0 8 13Z"
+    readonly property int noteShotGlyph: 16
+    readonly property string shotRegionPath: "M4 9V5A1 1 0 0 1 5 4H9 M15 4H19A1 1 0 0 1 20 5V9 M20 15V19A1 1 0 0 1 19 20H15 M9 20H5A1 1 0 0 1 4 19V15"
+    readonly property string shotWindowPath: "M4 6.5A2.5 2.5 0 0 1 6.5 4H17.5A2.5 2.5 0 0 1 20 6.5V17.5A2.5 2.5 0 0 1 17.5 20H6.5A2.5 2.5 0 0 1 4 17.5V6.5Z M4 8H20"
+    readonly property string shotActiveBadgePath: "M4 6.5A2.5 2.5 0 0 1 6.5 4H17.5A2.5 2.5 0 0 1 20 6.5V8H4V6.5Z"
+    readonly property string shotMonitorPath: "M3 8.5A2.5 2.5 0 0 1 5.5 6H18.5A2.5 2.5 0 0 1 21 8.5V15.5A2.5 2.5 0 0 1 18.5 18H5.5A2.5 2.5 0 0 1 3 15.5V8.5Z M12 18V20 M8 20H16"
 
     readonly property int launchSearchHandleRot: 45
     readonly property int launchTextRowGap: 1

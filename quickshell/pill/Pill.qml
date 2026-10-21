@@ -15,6 +15,7 @@ import qs.features.notifications
 import qs.features.polkit
 import qs.features.power
 import qs.features.recording
+import qs.features.screenshot
 import qs.features.status
 import qs.features.wallpaper
 
@@ -88,6 +89,7 @@ Item {
         Modal.register("wallpaper", Wallpaper)
         Modal.register("polkit", Polkit)
         Modal.register("record", Record)
+        Modal.register("screenshot", Screenshot)
         Modal.register("net", Net)
         Modal.register("brightness", Brightness)
         Modal.register("audio", Audio)
@@ -140,6 +142,7 @@ Item {
         Theme.w,
         clockSlot.width + battery.targetWidth + mic.targetWidth + record.targetWidth + Theme.pad
     )
+
     readonly property real targetW: hold.running ? root.holdW : root.wantW
     readonly property real targetH: hold.running ? root.holdH : root.wantH
 
@@ -149,6 +152,7 @@ Item {
         : Power.open ? Theme.powerW
         : Wallpaper.open ? Theme.wallW
         : Record.open ? Theme.recordW
+        : Screenshot.open ? shot.width + 2 * Theme.pwPad
         : Net.open ? Theme.netW
         : Brightness.open ? Theme.brightW
         : Audio.open ? Theme.audioW
@@ -163,6 +167,7 @@ Item {
         : Power.open ? power.y + power.height + Theme.pwPad
         : Wallpaper.open ? wall.y + wall.height + Theme.wallPad
         : Record.open ? rec.y + rec.height + Theme.recordPad
+        : Screenshot.open ? shot.y + shot.height + Theme.pwPad
         : Net.open ? net.y + net.height + Theme.netPad
         : Brightness.open ? bright.y + bright.height + Theme.brightPad
         : Audio.open ? audio.y + audio.height + Theme.audioPad
@@ -212,7 +217,7 @@ Item {
         y: Theme.gap
         width: root.wAnim
         height: root.hAnim
-        radius: Math.min(Math.min(width, height) / 2, Theme.radius)
+        radius: Math.min(Math.min(width, height) / 2, Launcher.open ? Theme.launchRadius : Theme.radius)
         antialiasing: true
         color: "transparent"
 
@@ -302,6 +307,15 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: Theme.recordPad
             shown: Record.open
+            ready: root.panelReady
+            rise: root.panelRise
+        }
+
+        ScreenshotMenu {
+            id: shot
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Theme.pwPad
+            shown: Screenshot.open
             ready: root.panelReady
             rise: root.panelRise
         }
