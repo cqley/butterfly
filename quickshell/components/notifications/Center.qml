@@ -460,7 +460,7 @@ Pick {
                     }
 
                     ShapePath {
-                        strokeWidth: Theme.iconStroke
+                        strokeWidth: Theme.glyphStroke(Theme.centerEmptyGlyph)
                         strokeColor: Theme.centerEmptyTone
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
