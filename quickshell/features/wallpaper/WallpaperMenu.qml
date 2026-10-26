@@ -137,13 +137,19 @@ Fade {
         e.accepted = true
     }
 
+    Txt {
+        anchors.centerIn: parent
+        text: "no wallpapers"
+        visible: root.n === 0
+        opacity: Theme.dimEmpty
+    }
+
     Item {
         width: parent.width
         height: Theme.wallTrackH
         clip: true
 
         Item {
-            id: track
             x: root.trackX
             height: parent.height
             width: parent.width

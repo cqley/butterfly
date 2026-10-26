@@ -1,7 +1,7 @@
 import qs.core
 import qs.ui
+import qs.features.battery
 import qs.features.network
-import qs.features.status
 import QtQuick
 import QtQuick.Shapes
 import Quickshell.Widgets
@@ -88,7 +88,7 @@ ClippingRectangle {
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: "M7 7L17 17L12 22L12 2L17 7L7 17" }
+            PathSvg { path: Theme.btGlyphPath }
         }
     }
 

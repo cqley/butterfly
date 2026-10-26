@@ -47,9 +47,9 @@ Item {
         Rectangle {
             id: body
             x: Math.round(root.leadingGap)
+            y: Math.round((parent.height - height) / 2)
             width: Theme.batW
             height: Theme.batH
-            anchors.verticalCenter: parent.verticalCenter
             radius: Theme.batRadius
             color: Theme.bg
             antialiasing: true
@@ -81,12 +81,10 @@ Item {
             }
 
             Item {
-                id: glyphClip
                 anchors.fill: parent
                 clip: true
 
                 Shape {
-                    id: glyph
                     width: Theme.batBoltW
                     height: Theme.batBoltH
                     x: (parent.width - width) / 2
