@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 Singleton {
     id: root
@@ -57,7 +58,15 @@ Singleton {
     function flush() {
         const name = root.pending
         root.pending = ""
-        if (name && registry[name] && root.any)
-            registry[name].open = true
+        if (!name || !registry[name] || !root.any)
+            return
+        close(name)
+        registry[name].open = true
+    }
+
+    IpcHandler {
+        target: "modal"
+        function dismiss(): void { root.dismiss() }
+        function status(): string { return root.any ? root.which : "none" }
     }
 }

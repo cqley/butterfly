@@ -3,7 +3,6 @@ import qs.motion
 import qs.ui
 import Qt.labs.folderlistmodel
 import QtQuick
-import Quickshell
 import Quickshell.Widgets
 
 Fade {
@@ -91,8 +90,7 @@ Fade {
 
     function apply() {
         if (!n) return
-        Quickshell.execDetached(Theme.wallCmd.concat([files[sel].path]))
-        Wallpaper.open = false
+        Wallpaper.set(files[sel].path)
     }
 
     function reset() {
@@ -163,7 +161,6 @@ Fade {
                     readonly property int abs: root.winStart + (((index - root.winStart) % root.win) + root.win) % root.win
                     readonly property int realIdx: root.n ? ((abs % root.n) + root.n) % root.n : 0
                     readonly property real dist: Math.abs(abs - root.centerIndex)
-                    readonly property real glow: Math.max(0, 1 - dist)
                     readonly property real glowFast: Math.max(0, 1 - Math.abs(abs - root.focusPos))
                     readonly property var info: root.files[realIdx]
 

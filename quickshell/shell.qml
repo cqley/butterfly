@@ -6,6 +6,8 @@ import qs.features.screenshot
 import qs.pill
 
 Scope {
+    readonly property bool probing: Probe.on
+
     Variants {
         model: {
             const m = Quickshell.screens.filter(s => s.name === Theme.screen)

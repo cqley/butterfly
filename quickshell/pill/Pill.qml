@@ -7,7 +7,6 @@ import qs.ui
 import qs.features.audio
 import qs.features.battery
 import qs.features.bluetooth
-import qs.features.brightness
 import qs.features.calendar
 import qs.features.launcher
 import qs.features.media
@@ -123,8 +122,6 @@ Item {
         Modal.register("screenshot", Screenshot)
         Modal.register("net", Net)
         Modal.register("mixer", Mixer)
-        Modal.register("brightness", Brightness)
-        Modal.register("audio", Audio)
         Modal.register("bluetooth", Bt)
         Modal.register("notifs", Notifs)
     }
@@ -206,8 +203,6 @@ Item {
         { cond: () => Screenshot.open, w: () => shot.width + 2 * Theme.pwPad, h: () => shot.y + shot.height + Theme.pwPad },
         { cond: () => Net.open, w: () => Theme.netW, h: () => net.y + net.height + Theme.netPad },
         { cond: () => Mixer.open, w: () => mixer.width + 2 * Theme.mixerPad, h: () => mixer.y + mixer.height + Theme.mixerPad },
-        { cond: () => Brightness.open, w: () => Theme.brightW, h: () => bright.y + bright.height + Theme.brightPad },
-        { cond: () => Audio.open, w: () => Theme.audioW, h: () => audio.y + audio.height + Theme.audioPad },
         { cond: () => Bt.open, w: () => Theme.btW, h: () => bt.y + bt.height + Theme.btPad },
         { cond: () => Notifs.open, w: () => Theme.centerW, h: () => center.y + center.height + Theme.centerPad },
         { cond: () => root.popout && islandPop.calendarShown, w: () => Theme.islandCalW, h: () => cal.y + cal.height + Theme.islandCalPad },
@@ -256,6 +251,7 @@ Item {
         damping: Theme.islandDamping
         duration: root.islandResizeDuration
         easing: root.islandResizeEase
+        epsilon: Theme.settleEps
     }
 
     Spring {
@@ -265,6 +261,7 @@ Item {
         damping: Theme.islandDamping
         duration: root.islandResizeDuration
         easing: root.islandResizeEase
+        epsilon: Theme.settleEps
     }
 
     Spring {
@@ -274,6 +271,7 @@ Item {
         damping: Theme.islandDropDamping
         duration: root.islandResizeDuration
         easing: root.islandResizeEase
+        epsilon: Theme.settleEps
     }
 
     Spring {
@@ -283,10 +281,19 @@ Item {
         damping: Theme.islandDamping
         duration: root.islandResizeDuration
         easing: root.islandResizeEase
+        epsilon: Theme.settleEps
+    }
+
+    Item {
+        id: skin
+        x: (root.width - width) / 2
+        y: yMotion.value
+        width: root.wAnim
+        height: root.hAnim
     }
 
     Rectangle {
-        anchors.fill: body
+        anchors.fill: skin
         radius: body.radius
         color: Theme.bg
         antialiasing: true
@@ -294,11 +301,10 @@ Item {
 
     ClippingRectangle {
         id: body
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.alignWhenCentered: false
-        y: yMotion.value
-        width: root.wAnim
-        height: root.hAnim
+        x: Math.round((root.width - width) / 2)
+        y: Math.round(yMotion.value)
+        width: Math.round(root.wAnim)
+        height: Math.round(root.hAnim)
         radius: Math.min(Math.min(width, height) / 2, Launcher.open ? Theme.launchRadius : Theme.radius)
         antialiasing: true
         color: "transparent"
@@ -444,24 +450,6 @@ Item {
             rise: root.panelRise
         }
 
-        BrightnessMenu {
-            id: bright
-            x: root.centerX(width)
-            y: Theme.brightPad
-            shown: Brightness.open
-            ready: root.panelReveal
-            rise: root.panelRise
-        }
-
-        AudioMenu {
-            id: audio
-            x: root.centerX(width)
-            y: Theme.audioPad
-            shown: Audio.open
-            ready: root.panelReveal
-            rise: root.panelRise
-        }
-
         BtMenu {
             id: bt
             x: root.centerX(width)
@@ -501,19 +489,23 @@ Item {
         ready: !wake.running
         rise: Theme.idleRise
         fall: Theme.idleFall
-        scale: active ? 1 : Theme.slotScale
+        scale: Theme.slotScale + (1 - Theme.slotScale) * idleScale.value
         z: 2
+
+        Spring {
+            id: idleScale
+            target: idle.active ? 1 : 0
+            response: Theme.idlePopResponse
+            damping: Theme.idlePopDamping
+            duration: Theme.idlePopDuration
+            easing: Theme.ease
+            epsilon: Theme.springUnitEps
+            rest: Theme.springUnitStop
+        }
 
         transform: Translate {
             x: Theme.idleOffsetX
             y: Theme.idleOffsetY
-        }
-
-        Behavior on scale {
-            NumberAnimation {
-                duration: Theme.idlePopDuration
-                easing.type: Theme.ease
-            }
         }
 
         Row {
@@ -536,13 +528,17 @@ Item {
                     width: clockText.implicitWidth
                     height: parent.height
                     shown: !root.showVisualizer && !root.panelOpen
-                    scale: active ? 1 : Theme.slotScale
+                    scale: Theme.slotScale + (1 - Theme.slotScale) * clockScale.value
 
-                    Behavior on scale {
-                        NumberAnimation {
-                            duration: Theme.idlePopDuration
-                            easing.type: Theme.ease
-                        }
+                    Spring {
+                        id: clockScale
+                        target: clockFade.active ? 1 : 0
+                        response: Theme.idlePopResponse
+                        damping: Theme.idlePopDamping
+                        duration: Theme.idlePopDuration
+                        easing: Theme.ease
+                        epsilon: Theme.springUnitEps
+                        rest: Theme.springUnitStop
                     }
 
                     Txt {
@@ -569,13 +565,17 @@ Item {
                     shown: root.showVisualizer && !root.panelOpen
                     ready: root.panelReveal
                     rise: root.panelRise
-                    scale: active ? 1 : Theme.slotScale
+                    scale: Theme.slotScale + (1 - Theme.slotScale) * visScale.value
 
-                    Behavior on scale {
-                        NumberAnimation {
-                            duration: Theme.idlePopDuration
-                            easing.type: Theme.ease
-                        }
+                    Spring {
+                        id: visScale
+                        target: visFade.active ? 1 : 0
+                        response: Theme.idlePopResponse
+                        damping: Theme.idlePopDamping
+                        duration: Theme.idlePopDuration
+                        easing: Theme.ease
+                        epsilon: Theme.springUnitEps
+                        rest: Theme.springUnitStop
                     }
 
                     VisualizerBars {
@@ -669,7 +669,7 @@ Item {
     }
 
     Rectangle {
-        anchors.fill: body
+        anchors.fill: skin
         radius: body.radius
         color: "transparent"
         border.width: Theme.pillBorderWidth
@@ -696,7 +696,7 @@ Item {
     }
 
     Rectangle {
-        anchors.fill: body
+        anchors.fill: skin
         anchors.margins: -Theme.pillHaloSpread
         radius: body.radius + Theme.pillHaloSpread
         color: "transparent"

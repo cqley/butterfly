@@ -110,10 +110,12 @@ Singleton {
     readonly property string motionStyle: "spring"
     readonly property bool motionReduce: false
     readonly property int motionReduceDuration: fast
-    readonly property real springResponse: 0.32
+    readonly property real springResponse: 0.26
     readonly property real springDamping: 1
     readonly property real springEps: 0.1
     readonly property real springStop: 3
+    readonly property real springUnitEps: 0.002
+    readonly property real springUnitStop: 0.05
     readonly property real springMaxFrame: 1 / 30
     readonly property int pulse: 1400
     readonly property int blink: 700
@@ -127,8 +129,6 @@ Singleton {
     readonly property real dimMuted: 0.55
     readonly property real dimSoft: 0.6
     readonly property real dotLow: 0.65
-    readonly property int ruleH: 1
-    readonly property real ruleOpacity: 0.1
 
     // icons
     readonly property int iconGrid: 24
@@ -190,6 +190,8 @@ Singleton {
     readonly property int recordOffsetY: 0
     readonly property int clockGap: 4
     readonly property int idlePopDuration: speed
+    readonly property real idlePopResponse: springResponse
+    readonly property real idlePopDamping: springDamping
     readonly property int slotHit: 6
     readonly property real slotScale: 0.7
 
@@ -215,6 +217,8 @@ Singleton {
     readonly property real batPopScale: slotScale
     readonly property real batBoltScale: 0.75
     readonly property int batBoltDuration: 140
+    readonly property real batBoltResponse: springResponse
+    readonly property real batBoltDamping: springDamping
     readonly property color batRed: "#ff3b30"
     readonly property color batYellow: "#ffcc00"
     readonly property color batGreen: green
@@ -502,40 +506,15 @@ Singleton {
     readonly property int btPowerSettle: 4000
 
     // brightness
-    readonly property int brightW: 208
-    readonly property int brightPad: 14
-    readonly property int brightTrackH: 24
-    readonly property int brightStep: 5
-    readonly property int brightFineStep: 1
-    readonly property int brightBigStep: 10
     readonly property int brightMin: 1
-    readonly property int brightGap: 8
-    readonly property int brightIcon: 14
-    readonly property int brightSlop: 4
-    readonly property int brightGlide: 550
-    readonly property int brightEasing: 275
+    readonly property int brightSettle: 1200
+    readonly property int brightRetry: 400
     readonly property string brightSunPath: "M12 7A5 5 0 1 1 12 17A5 5 0 1 1 12 7ZM12 1V3M12 21V23M4.22 4.22L5.64 5.64M18.36 18.36L19.78 19.78M1 12H3M21 12H23M4.22 19.78L5.64 18.36M18.36 5.64L19.78 4.22"
 
     // audio
-    readonly property int audioW: 272
-    readonly property int audioPad: 14
-    readonly property int audioGap: 12
-    readonly property int audioBtn: 28
-    readonly property int audioBtnGap: 12
-    readonly property int audioIcon: 16
-    readonly property int audioRailH: 6
-    readonly property int audioSlop: 4
-    readonly property int audioStep: 5
-    readonly property int audioFineStep: 1
-    readonly property int audioBigStep: 10
-    readonly property int audioGlide: glide
-    readonly property int audioEasing: 120
-    readonly property int audioMeterDecay: 90
-    readonly property real audioMeterGamma: 0.4
     readonly property color audioFill: Qt.rgba(accent.r, accent.g, accent.b, 0.45)
-    readonly property real audioIconStroke: glyphStroke(audioIcon)
-    readonly property real audioSlashStroke: glyphStroke(audioIcon, 2.2)
-    readonly property string audioOutPath: "M4 8H9.8V16H4Z M9.8 8L19 2.8V21.2L9.8 16Z"
+    readonly property real audioIconStroke: glyphStroke(mixerIcon)
+    readonly property real audioSlashStroke: glyphStroke(mixerIcon, 2.2)
     readonly property string audioInPath: "M12 3A3.25 3.25 0 0 1 15.25 6.25V9.25A3.25 3.25 0 0 1 8.75 9.25V6.25A3.25 3.25 0 0 1 12 3Z"
     readonly property string audioInCradlePath: "M18 10.5A6 6 0 0 1 6 10.5 M12 16.5V20.5"
     readonly property string audioSlashPath: "M4 4L20 20"
@@ -562,11 +541,16 @@ Singleton {
     readonly property int mixerPctH: fsS + 2
     readonly property int mixerLabelH: fsXXS + 2
     readonly property bool mixerPct: false
+    readonly property bool mixerApps: false
+    readonly property bool mixerLabels: Quickshell.screens.length > 1
     readonly property int mixerStep: 5
     readonly property int mixerFineStep: 1
     readonly property int mixerBigStep: 10
-    readonly property int mixerGlide: brightGlide
-    readonly property int mixerEasing: brightEasing
+    readonly property real mixerResponse: springResponse
+    readonly property real mixerDamping: springDamping
+    readonly property int mixerAppIcon: 18
+    readonly property color mixerMutedFill: mix(bg, fg, 0.22)
+    readonly property real mixerZeroDim: 0.3
 
     // screenshot
     readonly property string screenshotDir: Quickshell.env("HOME") + "/pictures/screenshots"
@@ -607,7 +591,6 @@ Singleton {
 
     // calendar
     readonly property int weekCells: 9
-    readonly property int weekCenter: 4
     readonly property int weekLead: 1
     readonly property int weekDays: 7
     readonly property int weekGap: 4
@@ -635,7 +618,7 @@ Singleton {
     readonly property real islandDamping: springDamping
     readonly property real islandDropResponse: islandResponse
     readonly property real islandDropDamping: islandDamping
-    readonly property real islandContentResponse: islandResponse * 1.3
+    readonly property real islandContentResponse: islandResponse
     readonly property real islandContentDamping: springDamping
     readonly property int islandPopW: 12
     readonly property int islandPopH: 6
