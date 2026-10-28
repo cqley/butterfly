@@ -1,5 +1,6 @@
 pragma Singleton
 import "../core"
+import "../mixer"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -7,10 +8,9 @@ import Quickshell.Services.Pipewire
 
 Singleton {
     id: root
-    property bool open: false
     property bool watch: false
 
-    readonly property bool active: open || watch
+    readonly property bool active: watch
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
     readonly property var sinks: active ? Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioSink && !n.isStream) : []
@@ -24,7 +24,96 @@ Singleton {
     readonly property bool outMuted: outReady && sink.audio.muted
     readonly property bool inMuted: inReady && source.audio.muted
 
-    onOpenChanged: if (open) Modal.claim("audio")
+    readonly property var streams: active ? Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioOutStream).sort((a, b) => a.id - b.id) : []
+    readonly property int streamCount: streams.length
+
+    function streamNode(i) {
+        const n = streams[i]
+        return n && n.ready && n.audio ? n : null
+    }
+
+    function streamReady(i) {
+        return streamNode(i) !== null
+    }
+
+    function streamLevel(i) {
+        const n = streamNode(i)
+        return n ? clamp(n.audio.volume) : 0
+    }
+
+    function streamMuted(i) {
+        const n = streamNode(i)
+        return n !== null && n.audio.muted
+    }
+
+    function streamSet(i, v) {
+        const n = streamNode(i)
+        if (!n)
+            return
+        const next = clamp(v)
+        if (next !== n.audio.volume)
+            n.audio.volume = next
+    }
+
+    function streamNudge(i, d) {
+        if (streamNode(i))
+            streamSet(i, (Math.round(streamLevel(i) * 100) + d) / 100)
+    }
+
+    function streamToggleMute(i) {
+        const n = streamNode(i)
+        if (n)
+            n.audio.muted = !n.audio.muted
+    }
+
+    function streamLabel(i) {
+        const n = streams[i]
+        if (!n)
+            return ""
+        const p = n.properties || {}
+        const t = p["application.name"] || n.description || p["media.name"] || n.name || ""
+        return String(t).toLowerCase()
+    }
+
+    function streamIcon(i) {
+        const n = streams[i]
+        if (!n)
+            return ""
+        const p = n.properties || {}
+        const names = [p["application.icon-name"], p["application.process.binary"], p["application.name"]]
+        for (const raw of names) {
+            const v = String(raw || "").trim()
+            if (v === "")
+                continue
+            const hit = Quickshell.iconPath(v, true) || Quickshell.iconPath(v.toLowerCase(), true)
+            if (hit)
+                return Theme.url(hit)
+        }
+        return ""
+    }
+
+    function deviceName(n) {
+        const t = n ? (n.nickname || n.description || n.name) : ""
+        return String(t).toLowerCase()
+    }
+
+    function current(i) {
+        return i === 0 ? sink : source
+    }
+
+    function isDefault(i, n) {
+        const cur = current(i)
+        return !!n && !!cur && n.id === cur.id
+    }
+
+    function choose(i, n) {
+        if (!n)
+            return
+        if (i === 0)
+            Pipewire.preferredDefaultAudioSink = n
+        else
+            Pipewire.preferredDefaultAudioSource = n
+    }
 
     function clamp(v) {
         return Math.max(0, Math.min(1, v))
@@ -47,15 +136,9 @@ Singleton {
         return i === 0 ? outMuted : inMuted
     }
 
-    function peak(i) {
-        const m = i === 0 ? outMeter : inMeter
-        return m.node && ready(i) && !muted(i) ? clamp(m.peak) : 0
-    }
-
     function label(i) {
-        const n = i === 0 ? sink : source
-        const t = n ? (n.nickname || n.description || n.name) : ""
-        return t === "" ? (i === 0 ? "no output" : "no input") : t.toLowerCase()
+        const t = deviceName(current(i))
+        return t === "" ? (i === 0 ? "no output" : "no input") : t
     }
 
     function list(i) {
@@ -86,37 +169,24 @@ Singleton {
         const all = list(i)
         if (all.length < 2)
             return
-        const cur = i === 0 ? sink : source
         let at = -1
         for (let k = 0; k < all.length; k++)
-            if (cur && all[k].id === cur.id)
+            if (isDefault(i, all[k]))
                 at = k
-        const next = all[(at + 1) % all.length]
-        if (i === 0)
-            Pipewire.preferredDefaultAudioSink = next
-        else
-            Pipewire.preferredDefaultAudioSource = next
+        choose(i, all[(at + 1) % all.length])
     }
 
     PwObjectTracker {
         objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource]
     }
 
-    PwNodePeakMonitor {
-        id: outMeter
-        node: root.active ? Pipewire.defaultAudioSink : null
-        enabled: root.active
-    }
-
-    PwNodePeakMonitor {
-        id: inMeter
-        node: root.active ? Pipewire.defaultAudioSource : null
-        enabled: root.active
+    PwObjectTracker {
+        objects: root.streams
     }
 
     IpcHandler {
         target: "audio"
-        function toggle(): void { root.open = !root.open }
+        function toggle(): void { Mixer.open = !Mixer.open }
         function status(): string {
             const out = []
             for (let i = 0; i < root.count; i++) {
