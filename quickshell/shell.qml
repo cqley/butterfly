@@ -3,16 +3,14 @@ import Quickshell.Wayland
 import QtQuick
 import qs.core
 import qs.features.screenshot
+import qs.features.settings
 import qs.pill
 
 Scope {
     readonly property bool probing: Probe.on
 
     Variants {
-        model: {
-            const m = Quickshell.screens.filter(s => s.name === Theme.screen)
-            return m.length ? m : Quickshell.screens.slice(0, 1)
-        }
+        model: Theme.shellScreens
 
         Scope {
             required property var modelData
@@ -33,7 +31,7 @@ Scope {
 
             PanelWindow {
                 id: win
-                readonly property bool modal: Modal.any
+                readonly property bool modal: Modal.any && Modal.which !== "settings"
                 property var pillMask: Region { item: pill.hitTarget }
                 property var openMask: Region { width: win.width; height: win.height }
 
@@ -50,6 +48,51 @@ Scope {
                 WlrLayershell.keyboardFocus: modal ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
                 Pill { id: pill }
+            }
+        }
+    }
+
+    Variants {
+        model: Theme.shellScreens
+
+        Scope {
+            required property var modelData
+
+            PanelWindow {
+                id: setWin
+
+                screen: modelData
+                visible: settingsPopup.alive
+                anchors {
+                    top: true
+                    bottom: true
+                    left: true
+                    right: true
+                }
+                exclusionMode: ExclusionMode.Ignore
+                color: "transparent"
+                mask: Settings.open ? openMask : closedMask
+                WlrLayershell.layer: WlrLayer.Overlay
+                WlrLayershell.namespace: "quickshell-settings"
+                WlrLayershell.keyboardFocus: Settings.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+                property var openMask: Region { width: setWin.width; height: setWin.height }
+                property var closedMask: Region {}
+
+                Item {
+                    anchors.fill: parent
+
+                    TapHandler {
+                        enabled: Settings.open
+                        onTapped: p => {
+                            const point = settingsPopup.mapFromItem(parent, p.position)
+                            if (!settingsPopup.contains(point))
+                                Modal.dismiss()
+                        }
+                    }
+
+                    SettingsWindow { id: settingsPopup }
+                }
             }
         }
     }
