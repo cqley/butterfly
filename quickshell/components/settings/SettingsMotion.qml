@@ -3,35 +3,9 @@ import QtQuick
 
 Column {
     id: root
-    readonly property var modes: ["popout", "classic"]
 
     width: parent ? parent.width : 0
     spacing: Theme.settingsGroupGap
-
-    SettingsGroup {
-        SettingsRow {
-            label: "island interaction"
-            note: "click to open a panel, or open on hover"
-            token: "islandMode"
-
-            SettingsSegmented {
-                options: ["pop-out", "classic"]
-                current: Math.max(0, root.modes.indexOf(Theme.islandMode))
-                onPicked: i => {
-                    Cfg.set("islandMode", root.modes[i])
-                    Cfg.flush()
-                }
-            }
-        }
-
-        SettingsRow {
-            label: "menu crossfade"
-            note: "not implemented in this shell yet"
-            value: "—"
-        }
-    }
-
-    SettingsSection { text: "spring" }
 
     SettingsGroup {
         SettingsRow {
@@ -65,12 +39,9 @@ Column {
         }
     }
 
-    SettingsSection { text: "timing" }
-
     SettingsGroup {
         SettingsRow {
             label: "transition"
-            note: "panel and window transitions"
             token: "speed"
             value: Theme.speed + " ms"
 
@@ -86,7 +57,6 @@ Column {
 
         SettingsRow {
             label: "micro-transition"
-            note: "toggles, selections and colour changes"
             token: "glide"
             value: Theme.glide + " ms"
 

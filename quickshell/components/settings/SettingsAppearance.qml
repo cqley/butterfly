@@ -1,5 +1,4 @@
 import "../core"
-import "../wallpaper"
 import QtQuick
 
 Column {
@@ -10,8 +9,6 @@ Column {
 
     width: parent ? parent.width : 0
     spacing: Theme.settingsGroupGap
-
-    SettingsSection { text: "accent" }
 
     SettingsGroup {
         SettingsRow {
@@ -35,7 +32,6 @@ Column {
 
         SettingsRow {
             label: "custom colour"
-            note: "six-digit hex, empty follows the wallpaper"
 
             SettingsField {
                 placeholder: "#rrggbb"
@@ -52,19 +48,6 @@ Column {
             }
         }
     }
-
-    SettingsSection { text: "wallpaper" }
-
-    SettingsGroup {
-        SettingsRow {
-            label: "choose a wallpaper"
-            note: "every other colour derives from it; there is no theme list"
-            showArrow: true
-            onActivated: Wallpaper.open = true
-        }
-    }
-
-    SettingsSection { text: "surfaces" }
 
     SettingsGroup {
         SettingsRow {
@@ -113,8 +96,6 @@ Column {
         }
     }
 
-    SettingsSection { text: "shadow" }
-
     SettingsGroup {
         SettingsRow {
             label: "drop shadow"
@@ -130,14 +111,14 @@ Column {
         }
 
         SettingsRow {
-            label: "strength"
+            label: "shadow strength"
             token: "shadowOpacity"
             value: Math.round(Theme.shadowOpacity * 100) + "%"
 
             SettingsSlider {
                 from: 0
                 to: 1
-                step: 0.05
+                step: 0.02
                 value: Theme.shadowOpacity
                 onMoved: v => Cfg.set("shadowOpacity", Math.round(v * 100) / 100)
                 onCommitted: Cfg.flush()
@@ -145,13 +126,13 @@ Column {
         }
 
         SettingsRow {
-            label: "blur"
+            label: "shadow blur"
             token: "shadowBlur"
             value: Theme.shadowBlur + " px"
 
             SettingsSlider {
-                from: 0
-                to: 140
+                from: 8
+                to: 60
                 step: 1
                 value: Theme.shadowBlur
                 onMoved: v => Cfg.set("shadowBlur", Math.round(v))
@@ -160,16 +141,16 @@ Column {
         }
 
         SettingsRow {
-            label: "vertical offset"
-            token: "shadowOffsetY"
-            value: Theme.shadowOffsetY + " px"
+            label: "shadow spread"
+            token: "shadowSpread"
+            value: Math.round(Theme.shadowSpread * 100) + "%"
 
             SettingsSlider {
-                from: -40
-                to: 40
-                step: 1
-                value: Theme.shadowOffsetY
-                onMoved: v => Cfg.set("shadowOffsetY", Math.round(v))
+                from: 0
+                to: 0.3
+                step: 0.01
+                value: Theme.shadowSpread
+                onMoved: v => Cfg.set("shadowSpread", Math.round(v * 100) / 100)
                 onCommitted: Cfg.flush()
             }
         }

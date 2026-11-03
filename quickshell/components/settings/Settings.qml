@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
     id: root
     property bool open: false
-    property string screenName: ""
+    readonly property string screenName: Theme.shellScreen
     property int selected: 0
     property bool keyNav: false
 
@@ -16,73 +16,55 @@ Singleton {
             id: "island",
             label: "island",
             icon: Theme.settingsIslandPath,
-            page: "SettingsIsland.qml",
-            title: "island",
-            subtitle: "the pill itself — resting size, corner shape and how far it pops out under the pointer."
+            page: "SettingsIsland.qml"
         },
         {
             id: "appearance",
             label: "appearance",
             icon: Theme.settingsStylePath,
-            page: "SettingsAppearance.qml",
-            title: "appearance",
-            subtitle: "accent colour, wallpaper, type scale and the drop shadow under every surface."
+            page: "SettingsAppearance.qml"
         },
         {
             id: "motion",
             label: "motion",
             icon: Theme.settingsMotionPath,
-            page: "SettingsMotion.qml",
-            title: "motion",
-            subtitle: "spring or classic easing, how fast everything moves, and the island interaction model."
+            page: "SettingsMotion.qml"
         },
         {
             id: "clock",
             label: "clock & calendar",
             icon: Theme.settingsClockPath,
-            page: "SettingsClock.qml",
-            title: "clock & calendar",
-            subtitle: "time format and size, the week strip, and how the calendar marks today."
+            page: "SettingsClock.qml"
         },
         {
             id: "media",
             label: "media",
             icon: Theme.settingsMediaPath,
-            page: "SettingsMedia.qml",
-            title: "media",
-            subtitle: "the now-playing card and the idle-row visualizer."
+            page: "SettingsMedia.qml"
         },
         {
             id: "mixer",
             label: "mixer",
             icon: Theme.settingsSlidersPath,
-            page: "SettingsMixer.qml",
-            title: "mixer",
-            subtitle: "volume and brightness tracks — what each one shows and how far a step moves it."
+            page: "SettingsMixer.qml"
         },
         {
             id: "launcher",
             label: "launcher",
             icon: Theme.settingsLauncherPath,
-            page: "SettingsLauncher.qml",
-            title: "launcher",
-            subtitle: "the app list: how wide, how many rows and how big the icons are."
+            page: "SettingsLauncher.qml"
         },
         {
             id: "notifications",
             label: "notifications",
             icon: Theme.settingsBellPath,
-            page: "SettingsNotifications.qml",
-            title: "notifications",
-            subtitle: "how long a popup stays, how much it shows, and how much history is kept."
+            page: "SettingsNotifications.qml"
         },
         {
             id: "system",
             label: "system",
             icon: Theme.settingsSystemPath,
-            page: "SettingsSystem.qml",
-            title: "system",
-            subtitle: "which monitor the shell lives on, the battery indicator, and resetting everything."
+            page: "SettingsSystem.qml"
         }
     ]
 
@@ -98,22 +80,10 @@ Singleton {
         if (open) {
             keyNav = false
             Modal.claim("settings")
-            screenName = Compositor.focusedScreenName()
         }
     }
 
     Component.onCompleted: Modal.register("settings", root)
-
-    Connections {
-        target: Quickshell
-
-        function onScreensChanged() {
-            if (root.screenName !== "" && !Compositor.hasScreen(root.screenName)) {
-                root.open = false
-                root.screenName = ""
-            }
-        }
-    }
 
     IpcHandler {
         target: "settings"
