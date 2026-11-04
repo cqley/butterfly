@@ -211,7 +211,6 @@ Singleton {
     readonly property int clockGap: cfg("clockGap", 4)
     readonly property real idlePopResponse: springResponse
     readonly property real idlePopDamping: springDamping
-    readonly property int slotHit: 6
     readonly property real slotScale: 0.7
 
     // battery
@@ -523,6 +522,26 @@ Singleton {
     readonly property int btBatteryWait: 1200
     readonly property int btPowerSettle: 4000
 
+    // tray
+    readonly property int trayPad: 6
+    readonly property int trayChipD: 22
+    readonly property int trayGlyphD: 14
+    readonly property int traySelD: 30
+    readonly property int trayRowPad: 2
+    readonly property int trayCellW: traySelD + 2 * trayPad
+    readonly property int trayRowH: traySelD + 2 * trayRowPad
+    readonly property int trayRows: netRows
+    readonly property int trayEmptyW: 110
+    readonly property int trayAttentionD: 6
+    readonly property int trayMenuW: 240
+    readonly property int trayMenuPad: netPad
+    readonly property int trayMenuRowH: netRowH
+    readonly property int trayMenuRows: netRows
+    readonly property int trayMenuMarkD: 6
+    readonly property int trayMenuChevronGap: 10
+    readonly property int trayMenuSepW: 172
+    readonly property int trayMenuSettle: 200
+
     // brightness
     readonly property int brightMin: 1
     readonly property int brightSettle: 1200
@@ -551,7 +570,7 @@ Singleton {
     readonly property int mixerTrackH: cfg("mixerTrackH", 96)
     readonly property int mixerTrackW: 3
     readonly property real mixerKnobDim: 0.85
-    readonly property int mixerHandleW: 12
+    readonly property int mixerHandleW: 13
     readonly property int mixerHandleH: 3
     readonly property int mixerIconBox: 24
     readonly property int mixerIcon: 16
@@ -750,7 +769,7 @@ Singleton {
     readonly property int settingsDotGap: 10
     readonly property int settingsDotRingPad: 3
     readonly property int settingsSliderH: 4
-    readonly property int settingsSliderKnobD: 9
+    readonly property int settingsSliderKnobD: 10
     readonly property int settingsSliderHitPad: 8
     readonly property int settingsFieldH: 26
     readonly property int settingsFieldW: 140
