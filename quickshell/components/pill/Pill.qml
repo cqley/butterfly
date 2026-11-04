@@ -65,6 +65,7 @@ Item {
     readonly property bool panelReady: !root.moving
     readonly property bool panelReveal: !Theme.holdPanels || root.panelReady
     readonly property int panelRise: root.swapped ? Theme.swapRise : Theme.rise
+    property bool launchRevealed: false
     property bool wasMenu: false
     property bool swapped: false
     property real holdW: Theme.w
@@ -82,6 +83,12 @@ Item {
     onPanelReadyChanged: if (Theme.blockSwap && root.panelReady && Modal.any) grow.restart()
     onCalmChanged: if (calm && Theme.idleWait > 0) wake.restart()
     onRingGeometryBaseChanged: ringSettle.restart()
+    onPanelRevealChanged: if (Launcher.open && root.panelReveal) root.launchRevealed = true
+
+    Connections {
+        target: Launcher
+        function onOpenChanged() { if (!Launcher.open) root.launchRevealed = false }
+    }
     onWantWChanged: root.brake()
     onWantHChanged: root.brake()
 
@@ -145,12 +152,12 @@ Item {
 
     Item {
         id: hit
-        readonly property real popW: root.idleTargetW + Theme.islandPopW + 2 * Theme.islandHitGrow
-        readonly property real popH: Theme.islandPopDrop + Theme.h + Theme.islandPopH + Theme.islandHitGrow
+        readonly property real restW: root.idleTargetW + 2 * Theme.islandHitGrow
+        readonly property real restH: Theme.h + Theme.islandHitGrow
         x: (root.width - width) / 2
         y: Theme.gap
-        width: Math.max(body.width, popW)
-        height: Math.max(body.y - Theme.gap + body.height, popH)
+        width: Math.max(body.width, restW)
+        height: Math.max(body.y - Theme.gap + body.height, restH)
 
         HoverHandler { id: halo }
     }
@@ -387,7 +394,7 @@ Item {
             x: root.centerX(width)
             y: Theme.lpad
             shown: Launcher.open
-            ready: root.panelReveal && launch.settled
+            ready: root.launchRevealed || root.panelReveal
             rise: root.panelRise
         }
 
@@ -561,7 +568,7 @@ Item {
                         anchors.fill: parent
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
-                        text: Qt.formatDateTime(clock.date, Theme.clockFormat)
+                        text: Theme.clockText(clock.date)
                         font.pixelSize: Theme.clockPx
                         font.features: Theme.tabular
 
