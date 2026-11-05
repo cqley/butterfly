@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
+import Quickshell.Io
 import "../audio"
 import "../bluetooth"
 import "../calendar"
@@ -17,6 +18,7 @@ import "../screenshot"
 import "../battery"
 import "../tray"
 import "../wallpaper"
+import "../workspaces"
 
 Item {
     id: root
@@ -43,7 +45,7 @@ Item {
     }
 
     readonly property bool hot: hover.hovered
-    readonly property bool modal: Modal.any
+    readonly property bool modal: Modal.any && Modal.which !== "settings"
     readonly property bool alert: Notifs.current !== null && !modal
     readonly property bool calm: !alert && !modal
     readonly property bool panelOpen: islandPop.open
@@ -52,6 +54,10 @@ Item {
     readonly property bool mediaPeek: islandPop.popped && !islandPop.open && root.media
     readonly property bool mediaPanelShown: islandPop.mediaShown
     readonly property bool showVisualizer: Visualizer.on || root.mediaPeek || root.mediaPanelShown
+    readonly property bool wsAvailable: Theme.wsOn && Workspaces.available
+    readonly property bool wsOnly: root.wsAvailable && Theme.wsPlace === "only"
+    readonly property bool wsLeft: root.wsAvailable && Theme.wsPlace !== "only" && Theme.wsPlace !== "right"
+    readonly property bool wsRight: root.wsAvailable && Theme.wsPlace === "right"
     readonly property bool idleRowActive: root.calm || root.islandOwn
     readonly property bool idleSlotVisible: root.idleRowActive && (!root.panelOpen || root.mediaPanelShown)
     readonly property bool hideIdleIcons: !root.idleRowActive || root.panelOpen
@@ -60,12 +66,12 @@ Item {
     readonly property bool resizing:
         Math.abs(root.wAnim - root.targetW) > Theme.settleEps ||
         Math.abs(root.hAnim - root.targetH) > Theme.settleEps
-    readonly property string face: Modal.any ? Modal.which : root.alert ? "note" : "idle"
+    readonly property string face: root.modal ? Modal.which : root.alert ? "note" : "idle"
     readonly property bool moving: hold.running || root.resizing
     readonly property bool panelReady: !root.moving
     readonly property bool panelReveal: !Theme.holdPanels || root.panelReady
     readonly property int panelRise: root.swapped ? Theme.swapRise : Theme.rise
-    property bool launchRevealed: false
+    property string revealedFace: ""
     property bool wasMenu: false
     property bool swapped: false
     property real holdW: Theme.w
@@ -76,21 +82,30 @@ Item {
 
     onEngagedChanged: sync()
     onShowVisualizerChanged: swapGate.restart()
+    onWsOnlyChanged: swapGate.restart()
     onFaceChanged: {
-        swapped = root.wasMenu && Modal.any
-        wasMenu = Modal.any
+        swapped = root.wasMenu && root.modal
+        wasMenu = root.modal
+        revealedFace = ""
     }
-    onPanelReadyChanged: if (Theme.blockSwap && root.panelReady && Modal.any) grow.restart()
+    onPanelReadyChanged: if (Theme.blockSwap && root.panelReady && root.modal) grow.restart()
     onCalmChanged: if (calm && Theme.idleWait > 0) wake.restart()
     onRingGeometryBaseChanged: ringSettle.restart()
-    onPanelRevealChanged: if (Launcher.open && root.panelReveal) root.launchRevealed = true
-
-    Connections {
-        target: Launcher
-        function onOpenChanged() { if (!Launcher.open) root.launchRevealed = false }
-    }
+    onPanelRevealChanged: if (root.panelReveal) root.revealedFace = root.face
     onWantWChanged: root.brake()
     onWantHChanged: root.brake()
+
+    function faceReady(name) {
+        return root.revealedFace === name || root.panelReveal
+    }
+
+    function pop(mode) {
+        if (root.alert)
+            return
+        if (root.modal && !root.islandOwn)
+            return
+        islandPop.show(mode)
+    }
 
     function brake() {
         if (!Theme.holdPill || hold.running || root.resizing)
@@ -109,7 +124,16 @@ Item {
     IslandPop {
         id: islandPop
         media: root.media
-        onDepthChanged: stage.restart()
+        onFaceChanged: stage.restart()
+    }
+
+    IpcHandler {
+        target: "island"
+
+        function week(): string { return islandPop.toggleFace("week") }
+        function calendar(): string { return islandPop.toggleFace("calendar") }
+        function media(): string { return islandPop.toggleFace("media") }
+        function status(): string { return islandPop.report }
     }
 
     readonly property bool islandReady: !stage.running
@@ -190,8 +214,109 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    readonly property real idleRowW: clockSlot.width + battery.targetWidth + mic.targetWidth + record.targetWidth
-    readonly property real idleTargetW: Math.max(Theme.w, root.idleRowW + Theme.pad)
+    readonly property real idleRowW: leftRow.targetWidth + clockSlot.width + rightRow.targetWidth
+
+    readonly property var leftModules: [
+        {
+            key: "ws", component: wsLeftContent,
+            shownFn: () => root.wsLeft && !root.hideIdleIcons,
+            sizeFn: () => Theme.h, contentWidthFn: () => Workspaces.span,
+            clockGapFn: () => Theme.wsClockGap,
+            offsetXFn: () => Theme.wsOffsetX, offsetYFn: () => Theme.wsOffsetY
+        },
+        {
+            key: "battery", component: batteryContent,
+            shownFn: () => Battery.shown && Battery.available && Theme.batPlace === "left" && !root.hideIdleIcons,
+            sizeFn: () => Theme.h, contentWidthFn: () => Theme.batW + Theme.batNubGap + Theme.batNubW,
+            offsetXFn: () => Theme.batteryOffsetX, offsetYFn: () => Theme.batteryOffsetY
+        },
+        {
+            key: "mic", component: micContent,
+            shownFn: () => Mic.muted && Theme.micPlace === "left" && !root.hideIdleIcons,
+            sizeFn: () => Theme.micS,
+            offsetXFn: () => Theme.micOffsetX, offsetYFn: () => Theme.micOffsetY
+        },
+        {
+            key: "record", component: recordContent,
+            shownFn: () => Record.active && Theme.recPlace === "left" && !root.hideIdleIcons,
+            sizeFn: () => Theme.recordDot,
+            offsetXFn: () => Theme.recordOffsetX, offsetYFn: () => Theme.recordOffsetY
+        }
+    ]
+
+    readonly property var rightModules: [
+        {
+            key: "record", component: recordContent,
+            shownFn: () => Record.active && Theme.recPlace === "right" && !root.hideIdleIcons,
+            sizeFn: () => Theme.recordDot,
+            offsetXFn: () => Theme.recordOffsetX, offsetYFn: () => Theme.recordOffsetY
+        },
+        {
+            key: "mic", component: micContent,
+            shownFn: () => Mic.muted && Theme.micPlace === "right" && !root.hideIdleIcons,
+            sizeFn: () => Theme.micS,
+            offsetXFn: () => Theme.micOffsetX, offsetYFn: () => Theme.micOffsetY
+        },
+        {
+            key: "battery", component: batteryContent,
+            shownFn: () => Battery.shown && Battery.available && Theme.batPlace === "right" && !root.hideIdleIcons,
+            sizeFn: () => Theme.h, contentWidthFn: () => Theme.batW + Theme.batNubGap + Theme.batNubW,
+            offsetXFn: () => Theme.batteryOffsetX, offsetYFn: () => Theme.batteryOffsetY
+        },
+        {
+            key: "ws", component: wsRightContent,
+            shownFn: () => root.wsRight && !root.hideIdleIcons,
+            sizeFn: () => Theme.h, contentWidthFn: () => Workspaces.span,
+            clockGapFn: () => Theme.wsClockGap,
+            offsetXFn: () => Theme.wsOffsetX, offsetYFn: () => Theme.wsOffsetY
+        }
+    ]
+
+    Component {
+        id: wsLeftContent
+        WorkspaceStrip {
+            x: Math.round((parent.width - width) / 2)
+            y: Math.round((parent.height - height) / 2)
+            live: root.wsLeft && !root.hideIdleIcons
+            index: Workspaces.index
+            count: Workspaces.count
+            page: Workspaces.page
+            filled: Workspaces.filled
+        }
+    }
+
+    Component {
+        id: wsRightContent
+        WorkspaceStrip {
+            x: Math.round((parent.width - width) / 2)
+            y: Math.round((parent.height - height) / 2)
+            live: root.wsRight && !root.hideIdleIcons
+            index: Workspaces.index
+            count: Workspaces.count
+            page: Workspaces.page
+            filled: Workspaces.filled
+        }
+    }
+
+    Component {
+        id: batteryContent
+        BatteryIcon {
+            pct: Battery.pct
+            tone: Battery.tone
+            pluggedIn: Battery.pluggedIn
+        }
+    }
+
+    Component {
+        id: micContent
+        MicOff {}
+    }
+
+    Component {
+        id: recordContent
+        RecordDot {}
+    }
+    readonly property real idleTargetW: Math.max(Theme.w, root.idleRowW + Theme.pad + (root.wsAvailable ? 2 * Theme.wsPad : 0))
     readonly property real idleSnap: Math.round((root.width - root.idleRowW) / 2) - (root.width - root.idleRowW) / 2
     readonly property real idleX: (root.width - row.width) / 2 + root.idleSnap
 
@@ -316,9 +441,14 @@ Item {
             onTapped: {
                 if (root.alert)
                     Notifs.dismiss()
-                else if (!root.modal || Modal.which === "island")
-                    islandPop.click()
+                else
+                    root.pop(islandPop.primary)
             }
+        }
+
+        TapHandler {
+            acceptedButtons: Qt.MiddleButton
+            onTapped: root.pop("dates")
         }
 
         TapHandler {
@@ -394,7 +524,7 @@ Item {
             x: root.centerX(width)
             y: Theme.lpad
             shown: Launcher.open
-            ready: root.launchRevealed || root.panelReveal
+            ready: root.faceReady("launcher")
             rise: root.panelRise
         }
 
@@ -439,7 +569,7 @@ Item {
             x: root.centerX(width)
             y: Theme.netPad
             shown: Net.open
-            ready: root.panelReveal
+            ready: root.faceReady("net")
             rise: root.panelRise
         }
 
@@ -457,7 +587,7 @@ Item {
             x: root.centerX(width)
             y: Theme.btPad
             shown: Bt.open
-            ready: root.panelReveal
+            ready: root.faceReady("bluetooth")
             rise: root.panelRise
         }
 
@@ -500,11 +630,12 @@ Item {
 
     Fade {
         id: idle
-        x: root.idleX
+        x: body.x
         anchors.top: body.top
         anchors.topMargin: Theme.idleTopOffsetY + root.idleCenterDrop
-        width: row.width
+        width: body.width
         height: Theme.h
+        clip: true
         shown: root.idleRowActive
         ready: !wake.running
         rise: Theme.idleRise
@@ -528,18 +659,29 @@ Item {
 
         Row {
             id: row
-            width: clockSlot.width + battery.width + mic.width + record.width
+            x: root.idleX - body.x
+            width: leftRow.width + clockSlot.width + rightRow.width
             height: parent.height
             spacing: 0
 
+            IconRow {
+                id: leftRow
+                clockEnd: true
+                modules: root.leftModules
+            }
+
             Item {
                 id: clockSlot
-                width: Math.ceil(Math.max(clockText.implicitWidth, vbars.width))
+                property bool wsFace: false
+                width: Math.ceil(Math.max(clockSlot.wsFace ? wsOnlyStrip.span : clockText.implicitWidth, vbars.width))
                 height: parent.height
+
+                Component.onCompleted: clockSlot.wsFace = root.wsOnly
 
                 Timer {
                     id: swapGate
                     interval: Theme.fall
+                    onTriggered: clockSlot.wsFace = root.wsOnly
                 }
 
                 Fade {
@@ -550,7 +692,7 @@ Item {
                     anchors.alignWhenCentered: Theme.idleAlignWhenCentered
                     width: clockText.implicitWidth
                     height: parent.height
-                    shown: !root.showVisualizer && root.idleSlotVisible
+                    shown: !root.showVisualizer && !root.wsOnly && root.idleSlotVisible
                     ready: !swapGate.running
                     scale: Theme.slotScale + (1 - Theme.slotScale) * clockScale.value
 
@@ -561,6 +703,12 @@ Item {
                         damping: Theme.idlePopDamping
                         epsilon: Theme.springUnitEps
                         rest: Theme.springUnitStop
+                    }
+
+                    OpticalCenter {
+                        id: clockOptical
+                        targetFont: clockText.font
+                        text: clockText.text
                     }
 
                     Txt {
@@ -574,7 +722,43 @@ Item {
 
                         transform: Translate {
                             x: Theme.clockOffsetX
+                            y: clockOptical.shift
                         }
+                    }
+                }
+
+                Fade {
+                    id: wsOnlyFade
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.alignWhenCentered: Theme.idleAlignWhenCentered
+                    width: wsOnlyStrip.span
+                    height: parent.height
+                    shown: root.wsOnly && !root.showVisualizer && root.idleSlotVisible
+                    ready: !swapGate.running
+                    scale: Theme.slotScale + (1 - Theme.slotScale) * wsOnlyScale.value
+
+                    Spring {
+                        id: wsOnlyScale
+                        target: wsOnlyFade.active ? 1 : 0
+                        response: Theme.idlePopResponse
+                        damping: Theme.idlePopDamping
+                        epsilon: Theme.springUnitEps
+                        rest: Theme.springUnitStop
+                    }
+
+                    transform: Translate {
+                        x: Theme.wsOffsetX
+                    }
+
+                    WorkspaceStrip {
+                        id: wsOnlyStrip
+                        anchors.centerIn: parent
+                        live: wsOnlyFade.shown
+                        index: Workspaces.index
+                        count: Workspaces.count
+                        page: Workspaces.page
+                        filled: Workspaces.filled
                     }
                 }
 
@@ -608,80 +792,10 @@ Item {
                 }
             }
 
-            BatteryIcon {
-                id: battery
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: Theme.moduleOffsetY + Theme.batteryOffsetY
-                anchors.alignWhenCentered: Theme.idleAlignWhenCentered
-                shown: Battery.shown && !root.hideIdleIcons
-                available: Battery.available
-                pct: Battery.pct
-                tone: Battery.tone
-                pluggedIn: Battery.pluggedIn
-                leadingGap: Theme.clockGap
-
-                transform: Translate {
-                    x: Theme.batteryOffsetX
-                }
-            }
-
-            Slot {
-                id: mic
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: Theme.moduleOffsetY + Theme.micOffsetY
-                anchors.alignWhenCentered: Theme.idleAlignWhenCentered
-                shown: Mic.muted && !root.hideIdleIcons
-                leadingGap: Theme.clockGap + (Theme.rowGap - Theme.clockGap) * battery.enter
-                settledGap: battery.active ? Theme.rowGap : Theme.clockGap
-
-                transform: Translate {
-                    x: Theme.micOffsetX
-                }
-
-                MicOff {}
-            }
-
-            Slot {
-                id: record
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: Theme.moduleOffsetY + Theme.recordOffsetY
-                anchors.alignWhenCentered: Theme.idleAlignWhenCentered
-                size: Theme.recordDot
-                shown: Record.active && !root.hideIdleIcons
-                leadingGap: Theme.clockGap + (Theme.rowGap - Theme.clockGap) * Math.max(battery.enter, mic.enter)
-                settledGap: (battery.active || mic.shown) ? Theme.rowGap : Theme.clockGap
-
-                transform: Translate {
-                    x: Theme.recordOffsetX
-                }
-
-                Rectangle {
-                    property real pulse: 1
-                    anchors.fill: parent
-                    radius: width / 2
-                    color: Theme.red
-                    antialiasing: true
-                    opacity: Theme.dotLow + (1 - Theme.dotLow) * pulse
-
-                    SequentialAnimation on pulse {
-                        running: Record.active
-                        loops: Animation.Infinite
-
-                        NumberAnimation {
-                            from: 1
-                            to: 0
-                            duration: Theme.pulse
-                            easing.type: Easing.InOutSine
-                        }
-
-                        NumberAnimation {
-                            from: 0
-                            to: 1
-                            duration: Theme.pulse
-                            easing.type: Easing.InOutSine
-                        }
-                    }
-                }
+            IconRow {
+                id: rightRow
+                clockEnd: false
+                modules: root.rightModules
             }
         }
     }

@@ -68,13 +68,21 @@ Singleton {
 
     // colors
     property var pal: null
-    readonly property color bg: pal && pal.special ? pal.special.background : "#000000"
+    readonly property color bgAuto: pal && pal.special ? pal.special.background : "#000000"
+    readonly property string primaryOverride: cfg("primary", "")
+    readonly property color bg: isHex(primaryOverride) ? primaryOverride : bgAuto
     readonly property color fg: pal && pal.special ? pal.special.foreground : "#ffffff"
     readonly property color chip: mix(bg, fg, 0.11)
     readonly property color tile: mix(bg, fg, 0.172)
     readonly property color accentAuto: pal && pal.special && pal.special.accent ? pal.special.accent : "#f2b8e2"
     readonly property string accentOverride: cfg("accent", "")
     readonly property color accent: isHex(accentOverride) ? accentOverride : accentAuto
+    readonly property var primarySwatches: [bgAuto, "#000000", "#0d0d0f", "#17171a", "#202024", "#141a22", "#1c1526", "#101c17"]
+    readonly property var accentSwatches: [accentAuto, "#e5534b", "#f2994a", "#f2c94c", "#6fcf97", "#56ccd0", "#5b8def", "#bb6bd9"]
+
+    function onTone(c) {
+        return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b > 0.5 ? "#000000" : "#ffffff"
+    }
 
     function isHex(s) {
         return /^#[0-9a-fA-F]{6}$/.test(String(s || ""))
@@ -152,6 +160,24 @@ Singleton {
         const w = base || iconStroke
         return size < iconGrid ? w * iconGrid / size : w
     }
+
+    function capsulePath(w, h) {
+        const r = Math.min(w, h) / 2
+        const a = "A" + r + " " + r + " 0 0 1 "
+        let p = "M" + r + " 0"
+        if (w > 2 * r)
+            p += "H" + (w - r)
+        p += a + w + " " + r
+        if (h > 2 * r)
+            p += "V" + (h - r)
+        p += a + (w - r) + " " + h
+        if (w > 2 * r)
+            p += "H" + r
+        p += a + "0 " + (h - r)
+        if (h > 2 * r)
+            p += "V" + r
+        return p + a + r + " 0Z"
+    }
     readonly property real btnStroke: 5
     readonly property color mediaIconColor: "#ffffff"
     readonly property string lockGlyphPath: "M5 11H19A2 2 0 0 1 21 13V20A2 2 0 0 1 19 22H5A2 2 0 0 1 3 20V13A2 2 0 0 1 5 11ZM7 11V7A5 5 0 0 1 17 7V11"
@@ -216,10 +242,39 @@ Singleton {
     readonly property int micOffsetY: 0
     readonly property int recordOffsetX: 0
     readonly property int recordOffsetY: 0
-    readonly property int clockGap: cfg("clockGap", 4)
+    readonly property int clockGap: cfg("clockGap", 8)
     readonly property real idlePopResponse: springResponse
     readonly property real idlePopDamping: springDamping
     readonly property real slotScale: 0.7
+
+    // workspaces
+    readonly property bool wsOn: cfg("wsOn", false)
+    readonly property string wsPlace: cfg("wsPlace", "left")
+    readonly property bool wsVertical: cfg("wsVertical", false)
+    readonly property bool wsAccent: cfg("wsAccent", false)
+    readonly property int wsCount: cfg("wsCount", 5)
+    readonly property int wsGap: cfg("wsGap", 8)
+    readonly property int wsPad: cfg("wsPad", 7)
+    readonly property int wsClockGap: cfg("wsClockGap", 11)
+    readonly property real wsDotDim: cfg("wsDotDim", 0.3)
+    readonly property real wsDotLive: cfg("wsDotLive", 0.62)
+    readonly property int wsDot: cfg("wsDot", 4)
+    readonly property int wsActiveW: cfg("wsActiveW", 18)
+    readonly property int wsActiveH: cfg("wsActiveH", 6)
+    readonly property int wsBarW: cfg("wsBarW", 6)
+    readonly property int wsBarH: cfg("wsBarH", 10)
+    readonly property int wsBarActiveW: cfg("wsBarActiveW", 8)
+    readonly property int wsBarActiveH: cfg("wsBarActiveH", 16)
+    readonly property int wsBarGap: cfg("wsBarGap", 5)
+    readonly property real wsResponse: springResponse
+    readonly property real wsDamping: springDamping
+    readonly property real wsSpread: cfg("wsSpread", 0.3)
+    readonly property int wsSwap: cfg("wsSwap", 150)
+    readonly property int wsOffsetX: 0
+    readonly property int wsOffsetY: 0
+    readonly property string batPlace: cfg("batPlace", "right")
+    readonly property string micPlace: cfg("micPlace", "right")
+    readonly property string recPlace: cfg("recPlace", "right")
 
     // battery
     readonly property int batRowH: 16
@@ -230,7 +285,6 @@ Singleton {
     readonly property int batNubH: 5
     readonly property int batNubGap: 1
     readonly property color batNubColor: batOutline
-    readonly property int batGap: clockGap
     readonly property int batRadius: 4
     readonly property int batFillRadius: 3
     readonly property int batFillMin: 2
@@ -240,7 +294,6 @@ Singleton {
     readonly property real batGlyphStroke: 1.4
     readonly property real batGlyphSoften: 0.9
     readonly property real batBoltYOffset: 0.1
-    readonly property real batPopScale: slotScale
     readonly property real batBoltScale: 0.75
     readonly property real batBoltResponse: springResponse
     readonly property real batBoltDamping: springDamping
@@ -625,7 +678,7 @@ Singleton {
     readonly property string recordBin: ""
     readonly property string recordBackend: ""
     readonly property int recordFps: 60
-    readonly property int recordDot: 7
+    readonly property int recordDot: 8
     readonly property int recordBadge: 6
     readonly property int recordBadgeInset: 7
     readonly property int recordStopGrace: 3000
@@ -721,8 +774,7 @@ Singleton {
     readonly property int settingsGap: 24
     readonly property int settingsBorderWidth: pillBorderWidth
     readonly property real settingsBorderOpacity: pillBorderOpacity
-    readonly property real settingsDarken: cfg("settingsDarken", 0)
-    readonly property color settingsBg: Qt.rgba(bg.r * (1 - settingsDarken), bg.g * (1 - settingsDarken), bg.b * (1 - settingsDarken), 1)
+    readonly property color settingsBg: bg
     readonly property real settingsBgOpacity: 1
     readonly property color settingsCard: mix(settingsBg, fg, 0.07)
     readonly property color settingsHover: mix(settingsBg, fg, 0.13)
@@ -731,6 +783,9 @@ Singleton {
     readonly property color settingsRowHover: Qt.rgba(1, 1, 1, 0.045)
     readonly property color settingsValueInk: mix(fg, settingsBg, 0.45)
     readonly property int settingsRowH: 35
+    readonly property int settingsSectionH: 10
+    readonly property int settingsSectionPx: fs(10)
+    readonly property color settingsSectionInk: mix(fg, settingsBg, 0.5)
     readonly property int settingsRowPadX: 12
     readonly property int settingsValueGap: 6
     readonly property int settingsGroupGap: 9
@@ -758,6 +813,8 @@ Singleton {
     readonly property string settingsLauncherPath: "M4 4H10.5V10.5H4ZM13.5 4H20V10.5H13.5ZM4 13.5H10.5V20H4ZM13.5 13.5H20V20H13.5Z"
     readonly property string settingsBellPath: "M18 8.5A6 6 0 0 0 6 8.5C6 15 3 17 3 17H21S18 15 18 8.5ZM13.7 20.5A2 2 0 0 1 10.3 20.5"
     readonly property string settingsSystemPath: "M3 5H21V16H3ZM8.5 20H15.5M12 16V20"
+    readonly property string settingsWorkspacesPath: "M4 12H4.01M20 12H20.01M9.5 12H14.5"
+    readonly property string settingsIconsPath: "M4 4H10.5V20H4ZM13.5 4H20V20H13.5Z"
     readonly property string settingsStylePath: "M9.06 11.9L17.13 3.84A2.85 2.85 0 1 1 21.16 7.87L13.1 15.95M7.07 14.94C5.41 14.94 4.07 16.29 4.07 17.96C4.07 19.29 1.57 19.48 2.07 19.98C3.15 21.08 4.56 22 6.07 22C8.27 22 10.07 20.2 10.07 17.96A3.01 3.01 0 0 0 7.07 14.94Z"
     readonly property string settingsMotionPath: "M3 12C5 6 7 6 9 12C11 18 13 18 15 12C17 6 19 6 21 12"
     readonly property real settingsScaleFrom: 0.9
