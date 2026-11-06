@@ -6,6 +6,8 @@ Item {
 
     property var modules: []
     property bool clockEnd: false
+    property real morphVeil: 1
+    property real orphanVeil: 1
 
     width: row.width
     height: Theme.h
@@ -29,6 +31,28 @@ Item {
 
     function item(i) {
         return rowRepeater.itemAt(i)
+    }
+
+    function slotCenter(key) {
+        for (let i = 0; i < root.modules.length; i++) {
+            if (root.modules[i].key !== key)
+                continue
+            const it = rowRepeater.itemAt(i)
+            if (!it || !it.shown)
+                return null
+            return it.x + it.contentX + it.contentNow / 2
+        }
+        return null
+    }
+
+    function content(key) {
+        for (let i = 0; i < root.modules.length; i++) {
+            if (root.modules[i].key !== key)
+                continue
+            const it = rowRepeater.itemAt(i)
+            return it && it.shown ? it.loaded : null
+        }
+        return null
     }
 
     function leadGap(i, own) {
@@ -57,6 +81,7 @@ Item {
                 required property var modelData
                 readonly property real ownGap: modelData.clockGapFn ? modelData.clockGapFn() : Theme.clockGap
                 pinEnd: !root.clockEnd
+                veil: modelData.morphsFn && modelData.morphsFn() ? root.morphVeil : root.orphanVeil
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: Theme.moduleOffsetY + (modelData.offsetYFn ? modelData.offsetYFn() : 0)
                 anchors.alignWhenCentered: Theme.idleAlignWhenCentered
@@ -72,7 +97,10 @@ Item {
                     x: modelData.offsetXFn ? modelData.offsetXFn() : 0
                 }
 
+                readonly property var loaded: loader.item
+
                 Loader {
+                    id: loader
                     anchors.fill: parent
                     sourceComponent: modelData.component
                 }

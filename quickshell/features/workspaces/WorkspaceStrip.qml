@@ -1,97 +1,119 @@
 import qs.core
 import qs.motion
 import QtQuick
-import QtQuick.Shapes
 
 Item {
     id: root
     property int index: 0
     property int count: Theme.wsCount
-    property int page: 0
+    property int total: Theme.wsCount
     property var filled: []
     property bool live: true
+    property bool vert: false
+    property real layoutFade: 0
+    property real veil: 1
+    property int hot: -1
     readonly property real position: slide.value
 
-    property int shownPage: 0
     property int markIndex: 0
-    property var shownFilled: []
-    property int dir: 1
+    property bool viewVert: false
+    property int viewCount: 1
     property real travel: 0
-    property real churn: 0
 
-    readonly property bool vert: Theme.wsVertical
-    readonly property int pipW: root.vert ? Theme.wsBarW : Theme.wsDot
-    readonly property int pipH: root.vert ? Theme.wsBarH : Theme.wsDot
-    readonly property int actW: Math.max(root.vert ? Theme.wsBarActiveW : Theme.wsActiveW, root.pipW)
-    readonly property int actH: Math.max(root.vert ? Theme.wsBarActiveH : Theme.wsActiveH, root.pipH)
-    readonly property int pitch: root.pipW + (root.vert ? Theme.wsBarGap : Theme.wsGap)
-    readonly property int span: (root.count - 1) * root.pitch + root.actW
+    readonly property int span: root.viewVert ? bars.span : dots.span
+    readonly property bool hidden: reveal.opacity <= 0
+    readonly property real style: styleMotion.value
+    readonly property real dotsInk: 1 - root.ease(root.style / 0.6)
+    readonly property real barsInk: root.ease((root.style - 0.4) / 0.6)
+
+    function ease(x) {
+        const c = Math.max(0, Math.min(1, x))
+        return Theme.smooth(c)
+    }
+
+    // carousel
+    readonly property int bias: Math.floor((root.viewCount - 1) / 2)
+    readonly property int reachWant: Math.max(0, root.total - root.viewCount)
+    property real reach: 0
+    readonly property real limit: Math.max(root.reach, slide.value - (root.viewCount - 1))
+    readonly property real scroll: Math.max(0, Math.min(root.limit, slide.value - root.bias))
+    readonly property int rendered: Math.max(root.total, Math.ceil(slide.value) + 2)
 
     readonly property color dimInk: Theme.mix(Theme.bg, Theme.fg, Theme.wsDotDim)
     readonly property color liveInk: Theme.mix(Theme.bg, Theme.fg, Theme.wsDotLive)
     readonly property color activeInk: Theme.wsAccent ? Theme.accent : Theme.fg
-    readonly property int grid: 20
-    readonly property string pipPath: Theme.capsulePath(root.pipW * root.grid, root.pipH * root.grid)
-    readonly property string actPath: Theme.capsulePath(root.actW * root.grid, root.actH * root.grid)
 
-    width: root.span
+    width: spanMotion.value
     height: Theme.h
     clip: true
 
     function settle() {
-        swapRun.stop()
-        root.churn = 0
-        root.shownPage = root.page
-        root.shownFilled = root.filled
+        reachRun.stop()
+        root.reach = root.reachWant
         root.markIndex = root.index
         root.travel = 0
         slide.land(root.index)
+        styleMotion.land(root.viewVert ? 1 : 0)
+        spanMotion.land(root.span)
+    }
+
+    function slotAt(x) {
+        const tr = root.viewVert ? bars : dots
+        const p = root.mapToItem(tr, x, root.height / 2)
+        return tr.slotAt(p.x)
+    }
+
+    function adopt() {
+        if (!root.live && !root.hidden)
+            return
+        root.viewVert = root.vert
+        root.viewCount = root.count
+        if (root.hidden)
+            root.settle()
     }
 
     function sync() {
         if (!root.live) {
-            root.settle()
-            return
-        }
-        if (swapRun.running)
-            return
-        if (root.page !== root.shownPage) {
-            root.dir = root.page > root.shownPage ? 1 : -1
-            swapRun.start()
+            if (root.hidden)
+                root.settle()
             return
         }
         if (root.markIndex === root.index)
             return
+        reachRun.stop()
+        root.reach = root.reachWant
         root.travel = Math.abs(root.index - slide.value)
         root.markIndex = root.index
     }
 
     onIndexChanged: gate.restart()
-    onPageChanged: gate.restart()
-    onFilledChanged: if (!swapRun.running) root.shownFilled = root.filled
+    onTotalChanged: gate.restart()
+    onLiveChanged: view.restart()
+    onVertChanged: view.restart()
+    onCountChanged: view.restart()
+    onHiddenChanged: if (root.hidden) root.adopt()
 
-    onLiveChanged: {
-        hide.stop()
-        if (root.live) {
-            root.opacity = 1
+    onReachWantChanged: {
+        reachRun.stop()
+        if (!root.live) {
+            if (root.hidden)
+                root.reach = root.reachWant
             return
         }
-        root.settle()
-        hide.start()
+        reachRun.to = root.reachWant
+        reachRun.start()
     }
 
     Component.onCompleted: {
-        root.opacity = root.live ? 1 : 0
+        root.viewVert = root.vert
+        root.viewCount = root.count
         root.settle()
     }
 
-    NumberAnimation {
-        id: hide
-        target: root
-        property: "opacity"
-        to: 0
-        duration: Theme.fall
-        easing.type: Theme.ease
+    Timer {
+        id: view
+        interval: 0
+        onTriggered: root.adopt()
     }
 
     Timer {
@@ -100,101 +122,92 @@ Item {
         onTriggered: root.sync()
     }
 
-    SequentialAnimation {
-        id: swapRun
-
-        NumberAnimation {
-            target: root
-            property: "churn"
-            to: 1
-            duration: Theme.wsSwap
-            easing.type: Easing.InCubic
-        }
-
-        ScriptAction {
-            script: {
-                root.shownPage = root.page
-                root.shownFilled = root.filled
-                root.markIndex = root.index
-                root.travel = 0
-                slide.land(root.index)
-                root.dir = -root.dir
-            }
-        }
-
-        NumberAnimation {
-            target: root
-            property: "churn"
-            to: 0
-            duration: Theme.wsSwap
-            easing.type: Easing.OutCubic
-        }
-
-        ScriptAction {
-            script: gate.restart()
-        }
+    SmoothedAnimation {
+        id: reachRun
+        target: root
+        property: "reach"
+        velocity: 1000 / Theme.wsSwap
     }
 
     Spring {
         id: slide
         target: root.markIndex
-        response: Theme.wsResponse * (1 + Theme.wsSpread * Math.max(0, root.travel - 1))
+        response: Theme.wsResponse * (1 + Theme.wsSpread * Math.max(0, Math.min(root.travel, Theme.wsSpreadCap) - 1))
         damping: Theme.wsDamping
         epsilon: Theme.springUnitEps
         rest: Theme.springUnitStop
     }
 
-    Item {
-        id: track
-        x: -root.dir * root.pitch * root.churn
-        width: root.span
-        height: parent.height
-        opacity: 1 - root.churn
+    Spring {
+        id: styleMotion
+        target: root.viewVert ? 1 : 0
+        response: Theme.idlePopResponse
+        damping: Theme.idlePopDamping
+        epsilon: Theme.springUnitEps
+        rest: Theme.springUnitStop
+    }
 
-        Repeater {
-            model: root.count
+    Spring {
+        id: spanMotion
+        target: root.span
+        response: Theme.idlePopResponse
+        damping: Theme.idlePopDamping
+        epsilon: Theme.settleEps
+    }
 
-            Shape {
-                id: pip
-                preferredRendererType: Shape.CurveRenderer
-                required property int index
-                readonly property real weight: Math.max(0, 1 - Math.abs(pip.index - slide.value))
-                readonly property real lead: Math.max(0, Math.min(1, pip.index - slide.value))
+    Fade {
+        id: reveal
+        anchors.fill: parent
+        shown: root.live
 
-                x: root.vert
-                    ? pip.index * root.pitch + (root.actW - root.pipW) / 2
-                    : pip.index * root.pitch + (root.actW - root.pipW) * pip.lead
-                y: (track.height - root.pipH) / 2
-                width: root.pipW
-                height: root.pipH
-                opacity: 1 - pip.weight
-                transformOrigin: Item.TopLeft
-                transform: Scale { xScale: 1 / root.grid; yScale: 1 / root.grid }
+        Item {
+            anchors.fill: parent
+            opacity: (1 - root.layoutFade) * root.veil
 
-                ShapePath {
-                    strokeWidth: -1
-                    fillColor: root.shownFilled[pip.index] ? root.liveInk : root.dimInk
-
-                    PathSvg { path: root.pipPath }
-                }
+            // dots
+            WorkspaceTrack {
+                id: dots
+                x: (root.width - width) / 2
+                opacity: root.dotsInk
+                scale: root.width / width
+                pipW: Theme.wsDot
+                pipH: Theme.wsDot
+                actW: Theme.wsActiveW
+                actH: Theme.wsActiveH
+                gap: Theme.wsGap
+                reflow: true
+                count: root.viewCount
+                rendered: root.rendered
+                position: slide.value
+                scroll: root.scroll
+                filled: root.filled
+                dimInk: root.dimInk
+                liveInk: root.liveInk
+                activeInk: root.activeInk
+                hot: root.hot
             }
-        }
 
-        Shape {
-            id: mark
-            preferredRendererType: Shape.CurveRenderer
-            x: slide.value * root.pitch
-            y: (track.height - root.actH) / 2
-            width: root.actW
-            height: root.actH
-            transformOrigin: Item.TopLeft
-            transform: Scale { xScale: 1 / root.grid; yScale: 1 / root.grid }
-
-            ShapePath {
-                strokeWidth: -1
-                fillColor: root.activeInk
-
-                PathSvg { path: root.actPath }
+            // bars
+            WorkspaceTrack {
+                id: bars
+                x: (root.width - width) / 2
+                opacity: root.barsInk
+                scale: root.width / width
+                pipW: Theme.wsBarW
+                pipH: Theme.wsBarH
+                actW: Theme.wsBarActiveW
+                actH: Theme.wsBarActiveH
+                gap: Theme.wsBarGap
+                reflow: false
+                count: root.viewCount
+                rendered: root.rendered
+                position: slide.value
+                scroll: root.scroll
+                filled: root.filled
+                dimInk: root.dimInk
+                liveInk: root.liveInk
+                activeInk: root.activeInk
+                hot: root.hot
             }
         }
     }

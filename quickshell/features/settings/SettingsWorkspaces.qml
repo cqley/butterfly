@@ -52,6 +52,19 @@ Column {
         }
 
         SettingsRow {
+            label: "click to switch"
+            token: "wsClick"
+
+            SettingsToggle {
+                checked: Theme.wsClick
+                onToggled: on => {
+                    Cfg.set("wsClick", on)
+                    Cfg.flush()
+                }
+            }
+        }
+
+        SettingsRow {
             label: "accent the active workspace"
             token: "wsAccent"
 
@@ -67,7 +80,7 @@ Column {
 
     SettingsGroup {
         SettingsRow {
-            label: "workspaces per page"
+            label: "visible workspaces"
             token: "wsCount"
             value: Theme.wsCount + ""
 
@@ -272,7 +285,7 @@ Column {
         }
 
         SettingsRow {
-            label: "page change"
+            label: "layout change"
             token: "wsSwap"
             value: Theme.wsSwap + " ms"
 

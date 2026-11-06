@@ -11,7 +11,6 @@ Singleton {
     readonly property bool wired: Compositor.isHyprland && Hyprland.workspaces.values.length > 0 && Cfg.ready
     property bool synced: false
     readonly property bool available: root.wired && root.synced
-    readonly property int count: Math.max(1, Theme.wsCount)
 
     readonly property var monitor: {
         if (!root.wired)
@@ -35,9 +34,20 @@ Singleton {
     }
 
     property int current: 1
-    readonly property int page: Math.floor((root.current - 1) / root.count)
-    readonly property int first: root.page * root.count + 1
-    readonly property int index: Math.max(0, Math.min(root.count - 1, root.current - root.first))
+
+    readonly property int top: {
+        if (!root.wired)
+            return root.count
+        let high = root.current
+        const list = Hyprland.workspaces.values
+        for (let i = 0; i < list.length; i++)
+            if (list[i].id > high)
+                high = list[i].id
+        return high
+    }
+
+    readonly property int total: Math.max(root.count, Math.min(root.top, Theme.wsMax))
+    readonly property int index: Math.max(0, Math.min(root.total - 1, root.current - 1))
 
     readonly property int span: {
         const vert = Theme.wsVertical
@@ -49,7 +59,7 @@ Singleton {
 
     readonly property var filled: {
         const out = []
-        for (let i = 0; i < root.count; i++)
+        for (let i = 0; i < root.total; i++)
             out.push(false)
         if (!root.wired)
             return out
@@ -57,8 +67,8 @@ Singleton {
         const tracked = Hyprland.toplevels.values.length > 0
         for (let i = 0; i < list.length; i++) {
             const ws = list[i]
-            const slot = ws.id - root.first
-            if (slot < 0 || slot >= root.count)
+            const slot = ws.id - 1
+            if (slot < 0 || slot >= root.total)
                 continue
             const raw = ws.lastIpcObject
             const n = tracked ? ws.toplevels.values.length
@@ -66,6 +76,55 @@ Singleton {
             out[slot] = n > 0
         }
         return out
+    }
+
+    // layout
+    readonly property int wantCount: Math.max(1, Theme.wsCount)
+    readonly property string wantPlace: Theme.wsPlace
+    property int count: 1
+    property string place: "left"
+    property real layoutFade: 0
+
+    function applyLayout() {
+        root.count = root.wantCount
+        root.place = root.wantPlace
+    }
+
+    function relayout() {
+        if (Theme.wsOn && root.available) {
+            layoutRun.restart()
+            return
+        }
+        layoutRun.stop()
+        root.layoutFade = 0
+        root.applyLayout()
+    }
+
+    onWantCountChanged: root.relayout()
+    onWantPlaceChanged: root.relayout()
+
+    SequentialAnimation {
+        id: layoutRun
+
+        NumberAnimation {
+            target: root
+            property: "layoutFade"
+            to: 1
+            duration: Theme.wsSwap
+            easing.type: Easing.InCubic
+        }
+
+        ScriptAction {
+            script: root.applyLayout()
+        }
+
+        NumberAnimation {
+            target: root
+            property: "layoutFade"
+            to: 0
+            duration: Theme.wsSwap
+            easing.type: Easing.OutCubic
+        }
     }
 
     function adopt() {
@@ -85,7 +144,25 @@ Singleton {
         onTriggered: root.synced = true
     }
 
-    Component.onCompleted: root.adopt()
+    Component.onCompleted: {
+        root.applyLayout()
+        root.adopt()
+    }
+
+    function focus(id) {
+        const n = Math.round(Number(id))
+        if (!root.available || !(n >= 1) || n === root.current || switcher.running)
+            return
+        const cmd = Compositor.focusWorkspaceCmd(n)
+        if (cmd.length === 0)
+            return
+        switcher.command = cmd
+        switcher.running = true
+    }
+
+    Process {
+        id: switcher
+    }
 
     readonly property var placements: ["left", "right", "only"]
 
@@ -116,6 +193,11 @@ Singleton {
             return kind
         }
 
+        function go(id: int): string {
+            root.focus(id)
+            return "ws " + id
+        }
+
         function status(): string {
             if (!root.available)
                 return "unavailable"
@@ -124,8 +206,7 @@ Singleton {
             return (Theme.wsOn ? "shown" : "hidden")
                  + " · " + Theme.wsPlace + " · " + (Theme.wsVertical ? "bars" : "dots")
                  + " · ws " + root.current + " on " + where
-                 + " · page " + root.first + "-" + (root.first + root.count - 1)
-                 + " · slot " + (root.index + 1)
+                 + " · slot " + (root.index + 1) + " of " + root.total + ", " + root.count + " shown"
                  + " · filled [" + root.filled + "]"
         }
     }
