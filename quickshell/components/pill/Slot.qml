@@ -11,8 +11,14 @@ Item {
     property int settledGap: Math.round(leadingGap)
     property int settledTrailingGap: Math.round(trailingGap)
     property bool pinEnd: false
+    readonly property bool pinned: root.shown ? root.pinEnd : !root.pinEnd
+    readonly property real homeX: root.pinned
+        ? root.width - root.trailingGap - root.contentWidth
+        : root.leadingGap
+    property real veil: 1
     readonly property int targetWidth: shown ? settledGap + contentWidth + settledTrailingGap : 0
     readonly property real enter: enterMotion.value
+    readonly property real contentX: holder.x
     default property alias content: holder.data
 
     width: (leadingGap + contentWidth + trailingGap) * enter
@@ -31,12 +37,12 @@ Item {
 
     Item {
         id: holder
-        x: root.pinEnd ? root.width - root.trailingGap - root.contentWidth : Math.round(root.leadingGap)
+        x: root.enter >= 1 ? Math.round(root.homeX) : root.homeX
         y: Math.round((root.height - root.size) / 2)
         width: root.contentWidth
         height: root.size
         transformOrigin: Item.Center
         scale: Theme.slotScale + (1 - Theme.slotScale) * root.enter
-        opacity: root.enter
+        opacity: root.enter * root.veil
     }
 }
