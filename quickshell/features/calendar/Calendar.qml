@@ -3,7 +3,7 @@ import qs.motion
 import qs.ui
 import QtQuick
 
-Fade {
+Panel {
     id: root
     property date now
     property int months: 0

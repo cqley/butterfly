@@ -2,9 +2,9 @@
 
 | target | actions |
 | --- | --- |
-| `launcher` | `toggle` |
-| `power` | `toggle` |
-| `wallpaper` | `toggle` |
+| `launcher` | `toggle` `status` |
+| `power` | `toggle` `status` |
+| `wallpaper` | `toggle` `status` |
 | `polkit` | `status` |
 | `record` | `toggle` `stop` `status` |
 | `screenshot` | `toggle` `region` `window` `monitor` `active` `cancel` `status` |
