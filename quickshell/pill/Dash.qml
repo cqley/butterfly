@@ -94,7 +94,7 @@ Item {
             root.opacity = 1
             return
         }
-        if (root.leaving) {
+        if (root.leaving || !root.staged && !root.morphs) {
             root.retarget(0, Theme.fall)
             return
         }
@@ -110,6 +110,7 @@ Item {
     onLeavingChanged: root.sync()
     onStagedChanged: root.sync()
     onReadyChanged: root.sync()
+    onMorphsChanged: root.sync()
 
     onComposedChanged: {
         calmRun.stop()
@@ -247,7 +248,7 @@ Item {
 
         DashCell {
             shown: root.dateText !== ""
-            stages: false
+            pops: false
             contentW: 2 * Math.ceil(date.implicitWidth / 2)
 
             InkTxt {
@@ -326,7 +327,7 @@ Item {
             DashGlyph {
                 anchors.centerIn: parent
                 size: Theme.dashGlyph
-                ink: Theme.dndGlyph
+                ink: Theme.accent
                 fill: true
                 paths: [Theme.moonPath]
                 opacity: Notifs.dnd ? 1 : 0
