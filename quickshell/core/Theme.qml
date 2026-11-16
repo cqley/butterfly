@@ -592,6 +592,7 @@ Singleton {
     readonly property bool mediaScroll: cfg("mediaScroll", false)
     readonly property bool mediaCover: cfg("mediaCover", false)
     readonly property bool mediaWhiteText: cfg("mediaWhiteText", true)
+    readonly property string mediaSource: cfg("mediaSource", "")
     readonly property color mediaInk: mediaWhiteText ? white : fg
     readonly property int mediaCoverSource: 128
     readonly property int mediaCoverBlurMax: 48
@@ -610,6 +611,7 @@ Singleton {
     readonly property int mediaNudgeDuration: 110
     readonly property int playNudge: 0
     readonly property int barHit: 7
+    readonly property int mediaSeekStep: 5
     readonly property color mediaTrack: tile
     readonly property real btnHoverScale: 1.06
     readonly property real btnPressScale: 0.94
@@ -809,8 +811,8 @@ Singleton {
     readonly property real menuBounceReach: cfg("menuBounceReach", 28)
     readonly property real menuBounceDip: cfg("menuBounceDip", 0.08)
     readonly property bool menuSwitchDip: cfg("menuSwitchDip", true)
-    readonly property real islandDropResponse: 0.24
-    readonly property real islandDropDamping: 0.92
+    readonly property real islandDropResponse: 0.225
+    readonly property real islandDropDamping: 1
     readonly property real islandContentResponse: islandResponse
     readonly property real islandContentDamping: springDamping
     readonly property int islandPopW: cfg("islandPopW", 12)
@@ -844,6 +846,7 @@ Singleton {
     readonly property int dashPadX: cfg("dashPadX", 26)
     readonly property int dashRowH: 24
     readonly property int dashRow2H: 14
+    readonly property int dashBleed: 2
     readonly property int dashRowGap: 4
     readonly property int dashGap: 8
     readonly property int dashStatusGap: cfg("dashStatusGap", 10)
@@ -879,8 +882,11 @@ Singleton {
     readonly property bool dashBattery: cfg("dashBattery", cfg("dashPower", true))
 
     // visualizer
-    readonly property bool visPeek: cfg("visPeek", false)
-    readonly property int visBars: cfg("visBars", 6)
+    readonly property string visIdle: cfg("visIdle", "off")
+    readonly property bool visPeek: visIdle === "hover"
+    readonly property bool visAlways: visIdle === "always"
+    readonly property int visBars: Math.min(cfg("visBars", 6), visBarsMax)
+    readonly property int visBarsMax: 16
     readonly property int visBarW: cfg("visBarW", 3)
     readonly property int visGap: 3
     readonly property int visMinH: 4
@@ -900,6 +906,7 @@ Singleton {
     readonly property real visDim: 0.3
     readonly property int visTint: speed
     readonly property int visOffDelay: 8000
+    readonly property int visReload: 250
     readonly property int visFps: cfg("visFps", 60)
     readonly property int visNoiseReduction: 77
     readonly property real visLerp: 0.3

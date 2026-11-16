@@ -34,13 +34,13 @@ Panel {
     readonly property string artSource: artUrl === "" ? ""
         : artUrl.indexOf("file:") === 0 ? artUrl + "#" + Qt.md5(artKey) : artUrl
 
-    onLenChanged: if (p) dur = len
-    onSrcOnChanged: if (p) on = srcOn
-    onSrcTitleChanged: if (p) title = srcTitle
-    onSrcArtistChanged: if (p) artist = srcArtist
-    onSrcArtChanged: if (p) artUrl = srcArt
-    onSrcKeyChanged: if (p) artKey = srcKey
-    onSrcFracChanged: if (p) frac = srcFrac
+    onLenChanged: if (Media.player) dur = len
+    onSrcOnChanged: if (Media.player) on = srcOn
+    onSrcTitleChanged: if (Media.player) title = srcTitle
+    onSrcArtistChanged: if (Media.player) artist = srcArtist
+    onSrcArtChanged: if (Media.player) artUrl = srcArt
+    onSrcKeyChanged: if (Media.player) artKey = srcKey
+    onSrcFracChanged: if (Media.player) frac = srcFrac
 
     onPChanged: {
         scrubbing = false
@@ -51,7 +51,8 @@ Panel {
     onVisibleChanged: if (!visible) {
         scrubbing = false
         scrub = 0
-    }
+    } else if (!Media.player)
+        clear()
 
     Component.onCompleted: hold()
 
@@ -81,11 +82,26 @@ Panel {
         dur = len
     }
 
+    function clear() {
+        on = false
+        title = ""
+        artist = ""
+        artUrl = ""
+        artKey = ""
+        frac = 0
+        dur = 0
+    }
+
     function seekTo(x, w) {
         if (!root.seekable)
             return
         const f = Math.max(0, Math.min(1, x / w))
         root.p.position = f * root.len
+    }
+
+    function skip(d) {
+        if (root.seekable)
+            root.p.seek(d * Theme.mediaSeekStep)
     }
 
     function pad(n) {
@@ -101,6 +117,14 @@ Panel {
             return pad(m) + ":" + pad(s)
         return h + ":" + pad(m) + ":" + pad(s)
     }
+
+    Keys.onPressed: e => Binds.run(e, {
+        accept: playBtn.press,
+        left: prevBtn.press,
+        right: nextBtn.press,
+        up: () => root.skip(1),
+        down: () => root.skip(-1)
+    })
 
     Timer {
         id: settle
@@ -177,9 +201,11 @@ Panel {
     ClippingRectangle {
         id: art
         visible: !Theme.mediaCover
-        width: Theme.artS
-        height: Theme.artS
-        radius: Theme.artR
+        x: Theme.surfaceBorderWidth
+        y: Theme.surfaceBorderWidth
+        width: Theme.artS - 2 * Theme.surfaceBorderWidth
+        height: Theme.artS - 2 * Theme.surfaceBorderWidth
+        radius: Theme.artR - Theme.surfaceBorderWidth
         color: Theme.chip
         transformOrigin: Item.Center
         scale: artScale.shaped
@@ -226,9 +252,9 @@ Panel {
 
     Rectangle {
         visible: !Theme.mediaCover
-        width: art.width
-        height: art.height
-        radius: art.radius
+        width: Theme.artS
+        height: Theme.artS
+        radius: Theme.artR
         scale: art.scale
         transformOrigin: Item.Center
         color: "transparent"
@@ -242,8 +268,8 @@ Panel {
     MouseArea {
         id: artArea
         visible: !Theme.mediaCover
-        width: art.width
-        height: art.height
+        width: Theme.artS
+        height: Theme.artS
         hoverEnabled: true
         acceptedButtons: root.raisable ? Qt.LeftButton : Qt.NoButton
         cursorShape: root.raisable ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -281,7 +307,7 @@ Panel {
                 TextMetrics {
                     id: metrics
                     font: label.font
-                    text: root.title
+                    text: label.text
                 }
 
                 Txt {
@@ -291,7 +317,7 @@ Panel {
                     width: parent.width
                     height: parent.height
                     verticalAlignment: Text.AlignVCenter
-                    text: root.title
+                    text: root.title !== "" ? root.title : "nothing playing"
                     horizontalAlignment: Theme.mediaCover && !titleBox.rolling ? Text.AlignHCenter : Text.AlignLeft
                     onTextChanged: titleBox.rewind()
                     elide: titleBox.rolling ? Text.ElideNone : Text.ElideRight
@@ -348,6 +374,7 @@ Panel {
             spacing: Theme.mediaCtlGap
 
             Btn {
+                id: prevBtn
                 dir: -1
                 path: "M22 5L11.25 12L22 19Z M12.75 5L2 12L12.75 19Z"
                 player: root.p
@@ -356,6 +383,7 @@ Panel {
             }
 
             Btn {
+                id: playBtn
                 primary: true
                 dx: root.on ? 0 : Theme.playNudge
                 path: root.on ? "M6 5.5H8.5V18.5H6Z M15.5 5.5H18V18.5H15.5Z" : "M7.5 5L20.5 12L7.5 19Z"
@@ -365,6 +393,7 @@ Panel {
             }
 
             Btn {
+                id: nextBtn
                 dir: 1
                 path: "M2 5L12.75 12L2 19Z M11.25 5L22 12L11.25 19Z"
                 player: root.p
@@ -434,6 +463,7 @@ Panel {
             Behavior on opacity {
                 NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
             }
+            font.features: Theme.tabular
             text: root.clock(root.elapsed)
         }
 
@@ -452,6 +482,7 @@ Panel {
             Behavior on opacity {
                 NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
             }
+            font.features: Theme.tabular
             text: Theme.mediaRemainChar + root.clock(root.remain)
         }
     }
