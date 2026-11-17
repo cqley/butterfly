@@ -25,6 +25,7 @@
 | `workspaces` | `toggle` `place <left\|right\|only>` `style <dots\|bars>` `go <n>` `status` |
 | `modal` | `dismiss` `status` |
 | `bar` | `toggle` `status` |
+| `notch` | `toggle` `status` |
 
 ```
 quickshell ipc call <target> <action>
