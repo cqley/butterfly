@@ -8,6 +8,7 @@ import qs.ui
 import qs.features.audio
 import qs.features.battery
 import qs.features.bluetooth
+import qs.features.brightness
 import qs.features.calendar
 import qs.features.launcher
 import qs.features.media
@@ -327,6 +328,18 @@ Item {
         target: Modal
         property: "busy"
         value: grow.running
+    }
+
+    Binding {
+        target: Brightness
+        property: "calm"
+        value: !root.moving && !morph.moving
+    }
+
+    Binding {
+        target: Brightness
+        property: "hold"
+        value: Mixer.open
     }
 
     anchors.fill: parent
