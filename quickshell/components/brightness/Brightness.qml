@@ -10,6 +10,8 @@ Singleton {
     property int screenCount: 0
     property bool probed: false
     property bool backlit: false
+    property bool calm: true
+    property bool hold: false
     property int fetchBus: 0
     property var queue: []
     property alias devices: devs
@@ -17,6 +19,8 @@ Singleton {
     readonly property int count: devs.count
 
     Component.onCompleted: refresh()
+    onCalmChanged: calm ? quiet.restart() : quiet.stop()
+    onHoldChanged: if (!hold) quiet.restart()
 
     Connections {
         target: Quickshell
@@ -94,7 +98,10 @@ Singleton {
     }
 
     function pump() {
-        if (fetch.running || queue.length === 0)
+        if (!calm || fetch.running || queue.length === 0)
+            return
+        const next = find("ddc", queue[0])
+        if (hold && next >= 0 && devs.get(next).ready)
             return
         fetchBus = queue.shift()
         fetch.running = true
@@ -207,6 +214,12 @@ Singleton {
     }
 
     Timer {
+        id: quiet
+        interval: Theme.brightSettle
+        onTriggered: root.pump()
+    }
+
+    Timer {
         id: rest
         interval: Theme.brightSettle
         onTriggered: root.reread()
@@ -216,7 +229,9 @@ Singleton {
         id: settle
         interval: Theme.speed
         onTriggered: {
-            if (!root.scanned || root.count === 0 || root.screenCount !== Quickshell.screens.length)
+            if (!root.calm)
+                settle.restart()
+            else if (!root.scanned || root.count === 0 || root.screenCount !== Quickshell.screens.length)
                 scan.running = true
             else
                 root.pump()
