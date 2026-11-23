@@ -26,6 +26,11 @@ Item {
             height: bar.bh
             opacity: root.level > bar.index ? Theme.sigOn : root.off
             transformOrigin: Item.TopLeft
+
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
+            }
+
             transform: Scale { xScale: 1 / root.grid; yScale: 1 / root.grid }
             preferredRendererType: Shape.CurveRenderer
 
