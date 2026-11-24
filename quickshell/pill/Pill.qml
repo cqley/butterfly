@@ -11,6 +11,7 @@ import qs.features.bluetooth
 import qs.features.brightness
 import qs.features.calendar
 import qs.features.launcher
+import qs.features.lock
 import qs.features.media
 import qs.features.mixer
 import qs.features.network
@@ -60,7 +61,9 @@ Item {
 
     readonly property bool hot: hover.hovered
     readonly property bool modal: Modal.any && Modal.which !== "settings"
-    readonly property bool alert: Notifs.current !== null && !modal
+    readonly property bool locking: Locker.covering
+    readonly property bool lockShape: Locker.shut || root.stowing && root.tucked
+    readonly property bool alert: Notifs.current !== null && !modal && !locking
     readonly property bool calm: !alert && !modal
     readonly property bool panelOpen: islandPop.open
     readonly property bool islandOwn: Modal.which === "island"
@@ -80,7 +83,7 @@ Item {
     readonly property bool idleRowActive: root.calm || root.islandOwn
     readonly property bool idleHeld: morph.morphing
     readonly property bool idleSlotVisible: root.idleHeld || root.idleShowing
-    readonly property bool hideIdleIcons: !root.idleHeld && (!root.idleRowActive || root.panelOpen)
+    readonly property bool hideIdleIcons: root.lockShape || !root.idleHeld && (!root.idleRowActive || root.panelOpen)
     readonly property bool slotVis: root.idleHeld ? morph.heldVis : root.showVisualizer
     readonly property bool idleClock: !root.slotVis && !root.wsOnly
     readonly property bool ringGeometryBase: root.calm && !root.hot && !root.hideIdleIcons
@@ -254,25 +257,26 @@ Item {
         }
     }
 
-    property bool hidden: false
-    readonly property bool tucked: root.hidden && !Modal.any && Notifs.current === null
+    readonly property bool hidden: Theme.shellHidden
+    readonly property bool tucked: root.hidden && !Modal.any && Notifs.current === null && !Locker.shut
+    property bool stowing: false
     readonly property bool tucking: root.tucked || tuckMotion.moving
+    readonly property real tuckY: -tuckMotion.shaped * (root.topY + root.hAnim + Theme.barClear)
 
-    IpcHandler {
-        target: "bar"
-
-        function toggle(): string {
-            root.hidden = !root.hidden
-            return root.hidden ? "hidden" : "shown"
-        }
-
-        function status(): string { return root.hidden ? "hidden" : "shown" }
+    Flag {
+        name: "shell"
+        key: "shellHidden"
+        on: root.hidden
+        yes: "hidden"
+        no: "shown"
     }
 
     IpcHandler {
         target: "notch"
 
         function toggle(): string {
+            if (Locker.covering)
+                return "locked"
             Cfg.set("notch", !Theme.notch)
             Cfg.flush()
             return Theme.notch ? "on" : "off"
@@ -283,6 +287,7 @@ Item {
 
     Spring {
         id: tuckMotion
+        snap: !Cfg.ready
         target: root.tucked ? 1 : 0
         hold: Theme.springHold
         settle: Theme.scaleSettle(Theme.h + Theme.barClear)
@@ -290,10 +295,12 @@ Item {
         damping: Theme.barDamping
         epsilon: Theme.springUnitEps
         rest: Theme.springUnitStop
+        Component.onCompleted: land(target)
     }
 
     Spring {
         id: notchMotion
+        snap: !Cfg.ready
         target: Theme.notch ? 1 : 0
         response: Theme.barResponse
         damping: 1
@@ -304,7 +311,7 @@ Item {
     }
 
     opacity: root.tucked && !tuckMotion.moving ? 0 : 1
-    transform: Translate { y: -tuckMotion.shaped * (root.topY + root.hAnim + Theme.barClear) }
+    transform: Translate { y: root.tuckY }
 
     readonly property bool islandReady: !stage.running
 
@@ -361,7 +368,7 @@ Item {
     Binding {
         target: islandPop
         property: "hovered"
-        value: (hover.hovered || halo.hovered) && !root.alert && (!root.modal || Modal.which === "island")
+        value: (hover.hovered || halo.hovered) && !root.alert && !root.locking && (!root.modal || Modal.which === "island")
     }
 
     TapHandler {
@@ -383,8 +390,59 @@ Item {
     Binding {
         target: Notifs
         property: "veiled"
-        value: root.modal
+        value: root.modal || root.locking
     }
+
+    Binding {
+        target: Locker
+        property: "pillSettled"
+        value: (!root.resizing || root.typedWide) && tuckMotion.shaped === 0
+    }
+
+    Binding {
+        target: Locker
+        property: "twin"
+        value: root
+    }
+
+    property point lockShift: Qt.point(0, 0)
+    property real lockScale: 1
+    Connections {
+        target: root.Window.window
+        enabled: Locker.leaving
+        function onFrameSwapped() {
+            Locker.woke()
+            if (Locker.leaving)
+                root.Window.window.update()
+        }
+    }
+
+    function unstow() {
+        if (root.stowing && !Locker.covering && !tuckMotion.moving)
+            root.stowing = false
+    }
+
+    Connections {
+        target: tuckMotion
+        function onMovingChanged() { root.unstow() }
+    }
+
+    Connections {
+        target: Locker
+        function onPhaseChanged() {
+            if (Locker.phase === "opening" && root.hidden)
+                root.stowing = true
+            root.unstow()
+        }
+        function onLeavingChanged() {
+            if (Locker.leaving && root.Window.window)
+                root.Window.window.update()
+        }
+    }
+
+    readonly property point lockClockHome: Qt.point(root.clockHomeX + Theme.idleOffsetX,
+        root.topY + Theme.idleTopOffsetY + root.idleCenterDrop + Theme.idleOffsetY + Theme.h / 2 + Theme.clockOffsetY)
+    readonly property point lockClockSeen: Qt.point(root.lockClockHome.x, root.lockClockHome.y + root.tuckY)
 
     Binding {
         target: Net
@@ -505,25 +563,32 @@ Item {
         return Theme.mid(root.width, w) - body.x
     }
 
-    readonly property real wantW: root.activePanel ? root.activePanel.wantW
+    readonly property real wantW: root.lockShape ? Math.max(Theme.lockerPillW, lockDots.want + 2 * Theme.pad)
+        : root.activePanel ? root.activePanel.wantW
         : islandPop.popped ? root.idleTargetW + Theme.islandPopW
         : root.calm ? root.idleTargetW : Theme.w
 
-    readonly property real wantH: root.activePanel ? root.activePanel.wantH
+    readonly property real wantH: root.lockShape ? Theme.h
+        : root.activePanel ? root.activePanel.wantH
         : islandPop.popped ? Theme.h + Theme.islandPopH
         : Theme.h
 
+    readonly property alias wSpring: wMotion
+    readonly property alias glyphTwin: lockGlyph
+    readonly property alias dotsTwin: lockDots
+    readonly property bool typedWide: root.lockShape && root.wantW > Theme.lockerPillW
     property bool panelMotion: false
     readonly property bool idleSettled: root.activePanel === null && !wMotion.moving && !hMotion.moving
 
     onActivePanelChanged: if (root.activePanel !== null) root.panelMotion = true
+    onLockShapeChanged: root.panelMotion = true
     onIdleSettledChanged: if (root.idleSettled) root.panelMotion = false
 
     readonly property real roomW: root.activePanel ? 2 * (root.activePanel.padX || 0) : 0
     readonly property real roomH: root.activePanel ? root.activePanel.padBottom || 0 : 0
 
     function bounces(m, room) {
-        return Theme.menuBounce && root.panelMotion
+        return Theme.menuBounce && root.panelMotion && !root.typedWide
             && (root.activePanel === null || m.target > m.origin || Theme.menuSwitchDip && room > 0)
     }
 
@@ -593,6 +658,7 @@ Item {
 
     Spring {
         id: gapMotion
+        snap: !Cfg.ready
         target: Theme.gap
         response: Theme.islandDropResponse
         damping: Theme.islandDropDamping
@@ -674,6 +740,7 @@ Item {
         }
 
         TapHandler {
+            enabled: !root.locking
             onTapped: p => {
                 if (root.alert) {
                     Notifs.dismiss()
@@ -689,6 +756,7 @@ Item {
         }
 
         TapHandler {
+            enabled: !root.locking
             acceptedButtons: Qt.MiddleButton
             onTapped: {
                 if (islandPop.dashShown) {
@@ -700,6 +768,7 @@ Item {
         }
 
         TapHandler {
+            enabled: !root.locking
             acceptedButtons: Qt.RightButton
             onTapped: {
                 if (root.alert) {
@@ -985,7 +1054,19 @@ Item {
                     height: parent.height
                     shown: !root.slotVis && !root.wsOnly && root.idleSlotVisible
                     ready: !swapGate.running
-                    scale: Theme.slotScale + (1 - Theme.slotScale) * clockScale.shaped
+                    scale: root.locking ? 1 : Theme.slotScale + (1 - Theme.slotScale) * clockScale.shaped
+                    transform: [
+                        Scale {
+                            origin.x: clockFade.width / 2
+                            origin.y: clockFade.height / 2
+                            xScale: root.lockScale
+                            yScale: root.lockScale
+                        },
+                        Translate {
+                            x: root.lockShift.x
+                            y: root.lockShift.y
+                        }
+                    ]
 
                     ScaleSpring {
                         id: clockScale
@@ -1004,7 +1085,7 @@ Item {
                         font.pixelSize: Theme.clockPx
                         font.features: Theme.tabular
                         dx: Theme.clockOffsetX
-                        opacity: morph.veil
+                        opacity: (root.locking ? 1 - Theme.smooth(Math.min(1, Locker.t / Theme.lockerInkOut)) : 1) * morph.veil
                     }
                 }
 
@@ -1015,7 +1096,7 @@ Item {
                     anchors.alignWhenCentered: Theme.idleAlignWhenCentered
                     width: wsOnlyStrip.width
                     height: parent.height
-                    shown: root.wsOnly && !root.slotVis && root.idleSlotVisible
+                    shown: root.wsOnly && !root.slotVis && root.idleSlotVisible && !root.lockShape
                     ready: !swapGate.running
                     scale: Theme.slotScale + (1 - Theme.slotScale) * wsOnlyScale.shaped
 
@@ -1046,7 +1127,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: vbars.width
                     height: parent.height
-                    shown: root.slotVis && root.idleSlotVisible
+                    shown: root.slotVis && root.idleSlotVisible && !root.lockShape
                     ready: root.idleHeld || root.visRevealed || root.visGate
                     rise: root.panelRise
                     scale: Theme.slotScale + (1 - Theme.slotScale) * visScale.shaped
@@ -1093,6 +1174,26 @@ Item {
         border.color: Qt.rgba(1, 1, 1, Theme.pillBorderOpacity)
         antialiasing: true
         z: 3
+    }
+
+    LockGlyph {
+        id: lockGlyph
+        x: Theme.mid(root.width, width)
+        y: Math.round(root.topY) + Theme.mid(Theme.h, height)
+        z: 4
+        shown: Locker.secure || root.lockShape && Locker.t > Locker.glyphAt && Locker.glyph && lockDots.lit === 0
+        open: Locker.opened || Locker.secure
+        instant: Locker.secure
+    }
+
+    LockDots {
+        id: lockDots
+        count: Locker.staging && Locker.t > Locker.glyphAt ? Locker.count : 0
+        instant: Locker.secure
+        room: body.width - 2 * Theme.pad
+        x: body.x + (body.width - width) / 2
+        y: Math.round(root.topY) + Theme.mid(Theme.h, height)
+        z: 4
     }
 
     Fade {

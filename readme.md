@@ -4,6 +4,7 @@
 | --- | --- |
 | `launcher` | `toggle` `status` |
 | `power` | `toggle` `status` |
+| `lock` | `toggle` `status` |
 | `wallpaper` | `toggle` `status` |
 | `polkit` | `status` |
 | `record` | `toggle` `stop` `status` |
@@ -24,7 +25,7 @@
 | `tray` | `toggle` `status` |
 | `workspaces` | `toggle` `place <left\|right\|only>` `style <dots\|bars>` `go <n>` `status` |
 | `modal` | `dismiss` `status` |
-| `bar` | `toggle` `status` |
+| `shell` | `toggle` `status` |
 | `notch` | `toggle` `status` |
 
 ```
@@ -37,13 +38,13 @@ quickshell ipc call <target> <action>
 | --- | --- |
 | shell | `quickshell`, `hyprland` `sway` `niri`, `Inter` (font) |
 | network | `nmcli` |
+| power menu, lock before sleep | `systemd`, or `elogind` + `dbus-monitor` |
 | brightness | `brightnessctl`, `ddcutil` (external monitors) |
 | recording | `gpu-screen-recorder`, `wf-recorder` or `wl-screenrec` |
 | screenshot | `grim` + `wl-copy` |
 | colors | `magick`, `gawk`, `awww` |
 | gtk colors | `adw-gtk3` |
 | qt colors | `qt6ct` (qt5ct for qt5 apps) |
-| lock | `hyprlock` `swaylock` (optional) |
 | visualizer | `cava` (optional) fallback if absent |
 
 ## colors
