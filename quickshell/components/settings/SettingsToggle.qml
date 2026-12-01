@@ -7,6 +7,7 @@ Rectangle {
     signal toggled(bool checked)
 
     readonly property real gap: (height - Theme.settingsToggleKnob) / 2
+    property real lit: root.checked ? 1 : 0
 
     function rowActivate() {
         root.toggled(!root.checked)
@@ -15,7 +16,7 @@ Rectangle {
     width: Theme.settingsToggleW
     height: Theme.settingsToggleH
     radius: Theme.corner(height / 2)
-    color: root.checked ? Theme.accent : Theme.settingsTrack
+    color: Theme.blend(Theme.settingsTrack, Theme.accent, root.lit)
     antialiasing: true
     activeFocusOnTab: true
 
@@ -28,8 +29,8 @@ Rectangle {
         })
     }
 
-    Behavior on color {
-        ColorAnimation { duration: Theme.glide; easing.type: Theme.ease }
+    Behavior on lit {
+        NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
     }
 
     SettingsFocus {

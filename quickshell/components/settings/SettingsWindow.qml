@@ -1,5 +1,7 @@
 import "../core"
+import "../pill"
 import QtQuick
+import QtQuick.Effects
 import Quickshell.Widgets
 
 Item {
@@ -44,13 +46,27 @@ Item {
         cached: true
     }
 
+    Glass {
+        id: glass
+        anchors.fill: parent
+        visible: Theme.glass && ready
+        radius: Theme.settingsRadius
+        hot: glassHover.hovered
+        pointer: glassHover.point.position
+    }
+
+    HoverHandler {
+        id: glassHover
+        enabled: glass.visible
+    }
+
     ClippingRectangle {
         id: shell
         anchors.fill: parent
         radius: Theme.settingsRadius
-        color: Qt.rgba(Theme.settingsBg.r, Theme.settingsBg.g, Theme.settingsBg.b, Theme.settingsBgOpacity)
+        color: glass.visible ? "transparent" : Qt.rgba(Theme.settingsBg.r, Theme.settingsBg.g, Theme.settingsBg.b, Theme.settingsBgOpacity)
         border.width: Theme.settingsBorderWidth
-        border.color: Qt.rgba(1, 1, 1, Theme.settingsBorderOpacity)
+        border.color: glass.visible ? "transparent" : Qt.rgba(1, 1, 1, Theme.settingsBorderOpacity)
 
         FocusScope {
             id: keys
@@ -135,8 +151,39 @@ Item {
                 clip: true
 
                 Item {
+                    id: scrollFade
+                    readonly property real headFade: Math.max(0, Math.min(1, view.contentY / Theme.settingsEdgeFade))
+                    readonly property real tailFade: Math.max(0, Math.min(1, (view.contentHeight - view.height - view.contentY) / Theme.settingsEdgeFade))
+                    readonly property real edge: Theme.settingsEdgeFade / Math.max(1, height)
+                    anchors.fill: parent
+                    visible: false
+                    layer.enabled: glass.visible
+
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 1 - scrollFade.headFade) }
+                            GradientStop { position: scrollFade.edge; color: "white" }
+                            GradientStop { position: 1 - scrollFade.edge; color: "white" }
+                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 1 - scrollFade.tailFade) }
+                        }
+                    }
+                }
+
+                Item {
                     id: stage
                     anchors.fill: parent
+                    layer.enabled: glass.visible
+                    layer.textureSize: {
+                        const s = (Theme.settingsScaleFrom + (1 - Theme.settingsScaleFrom) * popup.settle) * keys.scale
+                        return Qt.size(Math.ceil(stage.width * s), Math.ceil(stage.height * s))
+                    }
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: scrollFade
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1
+                    }
 
                     property int shownIndex: 0
                     property bool churn: false
@@ -195,7 +242,7 @@ Item {
                     width: parent.width
                     height: Theme.settingsEdgeFade
                     opacity: Math.max(0, Math.min(1, view.contentY / Theme.settingsEdgeFade))
-                    visible: opacity > 0.004
+                    visible: !glass.visible && opacity > 0.004
 
                     gradient: Gradient {
                         GradientStop { position: 0; color: Theme.settingsBg }
@@ -208,7 +255,7 @@ Item {
                     width: parent.width
                     height: Theme.settingsEdgeFade
                     opacity: Math.max(0, Math.min(1, (view.contentHeight - view.height - view.contentY) / Theme.settingsEdgeFade))
-                    visible: opacity > 0.004
+                    visible: !glass.visible && opacity > 0.004
 
                     gradient: Gradient {
                         GradientStop { position: 0; color: Qt.rgba(Theme.settingsBg.r, Theme.settingsBg.g, Theme.settingsBg.b, 0) }

@@ -28,6 +28,14 @@ Pick {
             items[sel].activate()
     }
 
+    function enter() {
+        const it = items[sel]
+        if (it && it.hasMenu)
+            Tray.openMenu(it)
+        else
+            run()
+    }
+
     Connections {
         target: Tray
         function onItemsChanged() { root.syncSel() }
@@ -35,7 +43,7 @@ Pick {
 
     keys: ({
         cancel: () => Tray.open = false,
-        accept: () => root.run()
+        accept: () => root.enter()
     })
 
     Txt {

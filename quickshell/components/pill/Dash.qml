@@ -285,7 +285,11 @@ Item {
                 ink: Theme.accent
                 paths: [Theme.bellPath, Theme.bellClapperPath]
                 opacity: Notifs.dnd ? 0 : 1
-                scale: bellScale.shaped
+                zoom: bellScale.shaped
+                cut: Theme.glass
+                cutR: dotRing.width / 2
+                cutAt: Qt.point(dotRing.x + dotRing.width / 2, dotRing.y + dotRing.height / 2)
+                cutOpacity: dotRing.opacity
 
                 ScaleSpring {
                     id: bellScale
@@ -299,12 +303,19 @@ Item {
                 }
 
                 Rectangle {
+                    id: dotRing
                     width: Theme.dashNoteDot + 2 * Theme.dashNoteDotRing
                     height: width
                     radius: width / 2
                     x: bell.width - width
                     y: -Theme.dashNoteDotRing
-                    color: Theme.bg
+                    color: Theme.glass ? "transparent" : Theme.bg
+                    transform: Scale {
+                        origin.x: bell.width / 2 - dotRing.x
+                        origin.y: bell.height / 2 - dotRing.y
+                        xScale: bellScale.shaped
+                        yScale: bellScale.shaped
+                    }
                     opacity: Notifs.unread && root.notes > 0 ? 1 : 0
                     visible: opacity > 0.004
                     antialiasing: true

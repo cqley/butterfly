@@ -11,7 +11,7 @@ Item {
     readonly property int held: root.n > 0 ? root.n : root.lit
     readonly property real want: root.held > 0 ? root.held * root.step - Theme.lockerDotGap : 0
     readonly property real need: root.n > 0 ? root.n * root.step - Theme.lockerDotGap : 0
-    readonly property real span: spanMotion.value
+    readonly property real span: spanMotion.shaped
     property real beat: 0
     property int lit: 0
     property real throb: Locker.pulsing ? 1 : 0
@@ -46,6 +46,7 @@ Item {
         response: Theme.islandResponse
         damping: Theme.islandDamping
         epsilon: Theme.settleEps
+        settle: Theme.springSettle
     }
 
     onInstantChanged: if (root.instant) spanMotion.land(spanMotion.target)

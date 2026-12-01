@@ -144,15 +144,20 @@ Pick {
                 width: Theme.centerBtn
                 height: Theme.centerBtn
                 radius: Theme.corner(width / 2)
-                color: Notifs.dnd ? (dndArea.containsMouse ? Theme.dndToneHover : Theme.dndTone)
-                    : dndArea.containsMouse ? Theme.tile : Theme.chip
+                property real lit: dndArea.containsMouse ? 1 : 0
+                property real on: Notifs.dnd ? 1 : 0
+                color: Theme.blend(Theme.blend(Theme.chip, Theme.tile, lit), Theme.blend(Theme.dndTone, Theme.dndToneHover, lit), on)
                 border.width: Theme.surfaceBorderWidth
                 border.color: dndArea.containsMouse ? Theme.surfaceBorderHover : Theme.surfaceBorder
                 scale: dndScale.shaped
                 antialiasing: true
 
-                Behavior on color {
-                    ColorAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
+                Behavior on lit {
+                    NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
+                }
+
+                Behavior on on {
+                    NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
                 }
 
                 Behavior on border.color {
@@ -222,15 +227,16 @@ Pick {
                 width: Theme.centerBtn
                 height: Theme.centerBtn
                 radius: Theme.corner(width / 2)
-                color: clearArea.containsMouse ? Theme.tile : Theme.chip
+                property real lit: clearArea.containsMouse ? 1 : 0
+                color: Theme.blend(Theme.chip, Theme.tile, lit)
                 border.width: Theme.surfaceBorderWidth
                 border.color: clearArea.containsMouse ? Theme.surfaceBorderHover : Theme.surfaceBorder
                 opacity: root.n === 0 ? Theme.dimHint : 1
                 scale: clearScale.shaped
                 antialiasing: true
 
-                Behavior on color {
-                    ColorAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
+                Behavior on lit {
+                    NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
                 }
 
                 Behavior on border.color {

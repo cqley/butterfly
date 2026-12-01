@@ -49,6 +49,11 @@ Singleton {
         return Cfg.get(key, fallback, lo, hi)
     }
 
+    function veil(base, k, over) {
+        const c = over === undefined ? fg : over
+        return glass ? Qt.rgba(c.r, c.g, c.b, k) : mix(base, c, k)
+    }
+
     readonly property var terminal: ["sh", "-c", 'for t in "$TERMINAL" alacritty kitty foot ghostty wezterm xterm; do command -v "$t" >/dev/null 2>&1 || continue; case $t in kitty) exec kitty "$@";; wezterm) exec wezterm start -- "$@";; *) exec "$t" -e "$@";; esac; done', "sh"]
     readonly property int imageRetry: 200
     readonly property string stampFormat: "yy-MM-dd_HH-mm-ss"
@@ -100,8 +105,8 @@ Singleton {
     readonly property string primaryOverride: cfg("primary", "")
     readonly property color bg: isHex(primaryOverride) ? primaryOverride : bgAuto
     readonly property color fg: pal && pal.special ? pal.special.foreground : "#ffffff"
-    readonly property color chip: mix(bg, fg, 0.11)
-    readonly property color tile: mix(bg, fg, 0.172)
+    readonly property color chip: veil(bg, 0.11)
+    readonly property color tile: veil(bg, 0.172)
     readonly property color accentAuto: pal && pal.special && pal.special.accent ? pal.special.accent : "#f2b8e2"
     readonly property string accentOverride: cfg("accent", "")
     readonly property color accent: isHex(accentOverride) ? accentOverride : accentAuto
@@ -129,6 +134,10 @@ Singleton {
 
     function mix(a, b, t) {
         return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1)
+    }
+
+    function blend(a, b, t) {
+        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t)
     }
 
     FileView {
@@ -284,6 +293,21 @@ Singleton {
     readonly property real shadowContact: cfg("shadowContact", 0.6, 0, 1)
     readonly property int shadowContactBlur: 4
     readonly property int shadowContactOffsetY: 1
+
+    // glass
+    readonly property bool glass: cfg("glass", false)
+    readonly property real glassTint: cfg("glassTint", 0.45, 0, 1)
+    readonly property real glassRim: 14
+    readonly property real glassBend: 1
+    readonly property real glassSpread: 2.5
+    readonly property int glassSoftScale: 8
+    readonly property int glassPad: 3
+    readonly property int glassBleed: 4
+    readonly property real glassLight: 0.45
+    readonly property real glassLightHot: 0.9
+    readonly property real glassRest: -Math.PI / 4
+    readonly property real glassLightResponse: 0.55
+    readonly property real glassLightDamping: 0.75
 
     // bar
     readonly property bool shellHidden: cfg("shellHidden", false)
@@ -506,7 +530,7 @@ Singleton {
     readonly property int launchIconRadius: corner(10)
     readonly property int launchIconBorderWidth: surfaceBorderWidth
     readonly property real launchIconSelectedScale: 1.02
-    readonly property color launchIconFill: Qt.rgba(chip.r, chip.g, chip.b, 0.36)
+    readonly property color launchIconFill: Qt.rgba(chip.r, chip.g, chip.b, chip.a * 0.36)
     readonly property color launchIconSelectedFill: chip
     readonly property color launchIconBorder: surfaceBorder
     readonly property color launchIconHoverBorder: surfaceBorderHover
@@ -760,7 +784,7 @@ Singleton {
     readonly property real mixerResponse: springResponse
     readonly property real mixerDamping: springDamping
     readonly property int mixerAppIcon: 18
-    readonly property color mixerMutedFill: mix(bg, fg, 0.22)
+    readonly property color mixerMutedFill: veil(bg, 0.22)
     readonly property real mixerZeroDim: 0.3
 
     // screenshot
@@ -944,9 +968,9 @@ Singleton {
     readonly property color settingsBg: bg
     readonly property real settingsBgOpacity: 1
     readonly property int settingsEdgeFade: 36
-    readonly property color settingsCard: mix(settingsBg, fg, 0.07)
-    readonly property color settingsHover: mix(settingsBg, fg, 0.13)
-    readonly property color settingsTrack: mix(settingsBg, fg, 0.2)
+    readonly property color settingsCard: veil(settingsBg, 0.07)
+    readonly property color settingsHover: veil(settingsBg, 0.13)
+    readonly property color settingsTrack: veil(settingsBg, 0.2)
     readonly property color settingsDivider: Qt.rgba(1, 1, 1, 0.07)
     readonly property color settingsRowHover: Qt.rgba(1, 1, 1, 0.045)
     readonly property color settingsValueInk: mix(settingsInk, settingsBg, 0.45)
@@ -970,7 +994,7 @@ Singleton {
     readonly property real settingsIconStroke: 1.7
     readonly property color settingsIconOnBg: accent
     readonly property color settingsIconOnInk: settingsBg
-    readonly property color settingsIconOffBg: mix(settingsBg, accent, 0.22)
+    readonly property color settingsIconOffBg: veil(settingsBg, 0.22, accent)
     readonly property color settingsIconOffInk: mix(accent, settingsBg, 0.16)
     readonly property int settingsArrowSize: 13
     readonly property color settingsArrowInk: settingsValueInk
@@ -992,6 +1016,7 @@ Singleton {
     readonly property real settingsPopResponse: 0.3
     readonly property real settingsPopDamping: springDamping
     readonly property real settingsSettleHold: 0.02
+    readonly property real settingsFoldFade: 0.2
     readonly property real settingsCloseHold: 0.06
     readonly property real settingsBoxFadeIn: 0.3
     readonly property real settingsContentDelay: 0.35
@@ -1010,13 +1035,13 @@ Singleton {
     readonly property int settingsFieldH: 26
     readonly property int settingsFieldW: 140
     readonly property int settingsPathW: 200
-    readonly property color settingsFieldBg: mix(settingsBg, fg, 0.13)
+    readonly property color settingsFieldBg: veil(settingsBg, 0.13)
     readonly property int settingsSliderW: 120
     readonly property int settingsSegW: 190
     readonly property int settingsSegH: settingsRowH - 10
     readonly property int settingsSegRadius: inner(settingsCardRadius, 4)
     readonly property int settingsSegPadX: 10
-    readonly property color settingsSegBg: mix(settingsBg, fg, 0.04)
+    readonly property color settingsSegBg: veil(settingsBg, 0.04)
     readonly property real settingsFocusWidth: 1.5
     readonly property int settingsFocusPad: 3
     readonly property int settingsFocusRadius: corner(7)
@@ -1042,6 +1067,7 @@ Singleton {
     readonly property real lockerGlyphNear: 0.05
     readonly property int lockerGlyphRise: 120
     readonly property int lockerGlyphFall: 160
+    readonly property int lockerGlyphTyped: 50
     readonly property int lockerGlyphEase: Easing.InOutSine
     readonly property int lockerWakeCap: 250
     readonly property int lockerShadeIn: 450

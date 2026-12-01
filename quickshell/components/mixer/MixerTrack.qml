@@ -86,12 +86,13 @@ Item {
                 width: Theme.mixerTrackW
                 height: root.level > 0 ? root.base + root.level * root.travel : 0
                 radius: Theme.corner(width / 2)
-                color: root.muted ? Theme.mixerMutedFill : Theme.audioFill
+                property real hush: root.muted ? 1 : 0
+                color: Theme.blend(Theme.audioFill, Theme.mixerMutedFill, hush)
                 opacity: root.dim
                 antialiasing: true
 
-                Behavior on color {
-                    ColorAnimation { duration: Theme.glide; easing.type: Theme.ease }
+                Behavior on hush {
+                    NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
                 }
             }
 

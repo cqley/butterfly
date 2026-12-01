@@ -9,11 +9,15 @@ Column {
     width: parent ? parent.width : 0
     spacing: Theme.settingsSidebarGap
 
-    function markLast() {
+    function markFirst() {
         const kids = col.children
-        for (let i = 0; i < kids.length; i++)
-            if (kids[i].hasOwnProperty("last"))
-                kids[i].last = i === kids.length - 1
+        let seen = false
+        for (let i = 0; i < kids.length; i++) {
+            if (!kids[i].hasOwnProperty("first"))
+                continue
+            kids[i].first = !seen
+            seen = true
+        }
     }
 
     Txt {
@@ -42,8 +46,8 @@ Column {
             id: col
             width: parent.width
 
-            onChildrenChanged: root.markLast()
-            Component.onCompleted: root.markLast()
+            onChildrenChanged: root.markFirst()
+            Component.onCompleted: root.markFirst()
         }
     }
 }

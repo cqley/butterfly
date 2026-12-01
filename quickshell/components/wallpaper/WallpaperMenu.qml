@@ -1,6 +1,7 @@
 import "../core"
 import Qt.labs.folderlistmodel
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 
@@ -127,10 +128,37 @@ Panel {
     }
 
     Item {
+        id: wallFade
+        x: -Theme.wallEdgeFade
+        width: parent.width + 2 * Theme.wallEdgeFade
+        height: Theme.wallTrackH
+        visible: false
+        layer.enabled: Theme.glass
+
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: Theme.wallEdgeFade / wallFade.width; color: "white" }
+                GradientStop { position: 1 - Theme.wallEdgeFade / wallFade.width; color: "white" }
+                GradientStop { position: 1; color: "transparent" }
+            }
+        }
+    }
+
+    Item {
         x: -Theme.wallEdgeFade
         width: parent.width + 2 * Theme.wallEdgeFade
         height: Theme.wallTrackH
         clip: true
+        layer.enabled: Theme.glass
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: wallFade
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
+        }
 
         Item {
             id: track
@@ -236,6 +264,7 @@ Panel {
         Rectangle {
             width: Theme.wallEdgeFade
             height: parent.height
+            visible: !Theme.glass
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: Theme.bg }
@@ -247,6 +276,7 @@ Panel {
             x: parent.width - width
             width: Theme.wallEdgeFade
             height: parent.height
+            visible: !Theme.glass
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0) }

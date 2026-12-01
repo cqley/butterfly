@@ -23,16 +23,20 @@ Column {
             }
         }
 
-        SettingsRow {
-            label: "wifi side"
-            token: "wifiPlace"
+        SettingsFold {
+            shown: Theme.wifiOn
 
-            SettingsSegmented {
-                options: root.sides
-                current: Math.max(0, root.sides.indexOf(Theme.wifiPlace))
-                onPicked: i => {
-                    Cfg.set("wifiPlace", root.sides[i])
-                    Cfg.flush()
+            SettingsRow {
+                label: "wifi side"
+                token: "wifiPlace"
+
+                SettingsSegmented {
+                    options: root.sides
+                    current: Math.max(0, root.sides.indexOf(Theme.wifiPlace))
+                    onPicked: i => {
+                        Cfg.set("wifiPlace", root.sides[i])
+                        Cfg.flush()
+                    }
                 }
             }
         }

@@ -23,16 +23,20 @@ Column {
             }
         }
 
-        SettingsRow {
-            label: "placement"
-            token: "wsPlace"
+        SettingsFold {
+            shown: Theme.wsOn
 
-            SettingsSegmented {
-                options: ["left", "right", "only"]
-                current: Math.max(0, root.places.indexOf(Theme.wsPlace))
-                onPicked: i => {
-                    Cfg.set("wsPlace", root.places[i])
-                    Cfg.flush()
+            SettingsRow {
+                label: "placement"
+                token: "wsPlace"
+
+                SettingsSegmented {
+                    options: ["left", "right", "only"]
+                    current: Math.max(0, root.places.indexOf(Theme.wsPlace))
+                    onPicked: i => {
+                        Cfg.set("wsPlace", root.places[i])
+                        Cfg.flush()
+                    }
                 }
             }
         }
@@ -94,33 +98,37 @@ Column {
             }
         }
 
-        SettingsRow {
-            label: "gap to the clock"
-            token: "wsClockGap"
-            value: Theme.wsClockGap + " px"
+        SettingsFold {
+            shown: Theme.wsOn
 
-            SettingsSlider {
-                from: 0
-                to: 28
-                step: 1
-                value: Theme.wsClockGap
-                onMoved: v => Cfg.set("wsClockGap", Math.round(v))
-                onCommitted: Cfg.flush()
+            SettingsRow {
+                label: "gap to the clock"
+                token: "wsClockGap"
+                value: Theme.wsClockGap + " px"
+
+                SettingsSlider {
+                    from: 0
+                    to: 28
+                    step: 1
+                    value: Theme.wsClockGap
+                    onMoved: v => Cfg.set("wsClockGap", Math.round(v))
+                    onCommitted: Cfg.flush()
+                }
             }
-        }
 
-        SettingsRow {
-            label: "breathing room in the pill"
-            token: "wsPad"
-            value: Theme.wsPad + " px"
+            SettingsRow {
+                label: "breathing room in the pill"
+                token: "wsPad"
+                value: Theme.wsPad + " px"
 
-            SettingsSlider {
-                from: 0
-                to: 24
-                step: 1
-                value: Theme.wsPad
-                onMoved: v => Cfg.set("wsPad", Math.round(v))
-                onCommitted: Cfg.flush()
+                SettingsSlider {
+                    from: 0
+                    to: 24
+                    step: 1
+                    value: Theme.wsPad
+                    onMoved: v => Cfg.set("wsPad", Math.round(v))
+                    onCommitted: Cfg.flush()
+                }
             }
         }
     }

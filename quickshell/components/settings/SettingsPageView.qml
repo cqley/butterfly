@@ -10,7 +10,15 @@ Flickable {
     contentWidth: width
     contentHeight: loader.height
 
+    property bool atEnd: false
+
     onCategoryChanged: contentY = 0
+    onContentYChanged: atEnd = contentHeight > height && contentY >= contentHeight - height - 1
+    onContentHeightChanged: {
+        const end = Math.max(0, contentHeight - height)
+        if (atEnd || contentY > end)
+            contentY = end
+    }
 
     Loader {
         id: loader

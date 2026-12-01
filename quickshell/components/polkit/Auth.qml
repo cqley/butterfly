@@ -336,7 +336,8 @@ Panel {
                     width: Theme.authBtnH
                     height: Theme.authBtnH
                     radius: Theme.corner(height / 2)
-                    color: cancelArea.containsMouse ? Theme.tile : Theme.chip
+                    property real lit: cancelArea.containsMouse ? 1 : 0
+                    color: Theme.blend(Theme.chip, Theme.tile, lit)
                     scale: cancelScale.shaped
                     antialiasing: true
                     transformOrigin: Item.Center
@@ -347,7 +348,7 @@ Panel {
                         target: cancelArea.pressed ? Theme.feedbackPressScale : cancelArea.containsMouse ? Theme.feedbackHoverScale : 1
                     }
 
-                    Behavior on color { ColorAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease } }
+                    Behavior on lit { NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease } }
 
                     Shape {
                         anchors.centerIn: parent

@@ -10,7 +10,7 @@ Item {
     property string token: ""
     property string off: ""
     property bool showArrow: false
-    property bool last: true
+    property bool first: true
     property bool hasActor: false
     readonly property bool interactive: root.showArrow || root.hasActor
     readonly property bool modified: root.token !== "" && !Cfg.isDefault(root.token)
@@ -198,13 +198,13 @@ Item {
     }
 
     Rectangle {
-        visible: !root.last
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.leftMargin: Theme.settingsRowPadX
         anchors.rightMargin: Theme.settingsRowPadX
-        anchors.bottom: parent.bottom
+        y: -1
         height: 1
         color: Theme.settingsDivider
+        visible: !root.first
     }
 }

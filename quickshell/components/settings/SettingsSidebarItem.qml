@@ -54,12 +54,13 @@ Item {
         width: Theme.settingsSidebarIconD
         height: Theme.settingsSidebarIconD
         radius: Theme.corner(width / 2)
-        color: root.selected ? Theme.settingsIconOnBg : Theme.settingsIconOffBg
+        property real lit: root.selected ? 1 : 0
+        color: Theme.blend(Theme.settingsIconOffBg, Theme.settingsIconOnBg, lit)
         scale: iconScale.shaped
         antialiasing: true
 
-        Behavior on color {
-            ColorAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
+        Behavior on lit {
+            NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
         }
 
         ScaleSpring {

@@ -11,7 +11,7 @@ Item {
     property color ground: Theme.bg
     property real lit: 0
     readonly property real lift: Theme.lockerShackleLift * leg.shaped
-    readonly property color tint: Theme.mix(root.ground, root.ink, root.lit)
+    readonly property color tint: Theme.glass ? root.ink : Theme.mix(root.ground, root.ink, root.lit)
     readonly property bool settled: Math.abs(root.lit - (root.shown ? 1 : 0)) < Theme.lockerGlyphNear && Math.abs(leg.shaped - leg.target) < Theme.lockerSettle
 
     width: Theme.lockerGlyph
@@ -46,7 +46,7 @@ Item {
             return
         }
         fade.to = root.shown ? 1 : 0
-        fade.duration = root.shown ? Theme.lockerGlyphRise : Theme.lockerGlyphFall
+        fade.duration = root.shown ? Theme.lockerGlyphRise : Locker.count > 0 ? Theme.lockerGlyphTyped : Theme.lockerGlyphFall
         fade.start()
     }
 
@@ -68,33 +68,42 @@ Item {
         snap: root.instant
     }
 
-    Shape {
-        x: (root.width - Theme.iconGrid) / 2
-        y: (root.height - Theme.iconGrid) / 2
-        width: Theme.iconGrid
-        height: Theme.iconGrid
-        transformOrigin: Item.Center
-        scale: root.width / Theme.iconGrid
-        preferredRendererType: Shape.CurveRenderer
+    Item {
+        x: -Theme.glassBleed
+        y: -Theme.glassBleed
+        width: root.width + 2 * Theme.glassBleed
+        height: root.height + 2 * Theme.glassBleed
+        opacity: Theme.glass ? root.lit : 1
+        layer.enabled: Theme.glass
 
-        ShapePath {
-            strokeWidth: Theme.glyphStroke(root.width)
-            strokeColor: root.tint
-            fillColor: "transparent"
-            capStyle: ShapePath.RoundCap
-            joinStyle: ShapePath.RoundJoin
-            PathSvg { path: Theme.authBodyPath }
-        }
+        Shape {
+            x: Theme.glassBleed + (root.width - Theme.iconGrid) / 2
+            y: Theme.glassBleed + (root.height - Theme.iconGrid) / 2
+            width: Theme.iconGrid
+            height: Theme.iconGrid
+            transformOrigin: Item.Center
+            scale: root.width / Theme.iconGrid
+            preferredRendererType: Shape.CurveRenderer
 
-        ShapePath {
-            strokeWidth: Theme.glyphStroke(root.width)
-            strokeColor: root.tint
-            fillColor: "transparent"
-            capStyle: ShapePath.RoundCap
-            joinStyle: ShapePath.RoundJoin
-            PathSvg {
-                path: "M7 " + Theme.authLockShut + "V" + (7 - root.lift).toFixed(2) + "A5 5 0 0 1 17 " + (7 - root.lift).toFixed(2)
-                    + "V" + (Theme.authLockShut - (Theme.authLockShut - Theme.authLockOpen + root.lift) * leg.shaped).toFixed(2)
+            ShapePath {
+                strokeWidth: Theme.glyphStroke(root.width)
+                strokeColor: root.tint
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: Theme.authBodyPath }
+            }
+
+            ShapePath {
+                strokeWidth: Theme.glyphStroke(root.width)
+                strokeColor: root.tint
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                PathSvg {
+                    path: "M7 " + Theme.authLockShut + "V" + (7 - root.lift).toFixed(2) + "A5 5 0 0 1 17 " + (7 - root.lift).toFixed(2)
+                        + "V" + (Theme.authLockShut - (Theme.authLockShut - Theme.authLockOpen + root.lift) * leg.shaped).toFixed(2)
+                }
             }
         }
     }

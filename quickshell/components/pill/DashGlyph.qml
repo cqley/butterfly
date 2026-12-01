@@ -1,5 +1,6 @@
 import "../core"
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 
 Item {
@@ -11,6 +12,11 @@ Item {
     property bool fill: false
     property var paths: []
     property var strokePaths: []
+    property bool cut: false
+    property real cutR: 0
+    property real cutOpacity: 1
+    property real zoom: 1
+    property point cutAt: Qt.point(0, 0)
     readonly property color tint: Theme.mix(Theme.bg, root.ink, root.wash)
 
     width: root.size
@@ -20,56 +26,93 @@ Item {
         ColorAnimation { duration: Theme.glide; easing.type: Theme.ease }
     }
 
-    Repeater {
-        model: root.paths
+    Item {
+        id: hole
+        width: root.size
+        height: root.size
+        visible: false
+        layer.enabled: root.cut
 
-        Shape {
-            required property string modelData
-            x: (root.size - Theme.iconGrid) / 2
-            y: (root.size - Theme.iconGrid) / 2
-            width: Theme.iconGrid
-            height: Theme.iconGrid
-            transformOrigin: Item.Center
-            scale: root.size / Theme.iconGrid
-            preferredRendererType: Shape.CurveRenderer
-
-            ShapePath {
-                strokeWidth: root.fill ? -1 : Theme.glyphStroke(root.size)
-                strokeColor: root.ink
-                fillColor: root.fill ? root.ink : "transparent"
-                fillRule: ShapePath.WindingFill
-                capStyle: ShapePath.RoundCap
-                joinStyle: ShapePath.RoundJoin
-
-                Behavior on strokeColor {
-                    ColorAnimation { duration: Theme.glide; easing.type: Theme.ease }
-                }
-
-                PathSvg { path: modelData }
+        Rectangle {
+            x: root.cutAt.x - root.cutR
+            y: root.cutAt.y - root.cutR
+            width: 2 * root.cutR
+            height: width
+            radius: width / 2
+            antialiasing: true
+            opacity: root.cutOpacity
+            transform: Scale {
+                origin.x: root.size / 2 - root.cutAt.x + root.cutR
+                origin.y: root.size / 2 - root.cutAt.y + root.cutR
+                xScale: root.zoom
+                yScale: root.zoom
             }
         }
     }
 
-    Repeater {
-        model: root.strokePaths
+    Item {
+        width: root.size
+        height: root.size
+        layer.enabled: root.cut
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskInverted: true
+            maskSource: hole
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
+        }
 
-        Shape {
-            required property string modelData
-            x: (root.size - Theme.iconGrid) / 2
-            y: (root.size - Theme.iconGrid) / 2
-            width: Theme.iconGrid
-            height: Theme.iconGrid
-            transformOrigin: Item.Center
-            scale: root.size / Theme.iconGrid
-            preferredRendererType: Shape.CurveRenderer
+        Repeater {
+            model: root.paths
 
-            ShapePath {
-                strokeWidth: Theme.glyphStroke(root.size)
-                strokeColor: root.ink
-                fillColor: "transparent"
-                capStyle: ShapePath.RoundCap
+            Shape {
+                required property string modelData
+                x: (root.size - Theme.iconGrid) / 2
+                y: (root.size - Theme.iconGrid) / 2
+                width: Theme.iconGrid
+                height: Theme.iconGrid
+                transformOrigin: Item.Center
+                scale: root.zoom * root.size / Theme.iconGrid
+                preferredRendererType: Shape.CurveRenderer
 
-                PathSvg { path: modelData }
+                ShapePath {
+                    strokeWidth: root.fill ? -1 : Theme.glyphStroke(root.size)
+                    strokeColor: root.ink
+                    fillColor: root.fill ? root.ink : "transparent"
+                    fillRule: ShapePath.WindingFill
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+
+                    Behavior on strokeColor {
+                        ColorAnimation { duration: Theme.glide; easing.type: Theme.ease }
+                    }
+
+                    PathSvg { path: modelData }
+                }
+            }
+        }
+
+        Repeater {
+            model: root.strokePaths
+
+            Shape {
+                required property string modelData
+                x: (root.size - Theme.iconGrid) / 2
+                y: (root.size - Theme.iconGrid) / 2
+                width: Theme.iconGrid
+                height: Theme.iconGrid
+                transformOrigin: Item.Center
+                scale: root.zoom * root.size / Theme.iconGrid
+                preferredRendererType: Shape.CurveRenderer
+
+                ShapePath {
+                    strokeWidth: Theme.glyphStroke(root.size)
+                    strokeColor: root.ink
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+
+                    PathSvg { path: modelData }
+                }
             }
         }
     }
