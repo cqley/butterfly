@@ -12,8 +12,6 @@
 | `network` | `toggle` `power` `indicator` `status` |
 | `bluetooth` | `toggle` `power` `status` |
 | `mixer` | `toggle` `status` |
-| `brightness` | `toggle` `status` (`toggle` opens the mixer) |
-| `audio` | `toggle` `status` (`toggle` opens the mixer) |
 | `mic` | `toggle` `status` |
 | `battery` | `toggle` `ringToggle` `status` |
 | `visualizer` | `toggle` `status` |

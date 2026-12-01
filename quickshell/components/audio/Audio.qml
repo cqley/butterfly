@@ -2,7 +2,6 @@ pragma Singleton
 import "../core"
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 Singleton {
@@ -180,18 +179,5 @@ Singleton {
 
     PwObjectTracker {
         objects: root.streams
-    }
-
-    IpcHandler {
-        target: "audio"
-        function status(): string {
-            const out = []
-            for (let i = 0; i < root.count; i++) {
-                const name = i === 0 ? "output" : "input"
-                const prefix = root.node(i) ? name + " " + root.label(i) : name
-                out.push(prefix + " " + Theme.pctOrUnavailable(root.node(i) !== null, root.level(i), root.muted(i) ? " muted" : ""))
-            }
-            return out.join(", ")
-        }
     }
 }
