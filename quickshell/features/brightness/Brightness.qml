@@ -258,18 +258,4 @@ Singleton {
         stdout: StdioCollector { id: fetchOut }
         onDone: (code, why) => root.onFetch(why === "" ? fetchOut.text : "")
     }
-
-    IpcHandler {
-        target: "brightness"
-        function status(): string {
-            if (root.count === 0)
-                return root.scanned ? "unavailable" : "not probed"
-            const out = []
-            for (let i = 0; i < root.count; i++) {
-                const d = root.devices.get(i)
-                out.push(d.label + " " + Theme.pctOrUnavailable(d.ready, d.value))
-            }
-            return out.join(", ")
-        }
-    }
 }

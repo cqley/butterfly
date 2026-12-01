@@ -12,8 +12,6 @@
 | `network` | `toggle` `power` `indicator` `status` |
 | `bluetooth` | `toggle` `power` `status` |
 | `mixer` | `toggle` `status` |
-| `brightness` | `toggle` `status` (`toggle` opens the mixer) |
-| `audio` | `toggle` `status` (`toggle` opens the mixer) |
 | `mic` | `toggle` `status` |
 | `battery` | `toggle` `ringToggle` `status` |
 | `visualizer` | `toggle` `status` |
@@ -21,7 +19,7 @@
 | `dnd` | `toggle` `status` |
 | `settings` | `toggle` `open` `close` `status` |
 | `island` | `dash` `week` `calendar` `media` `status` |
-| `dashboard` | `toggle` `part <name>` `width <px>` `status` |
+| `dashboard` | `toggle` `status` |
 | `tray` | `toggle` `status` |
 | `workspaces` | `toggle` `place <left\|right\|only>` `style <dots\|bars>` `go <n>` `status` |
 | `modal` | `dismiss` `status` |
