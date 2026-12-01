@@ -231,23 +231,6 @@ Item {
 
         function toggle(): string { return root.showFace("dash") }
 
-        function part(part: string): string {
-            if (root.dashParts.indexOf(part) < 0)
-                return "expected one of " + root.dashParts.join("|")
-            const on = !root.dashShows(part)
-            Cfg.set(root.dashKey(part), on)
-            Cfg.flush()
-            return part + " " + (on ? "shown" : "hidden")
-        }
-
-        function width(px: int): string {
-            if (px < Theme.dashMinW || px > Theme.dashMaxW)
-                return "expected " + Theme.dashMinW + "-" + Theme.dashMaxW
-            Cfg.set("dashW", px)
-            Cfg.flush()
-            return Theme.dashW + " px"
-        }
-
         function status(): string {
             const parts = root.dashParts.map(p => p + " " + (root.dashShows(p) ? "on" : "off"))
             return (islandPop.face === "dash" ? "open" : "closed")

@@ -19,7 +19,7 @@
 | `dnd` | `toggle` `status` |
 | `settings` | `toggle` `open` `close` `status` |
 | `island` | `dash` `week` `calendar` `media` `status` |
-| `dashboard` | `toggle` `part <name>` `width <px>` `status` |
+| `dashboard` | `toggle` `status` |
 | `tray` | `toggle` `status` |
 | `workspaces` | `toggle` `place <left\|right\|only>` `style <dots\|bars>` `status` |
 | `modal` | `dismiss` `status` |
