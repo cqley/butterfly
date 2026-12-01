@@ -67,3 +67,18 @@ kitty: add `include ~/.colors/kitty.conf` to `kitty.conf`.
 ```
 curl -s https://raw.githubusercontent.com/cqley/butterfly/main/install.sh | bash
 ```
+
+### nix
+
+```
+nix run github:cqley/butterfly
+```
+
+as a module (`nixosModules.default`, `homeManagerModules.default`):
+
+```nix
+programs.butterfly.enable = true;
+programs.butterfly.live = true; # run ~/.config/quickshell instead of the pinned copy
+```
+
+the pinned build runs as `butterfly`, so ipc is `butterfly ipc call <target> <action>`.

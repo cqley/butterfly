@@ -8,6 +8,7 @@ Pick {
     readonly property var items: Net.available && Net.enabled ? Net.list.concat([root.other]) : Net.list
     readonly property bool ask: Net.asked
     property string doom: ""
+    readonly property string forgetting: Net.op === "forget" ? Net.target : ""
     property string lastIdentity: ""
     property var held: []
 
@@ -111,7 +112,7 @@ Pick {
     function statusOf(item) {
         if (!item || item.hidden)
             return ""
-        if (Net.pending === item.ssid && Net.phase !== "")
+        if (Net.pending === item.ssid && Net.phase !== "" && Net.op !== "forget")
             return Net.phase + "…"
         return ""
     }
@@ -179,7 +180,7 @@ Pick {
             highlightShown: !root.ask
             marked: true
             mark: root.label(root.current)
-            alarm: root.doom !== ""
+            alarm: root.doom !== "" || root.forgetting !== "" && root.forgetting === root.selKey
 
             delegate: Item {
                 id: row
@@ -187,9 +188,9 @@ Pick {
                 required property int index
                 readonly property bool hidden: !!modelData && !!modelData.hidden
                 readonly property bool on: !!modelData && !!modelData.active
-                readonly property bool aimed: !!modelData && !hidden && Net.pending === modelData.ssid
+                readonly property bool aimed: !!modelData && !hidden && Net.pending === modelData.ssid && Net.op !== "forget"
                 readonly property bool busy: aimed && Net.phase !== ""
-                readonly property bool doomed: !!modelData && !hidden && root.doom === modelData.ssid
+                readonly property bool doomed: !!modelData && !hidden && (root.doom === modelData.ssid || root.forgetting === modelData.ssid)
                 readonly property string status: root.statusOf(modelData)
                 readonly property real sig: modelData ? modelData.signal : 0
                 readonly property bool locked: !!modelData && !!modelData.locked
@@ -393,12 +394,21 @@ Pick {
                         height: Theme.netFieldH
                         radius: Theme.corner(height / 2)
                         color: Theme.chip
-                        border.color: Theme.accent
-                        border.width: input.activeFocus ? Theme.feedbackFocusBorder : 0
-                        border.pixelAligned: false
                         antialiasing: true
 
-                        Behavior on border.width { NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease } }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: parent.radius
+                            color: "transparent"
+                            border.color: Theme.accent
+                            border.width: Theme.feedbackFocusBorder
+                            border.pixelAligned: false
+                            antialiasing: true
+                            opacity: input.activeFocus ? 1 : 0
+                            visible: opacity > 0
+
+                            Behavior on opacity { NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease } }
+                        }
 
                         function fill() {
                             input.text = field.name === "ssid" ? Net.target : field.name === "identity" ? root.lastIdentity : ""
