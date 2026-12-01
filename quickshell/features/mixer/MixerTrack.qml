@@ -87,12 +87,13 @@ Item {
                 width: Theme.mixerTrackW
                 height: root.level > 0 ? root.base + root.level * root.travel : 0
                 radius: Theme.corner(width / 2)
-                color: root.muted ? Theme.mixerMutedFill : Theme.audioFill
+                property real hush: root.muted ? 1 : 0
+                color: Theme.blend(Theme.audioFill, Theme.mixerMutedFill, hush)
                 opacity: root.dim
                 antialiasing: true
 
-                Behavior on color {
-                    ColorAnimation { duration: Theme.glide; easing.type: Theme.ease }
+                Behavior on hush {
+                    NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
                 }
             }
 
@@ -199,39 +200,28 @@ Item {
                     PathSvg { path: root.path2 }
                 }
 
-                ShapePath {
-                    strokeWidth: root.waveTier >= 1 ? Theme.audioIconStroke : -1
-                    strokeColor: root.ink
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-
+                MixerStroke {
+                    ink: root.ink
+                    on: root.waveTier >= 1
                     PathSvg { path: Theme.audioWave1Path }
                 }
 
-                ShapePath {
-                    strokeWidth: root.waveTier >= 2 ? Theme.audioIconStroke : -1
-                    strokeColor: root.ink
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-
+                MixerStroke {
+                    ink: root.ink
+                    on: root.waveTier >= 2
                     PathSvg { path: Theme.audioWave2Path }
                 }
 
-                ShapePath {
-                    strokeWidth: root.waveTier >= 3 ? Theme.audioIconStroke : -1
-                    strokeColor: root.ink
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-
+                MixerStroke {
+                    ink: root.ink
+                    on: root.waveTier >= 3
                     PathSvg { path: Theme.audioWave3Path }
                 }
 
-                ShapePath {
-                    strokeWidth: root.muted ? Theme.audioSlashStroke : -1
-                    strokeColor: root.ink
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-
+                MixerStroke {
+                    ink: root.ink
+                    on: root.muted
+                    line: Theme.audioSlashStroke
                     PathSvg { path: Theme.audioSlashPath }
                 }
             }
@@ -242,9 +232,14 @@ Item {
                 width: Theme.iconGrid
                 height: Theme.iconGrid
                 scale: Theme.mixerIcon / Theme.iconGrid
-                visible: root.icon !== "" && root.muted
+                visible: opacity > 0.004
+                opacity: root.icon !== "" && root.muted ? 1 : 0
                 transformOrigin: Item.TopLeft
                 preferredRendererType: Shape.CurveRenderer
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
+                }
 
                 ShapePath {
                     strokeWidth: Theme.audioSlashStroke

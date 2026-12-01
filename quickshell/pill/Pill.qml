@@ -24,6 +24,7 @@ import qs.features.settings
 import qs.features.tray
 import qs.features.wallpaper
 import qs.features.workspaces
+import qs.styles.glass
 
 Item {
     id: root
@@ -699,6 +700,19 @@ Item {
         topRightRadius: root.topRadius
         color: Theme.bg
         antialiasing: true
+        visible: !glass.visible
+    }
+
+    Glass {
+        id: glass
+        anchors.fill: skin
+        visible: Theme.glass && ready
+        radius: body.radius
+        topRadius: root.topRadius
+        ear: root.ear
+        lift: (1 - root.cornerFrac) * 2 * Theme.glassRim
+        hot: hover.hovered
+        pointer: hover.point.position
     }
 
     NotchEar {
@@ -706,6 +720,7 @@ Item {
         y: skin.y
         z: 6
         size: root.ear
+        visible: size > 0 && !glass.visible
     }
 
     NotchEar {
@@ -714,6 +729,7 @@ Item {
         z: 6
         size: root.ear
         mirror: true
+        visible: size > 0 && !glass.visible
     }
 
     ClippingRectangle {
@@ -1174,6 +1190,7 @@ Item {
         border.color: Qt.rgba(1, 1, 1, Theme.pillBorderOpacity)
         antialiasing: true
         z: 3
+        visible: !glass.visible
     }
 
     LockGlyph {
@@ -1191,7 +1208,7 @@ Item {
         count: Locker.staging && Locker.t > Locker.glyphAt ? Locker.count : 0
         instant: Locker.secure
         room: body.width - 2 * Theme.pad
-        x: body.x + (body.width - width) / 2
+        x: (root.width - width) / 2
         y: Math.round(root.topY) + Theme.mid(Theme.h, height)
         z: 4
     }
@@ -1221,6 +1238,7 @@ Item {
         height: skin.height + Theme.pillHaloSpread - cut
         clip: cut > 0
         z: 5
+        visible: !glass.visible
 
         Rectangle {
             y: -parent.cut - Theme.pillHaloSpread

@@ -155,6 +155,40 @@ Column {
 
     SettingsGroup {
         SettingsRow {
+            label: "glass"
+            token: "glass"
+
+            SettingsToggle {
+                checked: Theme.glass
+                onToggled: on => {
+                    Cfg.set("glass", on)
+                    Cfg.flush()
+                }
+            }
+        }
+
+        SettingsFold {
+            shown: Theme.glass
+
+            SettingsRow {
+                label: "glass tint"
+                token: "glassTint"
+                value: Math.round(Theme.glassTint * 100) + "%"
+
+                SettingsSlider {
+                    from: 0
+                    to: 1
+                    step: 0.05
+                    value: Theme.glassTint
+                    onMoved: v => Cfg.set("glassTint", Math.round(v * 100) / 100)
+                    onCommitted: Cfg.flush()
+                }
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingsRow {
             label: "drop shadow"
             token: "shadowOn"
 
@@ -167,78 +201,82 @@ Column {
             }
         }
 
-        SettingsRow {
-            label: "shadow strength"
-            token: "shadowOpacity"
-            value: Math.round(Theme.shadowOpacity * 100) + "%"
+        SettingsFold {
+            shown: Theme.shadowOn
 
-            SettingsSlider {
-                from: 0
-                to: 1
-                step: 0.02
-                value: Theme.shadowOpacity
-                onMoved: v => Cfg.set("shadowOpacity", Math.round(v * 100) / 100)
-                onCommitted: Cfg.flush()
+            SettingsRow {
+                label: "shadow strength"
+                token: "shadowOpacity"
+                value: Math.round(Theme.shadowOpacity * 100) + "%"
+
+                SettingsSlider {
+                    from: 0
+                    to: 1
+                    step: 0.02
+                    value: Theme.shadowOpacity
+                    onMoved: v => Cfg.set("shadowOpacity", Math.round(v * 100) / 100)
+                    onCommitted: Cfg.flush()
+                }
             }
-        }
 
-        SettingsRow {
-            label: "shadow blur"
-            token: "shadowBlur"
-            value: Theme.shadowBlur + " px"
+            SettingsRow {
+                label: "shadow blur"
+                token: "shadowBlur"
+                value: Theme.shadowBlur + " px"
 
-            SettingsSlider {
-                from: 8
-                to: 60
-                step: 1
-                value: Theme.shadowBlur
-                onMoved: v => Cfg.set("shadowBlur", Math.round(v))
-                onCommitted: Cfg.flush()
+                SettingsSlider {
+                    from: 8
+                    to: 60
+                    step: 1
+                    value: Theme.shadowBlur
+                    onMoved: v => Cfg.set("shadowBlur", Math.round(v))
+                    onCommitted: Cfg.flush()
+                }
             }
-        }
 
-        SettingsRow {
-            label: "shadow spread"
-            token: "shadowSpread"
-            value: Theme.shadowSpread + " px"
+            SettingsRow {
+                label: "shadow spread"
+                token: "shadowSpread"
+                value: Theme.shadowSpread + " px"
 
-            SettingsSlider {
-                from: 0
-                to: 20
-                step: 1
-                value: Theme.shadowSpread
-                onMoved: v => Cfg.set("shadowSpread", Math.round(v))
-                onCommitted: Cfg.flush()
+                SettingsSlider {
+                    from: 0
+                    to: 20
+                    step: 1
+                    value: Theme.shadowSpread
+                    onMoved: v => Cfg.set("shadowSpread", Math.round(v))
+                    onCommitted: Cfg.flush()
+                }
             }
-        }
 
-        SettingsRow {
-            label: "shadow lift"
-            token: "shadowOffsetY"
-            value: Theme.shadowOffsetY + " px"
+            SettingsRow {
+                label: "shadow lift"
+                token: "shadowOffsetY"
+                value: Theme.shadowOffsetY + " px"
 
-            SettingsSlider {
-                from: 0
-                to: 12
-                step: 1
-                value: Theme.shadowOffsetY
-                onMoved: v => Cfg.set("shadowOffsetY", Math.round(v))
-                onCommitted: Cfg.flush()
+                SettingsSlider {
+                    from: 0
+                    to: 12
+                    step: 1
+                    value: Theme.shadowOffsetY
+                    onMoved: v => Cfg.set("shadowOffsetY", Math.round(v))
+                    onCommitted: Cfg.flush()
+                }
             }
-        }
 
-        SettingsRow {
-            label: "edge shadow"
-            token: "shadowContact"
-            value: Math.round(Theme.shadowContact * 100) + "%"
+            SettingsRow {
+                label: "edge shadow"
+                token: "shadowContact"
+                value: Math.round(Theme.shadowContact * 100) + "%"
 
-            SettingsSlider {
-                from: 0
-                to: 1
-                step: 0.05
-                value: Theme.shadowContact
-                onMoved: v => Cfg.set("shadowContact", Math.round(v * 100) / 100)
-                onCommitted: Cfg.flush()
+                SettingsSlider {
+                    from: 0
+                    to: 1
+                    step: 0.05
+                    value: Theme.shadowContact
+                    onMoved: v => Cfg.set("shadowContact", Math.round(v * 100) / 100)
+                    onCommitted: Cfg.flush()
+                }
             }
         }
     }

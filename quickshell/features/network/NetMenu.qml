@@ -285,7 +285,7 @@ Pick {
                             }
                         }
 
-                        Lock {
+                        Padlock {
                             id: lock
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter

@@ -73,7 +73,7 @@ Column {
 
     SettingsGroup {
         SettingsRow {
-            label: "menu bounce"
+            label: "bounce"
             token: "menuBounce"
 
             SettingsToggle {
@@ -85,75 +85,79 @@ Column {
             }
         }
 
-        SettingsRow {
-            label: "bounce speed"
-            token: "menuBounceResponse"
-            value: Theme.menuBounceResponse.toFixed(2) + " s"
+        SettingsFold {
+            shown: Theme.menuBounce
 
-            SettingsSlider {
-                from: 0.2
-                to: 0.7
-                step: 0.01
-                value: Theme.menuBounceResponse
-                onMoved: v => Cfg.set("menuBounceResponse", Math.round(v * 100) / 100)
-                onCommitted: Cfg.flush()
+            SettingsRow {
+                label: "bounce speed"
+                token: "menuBounceResponse"
+                value: Theme.menuBounceResponse.toFixed(2) + " s"
+
+                SettingsSlider {
+                    from: 0.2
+                    to: 0.7
+                    step: 0.01
+                    value: Theme.menuBounceResponse
+                    onMoved: v => Cfg.set("menuBounceResponse", Math.round(v * 100) / 100)
+                    onCommitted: Cfg.flush()
+                }
             }
-        }
 
-        SettingsRow {
-            label: "bounce damping"
-            token: "menuBounceDamping"
-            value: Theme.menuBounceDamping.toFixed(2)
+            SettingsRow {
+                label: "bounce damping"
+                token: "menuBounceDamping"
+                value: Theme.menuBounceDamping.toFixed(2)
 
-            SettingsSlider {
-                from: 0.3
-                to: 0.95
-                step: 0.05
-                value: Theme.menuBounceDamping
-                onMoved: v => Cfg.set("menuBounceDamping", Math.round(v * 100) / 100)
-                onCommitted: Cfg.flush()
+                SettingsSlider {
+                    from: 0.3
+                    to: 0.95
+                    step: 0.05
+                    value: Theme.menuBounceDamping
+                    onMoved: v => Cfg.set("menuBounceDamping", Math.round(v * 100) / 100)
+                    onCommitted: Cfg.flush()
+                }
             }
-        }
 
-        SettingsRow {
-            label: "overshoot limit"
-            token: "menuBounceReach"
-            value: Theme.menuBounceReach + " px"
+            SettingsRow {
+                label: "overshoot limit"
+                token: "menuBounceReach"
+                value: Theme.menuBounceReach + " px"
 
-            SettingsSlider {
-                from: 4
-                to: 64
-                step: 1
-                value: Theme.menuBounceReach
-                onMoved: v => Cfg.set("menuBounceReach", Math.round(v))
-                onCommitted: Cfg.flush()
+                SettingsSlider {
+                    from: 4
+                    to: 64
+                    step: 1
+                    value: Theme.menuBounceReach
+                    onMoved: v => Cfg.set("menuBounceReach", Math.round(v))
+                    onCommitted: Cfg.flush()
+                }
             }
-        }
 
-        SettingsRow {
-            label: "close dip"
-            token: "menuBounceDip"
-            value: Math.round(Theme.menuBounceDip * 100) + "%"
+            SettingsRow {
+                label: "close dip"
+                token: "menuBounceDip"
+                value: Math.round(Theme.menuBounceDip * 100) + "%"
 
-            SettingsSlider {
-                from: 0
-                to: 0.2
-                step: 0.01
-                value: Theme.menuBounceDip
-                onMoved: v => Cfg.set("menuBounceDip", Math.round(v * 100) / 100)
-                onCommitted: Cfg.flush()
+                SettingsSlider {
+                    from: 0
+                    to: 0.2
+                    step: 0.01
+                    value: Theme.menuBounceDip
+                    onMoved: v => Cfg.set("menuBounceDip", Math.round(v * 100) / 100)
+                    onCommitted: Cfg.flush()
+                }
             }
-        }
 
-        SettingsRow {
-            label: "dip when switching menus"
-            token: "menuSwitchDip"
+            SettingsRow {
+                label: "dip when switching menus"
+                token: "menuSwitchDip"
 
-            SettingsToggle {
-                checked: Theme.menuSwitchDip
-                onToggled: on => {
-                    Cfg.set("menuSwitchDip", on)
-                    Cfg.flush()
+                SettingsToggle {
+                    checked: Theme.menuSwitchDip
+                    onToggled: on => {
+                        Cfg.set("menuSwitchDip", on)
+                        Cfg.flush()
+                    }
                 }
             }
         }

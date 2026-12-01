@@ -1,6 +1,7 @@
 import qs.core
 import qs.motion
 import qs.ui
+import qs.styles.glass
 import QtQuick
 import Quickshell.Widgets
 
@@ -90,6 +91,18 @@ Item {
         topRightRadius: root.topRadius
         color: Theme.bg
         antialiasing: true
+        visible: !glass.visible
+    }
+
+    Glass {
+        id: glass
+        anchors.fill: skin
+        visible: Theme.glass && ready
+        radius: body.radius
+        topRadius: root.topRadius
+        ear: root.ear
+        lift: (1 - root.cornerFrac) * 2 * Theme.glassRim
+        track: shake.value
     }
 
     NotchEar {
@@ -97,6 +110,7 @@ Item {
         y: skin.y
         z: 6
         size: root.ear
+        visible: size > 0 && !glass.visible
     }
 
     NotchEar {
@@ -105,6 +119,7 @@ Item {
         z: 6
         size: root.ear
         mirror: true
+        visible: size > 0 && !glass.visible
     }
 
     ClippingRectangle {
@@ -123,7 +138,7 @@ Item {
             id: dots
             count: Locker.count
             room: body.width - 2 * Theme.pad
-            x: (body.width - width) / 2
+            x: (root.width - width) / 2 - body.x
             y: Theme.mid(body.height, height)
         }
     }
@@ -148,6 +163,7 @@ Item {
         border.color: Qt.rgba(1, 1, 1, Theme.pillBorderOpacity)
         antialiasing: true
         z: 3
+        visible: !glass.visible
     }
 
     Item {
@@ -158,6 +174,7 @@ Item {
         height: skin.height + Theme.pillHaloSpread - cut
         clip: cut > 0
         z: 5
+        visible: !glass.visible
 
         Rectangle {
             y: -parent.cut - Theme.pillHaloSpread
