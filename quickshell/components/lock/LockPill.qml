@@ -1,4 +1,5 @@
 import "../core"
+import "../glass"
 import "../pill"
 import QtQuick
 import Quickshell.Widgets
@@ -100,6 +101,7 @@ Item {
         topRadius: root.topRadius
         ear: root.ear
         lift: (1 - root.cornerFrac) * 2 * Theme.glassRim
+        track: shake.value
     }
 
     NotchEar {

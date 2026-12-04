@@ -9,6 +9,7 @@ Item {
     property real lift: 0
     property bool hot: false
     property point pointer: Qt.point(0, 0)
+    property var track
     readonly property bool ready: !!cur || flat
     readonly property string path: Theme.pal && Theme.pal.wallpaper ? String(Theme.pal.wallpaper) : ""
     readonly property size screen: Theme.shellScreens.length ? Qt.size(Theme.shellScreens[0].width, Theme.shellScreens[0].height) : Qt.size(1920, 1080)
@@ -153,7 +154,7 @@ Item {
         property variant sharp: root.cur ? root.cur.sharp : flatTex
         property variant soft: root.cur ? root.cur.soft : flatTex
         readonly property var box: {
-            void root.x; void root.y; void root.width; void root.height; void fx.width; void fx.height
+            void root.track; void root.x; void root.y; void root.width; void root.height; void fx.width; void fx.height
             const a = fx.mapToItem(null, 0, 0)
             const b = fx.mapToItem(null, fx.width, fx.height)
             return [a, b]

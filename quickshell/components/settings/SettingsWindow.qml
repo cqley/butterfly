@@ -1,4 +1,5 @@
 import "../core"
+import "../glass"
 import "../pill"
 import QtQuick
 import QtQuick.Effects
@@ -51,6 +52,7 @@ Item {
         anchors.fill: parent
         visible: Theme.glass && ready
         radius: Theme.settingsRadius
+        track: [popup.x, popup.y, popup.settle]
         hot: glassHover.hovered
         pointer: glassHover.point.position
     }

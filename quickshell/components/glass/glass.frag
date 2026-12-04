@@ -64,23 +64,32 @@ float cov(float x) {
     return smoothstep(0.7, -0.7, x);
 }
 
+vec3 cubic(vec2 uv) {
+    vec2 x = uv / softTexel - 0.5;
+    vec2 i = floor(x);
+    vec2 f = x - i;
+    vec2 g = 1.0 - f;
+    vec2 w0 = g * g * g / 6.0;
+    vec2 w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0;
+    vec2 w3 = f * f * f / 6.0;
+    vec2 w2 = 1.0 - w0 - w1 - w3;
+    vec2 a = w0 + w1;
+    vec2 b = w2 + w3;
+    vec2 p = (i - 0.5 + w1 / a) * softTexel;
+    vec2 q = (i + 1.5 + w3 / b) * softTexel;
+    return (texture(soft, vec2(p.x, p.y)).rgb * a.x + texture(soft, vec2(q.x, p.y)).rgb * b.x) * a.y
+         + (texture(soft, vec2(p.x, q.y)).rgb * a.x + texture(soft, vec2(q.x, q.y)).rgb * b.x) * b.y;
+}
+
 vec3 frost(vec2 s) {
     vec2 uv = s * softMap.xy + softMap.zw;
-    vec2 o = softTexel;
-    vec3 c = texture(soft, uv).rgb * 2.0;
-    c += texture(soft, uv + o * vec2(1.0, 0.0)).rgb;
-    c += texture(soft, uv + o * vec2(-1.0, 0.0)).rgb;
-    c += texture(soft, uv + o * vec2(0.0, 1.0)).rgb;
-    c += texture(soft, uv + o * vec2(0.0, -1.0)).rgb;
-    c += texture(soft, uv + o * vec2(1.4, 1.4)).rgb * 0.75;
-    c += texture(soft, uv + o * vec2(-1.4, 1.4)).rgb * 0.75;
-    c += texture(soft, uv + o * vec2(1.4, -1.4)).rgb * 0.75;
-    c += texture(soft, uv + o * vec2(-1.4, -1.4)).rgb * 0.75;
-    c += texture(soft, uv + o * vec2(2.2, 0.0)).rgb * 0.5;
-    c += texture(soft, uv + o * vec2(-2.2, 0.0)).rgb * 0.5;
-    c += texture(soft, uv + o * vec2(0.0, 2.2)).rgb * 0.5;
-    c += texture(soft, uv + o * vec2(0.0, -2.2)).rgb * 0.5;
-    return c / 11.0;
+    vec2 o = softTexel * 1.2;
+    vec3 c = cubic(uv) * 2.0;
+    c += cubic(uv + o * vec2(1.0, 1.0));
+    c += cubic(uv + o * vec2(-1.0, 1.0));
+    c += cubic(uv + o * vec2(1.0, -1.0));
+    c += cubic(uv + o * vec2(-1.0, -1.0));
+    return c / 6.0;
 }
 
 vec3 clear(vec2 s) {
