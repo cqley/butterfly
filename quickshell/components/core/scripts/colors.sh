@@ -99,16 +99,18 @@ sync_niri_border_color() {
 }
 
 sync_sway_border_color() {
-    local accent=$1 cfg="$HOME/.config/sway/config" sock hex='#[0-9A-Fa-f]{6,8}' sp='[[:space:]]'
+    local accent=$1 cfg="$HOME/.config/sway/config" sock line args hex='#[0-9A-Fa-f]{6,8}' sp='[[:space:]]'
     [[ -f $cfg ]] || return 0
     sed -i -E \
         -e "s/^(${sp}*client\.focused${sp}+)${hex}/\1${accent}/" \
         -e "s/^(${sp}*client\.focused(${sp}+${hex}){3}${sp}+)${hex}/\1${accent}/" \
         -e "s/^(${sp}*client\.focused(${sp}+${hex}){4}${sp}+)${hex}/\1${accent}/" \
         "$cfg"
+    line=$(grep -m1 -E "^${sp}*client\.focused(${sp}+${hex}){3,5}${sp}*$" "$cfg") || return 0
     command -v swaymsg >/dev/null 2>&1 || return 0
     sock=${SWAYSOCK:-$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n1)}
-    [[ -n $sock ]] && SWAYSOCK="$sock" swaymsg reload >/dev/null 2>&1 || true
+    read -ra args <<<"$line"
+    [[ -n $sock ]] && SWAYSOCK="$sock" swaymsg -- "${args[@]}" >/dev/null 2>&1 || true
 }
 
 hex_channel() {

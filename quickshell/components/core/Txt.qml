@@ -7,4 +7,7 @@ Text {
     font.weight: Font.Medium
     renderType: Text.QtRendering
     textFormat: Text.PlainText
+    transform: Translate {
+        y: Math.round(Theme.retroTextK * font.pixelSize)
+    }
 }

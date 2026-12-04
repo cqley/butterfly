@@ -125,6 +125,7 @@ Column {
             label: "corner rounding"
             token: "radius"
             value: Theme.radius + " px"
+            off: Theme.retro ? "off in retro mode" : ""
 
             SettingsSlider {
                 from: 0
@@ -155,8 +156,41 @@ Column {
 
     SettingsGroup {
         SettingsRow {
+            label: "retro"
+            token: "retro"
+
+            SettingsToggle {
+                checked: Theme.retro
+                onToggled: on => {
+                    Cfg.set("retro", on)
+                    Cfg.flush()
+                }
+            }
+        }
+
+        SettingsFold {
+            shown: Theme.retro
+
+            SettingsRow {
+                label: "dark border"
+                token: "retroEdge"
+
+                SettingsToggle {
+                    checked: Theme.retroEdge
+                    onToggled: on => {
+                        Cfg.set("retroEdge", on)
+                        Cfg.flush()
+                    }
+                }
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingsRow {
             label: "glass"
             token: "glass"
+            off: Theme.retro ? "off in retro mode" : ""
 
             SettingsToggle {
                 checked: Theme.glass
@@ -191,6 +225,7 @@ Column {
         SettingsRow {
             label: "drop shadow"
             token: "shadowOn"
+            off: Theme.retro ? "off in retro mode" : ""
 
             SettingsToggle {
                 checked: Theme.shadowOn

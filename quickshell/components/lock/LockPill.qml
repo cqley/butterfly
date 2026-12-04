@@ -1,5 +1,6 @@
 import "../core"
 import "../glass"
+import "../retro"
 import "../pill"
 import QtQuick
 import Quickshell.Widgets
@@ -90,7 +91,7 @@ Item {
         topRightRadius: root.topRadius
         color: Theme.bg
         antialiasing: true
-        visible: !glass.visible
+        visible: !glass.visible && !Theme.retro
     }
 
     Glass {
@@ -104,12 +105,17 @@ Item {
         track: shake.value
     }
 
+    Bevel {
+        anchors.fill: skin
+        visible: Theme.retro
+    }
+
     NotchEar {
         x: skin.x - root.ear
         y: skin.y
         z: 6
         size: root.ear
-        visible: size > 0 && !glass.visible
+        visible: size > 0 && !glass.visible && !Theme.retro
     }
 
     NotchEar {
@@ -118,7 +124,7 @@ Item {
         z: 6
         size: root.ear
         mirror: true
-        visible: size > 0 && !glass.visible
+        visible: size > 0 && !glass.visible && !Theme.retro
     }
 
     ClippingRectangle {
@@ -162,7 +168,7 @@ Item {
         border.color: Qt.rgba(1, 1, 1, Theme.pillBorderOpacity)
         antialiasing: true
         z: 3
-        visible: !glass.visible
+        visible: !glass.visible && !Theme.retro
     }
 
     Item {
@@ -173,7 +179,7 @@ Item {
         height: skin.height + Theme.pillHaloSpread - cut
         clip: cut > 0
         z: 5
-        visible: !glass.visible
+        visible: !glass.visible && !Theme.retro
 
         Rectangle {
             y: -parent.cut - Theme.pillHaloSpread

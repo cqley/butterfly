@@ -1,5 +1,6 @@
 import "../core"
 import "../glass"
+import "../retro"
 import "../pill"
 import QtQuick
 import QtQuick.Effects
@@ -62,13 +63,18 @@ Item {
         enabled: glass.visible
     }
 
+    Bevel {
+        anchors.fill: parent
+        visible: Theme.retro
+    }
+
     ClippingRectangle {
         id: shell
         anchors.fill: parent
         radius: Theme.settingsRadius
-        color: glass.visible ? "transparent" : Qt.rgba(Theme.settingsBg.r, Theme.settingsBg.g, Theme.settingsBg.b, Theme.settingsBgOpacity)
+        color: glass.visible || Theme.retro ? "transparent" : Qt.rgba(Theme.settingsBg.r, Theme.settingsBg.g, Theme.settingsBg.b, Theme.settingsBgOpacity)
         border.width: Theme.settingsBorderWidth
-        border.color: glass.visible ? "transparent" : Qt.rgba(1, 1, 1, Theme.settingsBorderOpacity)
+        border.color: glass.visible || Theme.retro ? "transparent" : Qt.rgba(1, 1, 1, Theme.settingsBorderOpacity)
 
         FocusScope {
             id: keys

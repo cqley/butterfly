@@ -14,14 +14,14 @@ Singleton {
     }
     readonly property string shellScreen: shellScreens.length ? shellScreens[0].name : ""
     readonly property bool fontVariable: Qt.fontFamilies().indexOf("Inter Variable") >= 0
-    readonly property string font: fontVariable ? "Inter Variable" : "Inter"
+    readonly property string font: retro ? retroFont : fontVariable ? "Inter Variable" : "Inter"
     readonly property real fontScale: cfg("fontScale", 1, 0.8, 1.4)
     readonly property var tabular: ({ "tnum": 1 })
     readonly property int jobLimit: 15000
     readonly property int jobKill: 3000
     readonly property int jobStart: 500
-    readonly property int boldWeight: fontVariable ? Font.DemiBold : Font.Bold
-    readonly property var bold: fontVariable ? { "wght": 700 } : ({})
+    readonly property int boldWeight: fontVariable && !retro ? Font.DemiBold : Font.Bold
+    readonly property var bold: fontVariable && !retro ? { "wght": 700 } : ({})
     readonly property int fsXXS: fs(9)
     readonly property int fsXS: fs(10)
     readonly property int fsS: fs(11)
@@ -127,6 +127,7 @@ Singleton {
         return /^#[0-9a-fA-F]{6}$/.test(String(s || ""))
     }
     readonly property color white: "#ffffff"
+    readonly property color black: "#000000"
     readonly property color red: "#e5534b"
     readonly property color redSoft: mix(red, white, 0.35)
     readonly property color green: "#34c759"
@@ -266,7 +267,8 @@ Singleton {
     readonly property int emptyPad: 8
 
     // pill
-    readonly property bool notch: cfg("notch", false)
+    readonly property bool notchSet: cfg("notch", false)
+    readonly property bool notch: notchSet && !retro
     readonly property int notchEar: cfg("notchEar", 10, 0, 40)
     readonly property int gap: cfg("gap", 6, 0, 24)
     readonly property int edge: notch ? 0 : gap
@@ -274,7 +276,8 @@ Singleton {
     readonly property int w: cfg("w", 64, 40, 160)
     readonly property int h: cfg("h", 28, 20, 48)
     readonly property int radiusBase: 28
-    readonly property int radius: cfg("radius", radiusBase, 0, 40)
+    readonly property int radiusSet: cfg("radius", radiusBase, 0, 40)
+    readonly property int radius: retro ? 0 : radiusSet
     readonly property real roundness: Math.max(0, radius / radiusBase)
     readonly property int pillBorderWidth: 1
     readonly property real pillBorderOpacity: 0.08
@@ -284,7 +287,8 @@ Singleton {
     readonly property int zone: edge + h
 
     // shadow
-    readonly property bool shadowOn: cfg("shadowOn", true)
+    readonly property bool shadowSet: cfg("shadowOn", true)
+    readonly property bool shadowOn: shadowSet && !retro
     readonly property color shadowColor: "#000000"
     readonly property real shadowOpacity: cfg("shadowOpacity", 0.42, 0, 1)
     readonly property int shadowBlur: cfg("shadowBlur", 30, 8, 60)
@@ -295,7 +299,8 @@ Singleton {
     readonly property int shadowContactOffsetY: 1
 
     // glass
-    readonly property bool glass: cfg("glass", false)
+    readonly property bool glassSet: cfg("glass", false)
+    readonly property bool glass: glassSet && !retro
     readonly property real glassTint: cfg("glassTint", 0.45, 0, 1)
     readonly property real glassRim: 14
     readonly property real glassBend: 1
@@ -308,6 +313,32 @@ Singleton {
     readonly property real glassRest: -Math.PI / 4
     readonly property real glassLightResponse: 0.55
     readonly property real glassLightDamping: 0.75
+
+    // retro
+    readonly property bool retro: cfg("retro", false)
+    readonly property string retroFont: "Courier Prime"
+    readonly property bool retroEdge: cfg("retroEdge", false)
+    readonly property color retroFace: bg
+    readonly property color retroLight: mix(bg, fg, 0.4)
+    readonly property color retroDark: mix(bg, black, 0.45)
+    readonly property color retroShadow: mix(bg, black, 0.8)
+    readonly property real retroTextK: retro ? (capDrop(retroMetrics) - capDrop(baseMetrics)) / 100 : 0
+
+    function capDrop(m) {
+        return (m.descent - m.ascent + m.capitalHeight) / 2
+    }
+
+    FontMetrics {
+        id: retroMetrics
+        font.family: root.retroFont
+        font.pixelSize: 100
+    }
+
+    FontMetrics {
+        id: baseMetrics
+        font.family: root.fontVariable ? "Inter Variable" : "Inter"
+        font.pixelSize: 100
+    }
 
     // bar
     readonly property bool shellHidden: cfg("shellHidden", false)
@@ -855,7 +886,8 @@ Singleton {
     readonly property int islandDuration: 200
     readonly property real islandResponse: springResponse
     readonly property real islandDamping: springDamping
-    readonly property bool menuBounce: cfg("menuBounce", true)
+    readonly property bool menuBounceSet: cfg("menuBounce", true)
+    readonly property bool menuBounce: menuBounceSet && !retro
     readonly property real menuBounceResponse: cfg("menuBounceResponse", 0.42, 0.2, 0.7)
     readonly property real menuBounceDamping: cfg("menuBounceDamping", 0.6, 0.3, 0.95)
     readonly property real menuBounceReach: cfg("menuBounceReach", 28, 4, 64)
