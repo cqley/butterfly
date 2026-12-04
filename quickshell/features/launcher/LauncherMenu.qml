@@ -183,6 +183,9 @@ Pick {
                 selectedTextColor: Theme.bg
                 selectByMouse: true
                 font.family: Theme.font
+                transform: Translate {
+                    y: Math.round(Theme.retroTextK * input.font.pixelSize)
+                }
                 font.pixelSize: Theme.fsL
                 font.weight: Font.Medium
                 clip: true

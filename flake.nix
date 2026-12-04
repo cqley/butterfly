@@ -11,7 +11,7 @@
       package =
         { lib, stdenvNoCC, makeWrapper, writeText, live ? false, quickshell, networkmanager, ddcutil
         , brightnessctl, grim, wl-clipboard, gpu-screen-recorder, wf-recorder, wl-screenrec
-        , imagemagick, gawk, awww, cava, inter }:
+        , imagemagick, gawk, awww, cava, inter, courier-prime }:
         let
           deps = [
             networkmanager ddcutil brightnessctl grim wl-clipboard gpu-screen-recorder
@@ -23,6 +23,7 @@
             <fontconfig>
               <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
               <dir>${inter}/share/fonts</dir>
+              <dir>${courier-prime}/share/fonts</dir>
             </fontconfig>
           '';
         in
@@ -74,7 +75,7 @@
           options.programs.butterfly = options { inherit lib pkgs; };
           config = lib.mkIf cfg.enable {
             environment.systemPackages = [ (pick cfg) pkgs.adw-gtk3 pkgs.qt6Packages.qt6ct ];
-            fonts.packages = [ pkgs.inter ];
+            fonts.packages = [ pkgs.inter pkgs.courier-prime ];
             services.upower.enable = lib.mkDefault true;
           };
         };
@@ -84,7 +85,7 @@
         {
           options.programs.butterfly = options { inherit lib pkgs; };
           config = lib.mkIf cfg.enable {
-            home.packages = [ (pick cfg) pkgs.inter pkgs.adw-gtk3 pkgs.qt6Packages.qt6ct ];
+            home.packages = [ (pick cfg) pkgs.inter pkgs.courier-prime pkgs.adw-gtk3 pkgs.qt6Packages.qt6ct ];
             fonts.fontconfig.enable = true;
           };
         };

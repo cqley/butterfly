@@ -75,6 +75,7 @@ Column {
         SettingsRow {
             label: "bounce"
             token: "menuBounce"
+            off: Theme.retro ? "off in retro mode" : ""
 
             SettingsToggle {
                 checked: Theme.menuBounce
