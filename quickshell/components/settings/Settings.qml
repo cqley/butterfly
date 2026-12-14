@@ -8,7 +8,8 @@ import Quickshell.Wayland
 Singleton {
     id: root
     property bool open: false
-    readonly property bool covered: ToplevelManager.toplevels.values.some(t => t.fullscreen && t.activated
+    readonly property bool covered: Compositor.isLucy ? Lucy.fullscreenOn(root.screenName)
+        : ToplevelManager.toplevels.values.some(t => t.fullscreen && t.activated
         && t.screens.some(s => s && s.name === root.screenName))
     readonly property string screenName: Theme.shellScreen
     property int selected: 0

@@ -72,7 +72,7 @@ environment:
   COLORS_YELLOW=$COLORS_YELLOW
   COLORS_GREEN=$COLORS_GREEN
 
-requires: bash, magick, gawk, coreutils (awww to set the wallpaper)
+requires: bash, magick, gawk, coreutils (awww or lucyctl to set the wallpaper)
 templates:
   colors colors.txt colors.sh colors.fish colors.json sequences
   kitty.conf tmux.conf colors.lua colors.css gtk.css btop.theme
@@ -752,6 +752,10 @@ emit_xresources() {
 
 set_wallpaper() {
     local img=$1 monitor=$2 outputs=() awww_out
+    if on_lucy; then
+        lucyctl wallpaper "$img" >/dev/null || warn "lucy could not show $img"
+        return 0
+    fi
     if ! command -v awww >/dev/null 2>&1; then
         warn "awww not found; skipping wallpaper"
         return 0
@@ -806,6 +810,10 @@ sync_kde_colors() {
     elif command -v dbus-send >/dev/null 2>&1; then
         dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0 >/dev/null 2>&1 || true
     fi
+}
+
+on_lucy() {
+    [[ -n ${LUCY_SOCKET:-} ]] && command -v lucyctl >/dev/null 2>&1
 }
 
 readonly HOOKS='bash zsh fish kitty foot alacritty ghostty tmux zathura btop gtk qt'
@@ -1347,6 +1355,9 @@ main() {
         fi
         if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] && command -v hyprctl >/dev/null 2>&1; then
             hyprctl reload >/dev/null 2>&1 || true
+        fi
+        if on_lucy; then
+            lucyctl reload >/dev/null 2>&1 || true
         fi
         sync_niri_border_color "$accent"
         sync_sway_border_color "$accent"

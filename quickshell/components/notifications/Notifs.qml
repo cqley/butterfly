@@ -346,16 +346,26 @@ Menu {
         return parts.length > 1 ? parts[parts.length - 2] : parts[0]
     }
 
+    function pick(windows, want, tip) {
+        const list = windows.filter(t => {
+            const id = String(t.appId || "").toLowerCase()
+            return id !== "" && want.some(w => id === w || id.endsWith("." + w) || w.endsWith("." + id))
+        })
+        return (tip !== "" ? list.find(t => String(t.title || "").toLowerCase().indexOf(tip) >= 0) : null) || list[0]
+    }
+
     function raise(entry, app, hint) {
         const want = [entry, app].map(s => String(s || "").toLowerCase()).filter(s => s !== "")
         if (want.length === 0)
             return false
-        const list = ToplevelManager.toplevels.values.filter(t => {
-            const id = String(t.appId || "").toLowerCase()
-            return id !== "" && want.some(w => id === w || id.endsWith("." + w) || w.endsWith("." + id))
-        })
         const tip = String(hint || "").toLowerCase()
-        const hit = (tip !== "" ? list.find(t => String(t.title || "").toLowerCase().indexOf(tip) >= 0) : null) || list[0]
+        if (Compositor.isLucy) {
+            lucyRaise.want = want
+            lucyRaise.tip = tip
+            lucyRaise.running = true
+            return true
+        }
+        const hit = pick(ToplevelManager.toplevels.values, want, tip)
         if (!hit)
             return false
         hit.activate()
@@ -400,6 +410,24 @@ Menu {
         next()
         if (!n.system && n.tracked)
             n.expire()
+    }
+
+    Process {
+        id: lucyRaise
+        property var want: []
+        property string tip: ""
+        command: ["lucyctl", "windows"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let list = []
+                try {
+                    list = JSON.parse(text)
+                } catch (e) {}
+                const hit = root.pick(list.map(w => ({ id: w.id, appId: w.app_id, title: w.title })), lucyRaise.want, lucyRaise.tip)
+                if (hit)
+                    Quickshell.execDetached(["lucyctl", "activate", String(hit.id)])
+            }
+        }
     }
 
     Timer {
