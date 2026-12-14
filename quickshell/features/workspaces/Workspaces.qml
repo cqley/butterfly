@@ -35,6 +35,8 @@ Singleton {
             return Niri.workspaces.filter(w => w.output === f.output && (w.is_active || w.active_window_id !== null))
                                   .map(w => ({ id: w.idx, filled: w.active_window_id !== null }))
         }
+        if (Compositor.isLucy)
+            return Lucy.workspaces.map(w => ({ id: w.id, filled: w.windows > 0 }))
         return []
     }
 
@@ -51,6 +53,8 @@ Singleton {
             return I3.focusedMonitor ? I3.focusedMonitor.name : ""
         if (Compositor.isNiri)
             return Niri.focused ? Niri.focused.output || "" : ""
+        if (Compositor.isLucy)
+            return Lucy.monitor
         return ""
     }
 
@@ -72,6 +76,8 @@ Singleton {
         }
         if (Compositor.isNiri)
             return Niri.focused ? Niri.focused.idx : 0
+        if (Compositor.isLucy)
+            return Lucy.workspace
         return 0
     }
 

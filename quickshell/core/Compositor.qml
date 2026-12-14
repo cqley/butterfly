@@ -8,19 +8,22 @@ Singleton {
     readonly property bool isHyprland: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
     readonly property bool isNiri: !isHyprland && !!Quickshell.env("NIRI_SOCKET")
     readonly property bool isSway: !isHyprland && !isNiri && !!Quickshell.env("SWAYSOCK")
-    readonly property string backend: isHyprland ? "hyprland" : isNiri ? "niri" : isSway ? "sway" : ""
+    readonly property bool isLucy: !isHyprland && !isNiri && !isSway && !!Quickshell.env("LUCY_SOCKET")
+    readonly property string backend: isHyprland ? "hyprland" : isNiri ? "niri" : isSway ? "sway" : isLucy ? "lucy" : ""
 
-    readonly property bool supportsWindowTargets: isHyprland || isSway
+    readonly property bool supportsWindowTargets: isHyprland || isSway || isLucy
     readonly property bool supportsNativeWindowShot: isNiri
-    readonly property bool supportsCursorSeed: isHyprland
+    readonly property bool supportsCursorSeed: isHyprland || isLucy
 
     readonly property var activeWindowCmd: isHyprland ? ["hyprctl", "-j", "activewindow"]
         : isSway ? ["swaymsg", "-r", "-t", "get_tree"]
+        : isLucy ? ["lucyctl", "activewindow"]
         : []
-    readonly property var cursorPosCmd: isHyprland ? ["hyprctl", "cursorpos"] : []
+    readonly property var cursorPosCmd: isHyprland ? ["hyprctl", "cursorpos"] : isLucy ? ["lucyctl", "cursorpos"] : []
     readonly property var windowListCmd: isHyprland
         ? ["sh", "-c", "hyprctl -j monitors; echo '@@split@@'; hyprctl -j clients"]
         : isSway ? ["swaymsg", "-r", "-t", "get_tree"]
+        : isLucy ? ["lucyctl", "windows"]
         : []
     readonly property var pickWindowCmd: isNiri ? ["niri", "msg", "--json", "pick-window"] : []
 
@@ -41,6 +44,8 @@ Singleton {
             return ["niri", "msg", "action", "focus-workspace", String(n)]
         if (root.isSway)
             return name ? ["swaymsg", "workspace", name] : ["swaymsg", "workspace", "number", String(n)]
+        if (root.isLucy)
+            return ["lucyctl", "workspace", String(n)]
         return []
     }
 
@@ -49,6 +54,7 @@ Singleton {
             isHyprland ? "hyprctl dispatch exit"
             : isNiri ? "niri msg action quit --skip-confirmation"
             : isSway ? "swaymsg exit"
+            : isLucy ? "lucyctl exit"
             : "true")]
 
     function parseCursorPos(text) {
@@ -75,9 +81,9 @@ Singleton {
             return out
         if (node.window_rect && (node.app_id || node.window_properties || node.pid) && node.type !== "workspace" && node.type !== "output")
             out.push(node)
-        for (const c of (node.nodes || []))
+        for (const c of (node.floating_nodes || []).slice().reverse())
             root.swayViews(c, out)
-        for (const c of (node.floating_nodes || []))
+        for (const c of (node.nodes || []))
             root.swayViews(c, out)
         return out
     }
@@ -104,6 +110,11 @@ Singleton {
             const d = root.parseJson(text)
             return d ? root.swayViews(d, []).filter(v => v.visible).map(root.swayBox) : []
         }
+        if (root.isLucy) {
+            const d = root.parseJson(text)
+            const rank = w => (w.workspace === 0 ? 8 : 0) + (w.fullscreen ? 4 : 0) + (w.floating ? 2 : 0) + (w.focused ? 1 : 0)
+            return d ? d.filter(w => w.visible).sort((a, b) => rank(b) - rank(a)).map(w => ({ x: w.at[0], y: w.at[1], w: w.size[0], h: w.size[1] })) : []
+        }
         const parts = text.split("@@split@@")
         if (parts.length !== 2)
             return []
@@ -118,6 +129,8 @@ Singleton {
             if (m.specialWorkspace && m.specialWorkspace.id !== 0)
                 visibleWs.add(m.specialWorkspace.id)
         }
+        const rank = c => (c.workspace && c.workspace.id < 0 ? 4 : 0) + (c.fullscreen === 2 ? 2 : 0) + (c.floating ? 1 : 0)
+        clients.sort((a, b) => rank(b) - rank(a) || a.focusHistoryID - b.focusHistoryID)
         const list = []
         for (const c of clients) {
             if (!c.mapped || c.hidden)

@@ -35,7 +35,8 @@ Scope {
 
             PanelWindow {
                 id: win
-                readonly property bool modal: Modal.any && Modal.which !== "settings" || Locker.covering
+                readonly property bool covered: Compositor.isLucy && Lucy.fullscreenOn(modelData.name)
+                readonly property bool modal: Locker.covering || !covered && Modal.any && Modal.which !== "settings"
                 property var pillMask: Region { item: pill.hitTarget }
                 property var openMask: Region { width: win.width; height: win.height }
                 property var tuckMask: Region {}
@@ -49,7 +50,7 @@ Scope {
                 }
                 exclusionMode: ExclusionMode.Ignore
                 color: "transparent"
-                mask: modal ? openMask : pill.tucking ? tuckMask : pillMask
+                mask: modal ? openMask : covered || pill.tucking ? tuckMask : pillMask
                 WlrLayershell.keyboardFocus: modal ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
                 LockWall {
