@@ -167,8 +167,12 @@ Singleton {
     readonly property int idleFall: fade
     readonly property int idleWait: 0
     readonly property bool holdPill: false
-    readonly property bool holdPanels: true
+    readonly property bool holdPanels: !blurReveal
     readonly property bool blockSwap: false
+    readonly property bool blurReveal: cfg("blurReveal", false)
+    readonly property int revealRise: 160
+    readonly property real revealBlur: 32
+    readonly property real revealSharp: 0.8
     readonly property int glide: cfg("glide", 240, 40, 500)
     readonly property int fast: 60
     readonly property int feedbackDuration: 120

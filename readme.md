@@ -43,6 +43,7 @@ quickshell ipc call <target> <action>
 | gtk colors | `adw-gtk3` |
 | qt colors | `qt6ct` (qt5ct for qt5 apps) |
 | visualizer | `cava` (optional) fallback if absent|
+| retro mode | `Courier Prime` (font) |
 
 ## colors
 

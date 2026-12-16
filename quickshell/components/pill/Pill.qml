@@ -93,7 +93,7 @@ Item {
     readonly property bool moving: hold.running || root.resizing
     readonly property bool panelReady: !root.moving
     readonly property bool panelReveal: !Theme.holdPanels || root.panelReady
-    readonly property int panelRise: root.swapped ? Theme.swapRise : Theme.rise
+    readonly property int panelRise: Theme.blurReveal ? Theme.revealRise : root.swapped ? Theme.swapRise : Theme.rise
     property string revealedFace: ""
     property bool wasMenu: false
     property bool swapped: false

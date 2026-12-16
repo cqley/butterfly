@@ -46,6 +46,9 @@ Rectangle {
         selectByMouse: true
         activeFocusOnTab: true
         font.family: Theme.font
+        transform: Translate {
+            y: Math.round(Theme.retroTextK * input.font.pixelSize)
+        }
         font.pixelSize: Theme.settingsValuePx
         clip: true
 

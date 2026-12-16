@@ -122,6 +122,7 @@ Item {
                 color: root.color
                 renderType: root.renderType
                 text: root.prior
+                transform: []
                 opacity: 1 - cell.p
                 visible: cell.p < 1
                 layer.enabled: cell.p < 1
@@ -142,6 +143,7 @@ Item {
                 renderType: root.renderType
                 text: root.text
                 opacity: cell.p
+                transform: []
                 layer.enabled: cell.p < 1
                 layer.effect: MultiEffect {
                     blurEnabled: true
