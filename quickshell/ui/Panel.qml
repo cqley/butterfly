@@ -1,5 +1,7 @@
+import qs.core
 import qs.motion
 import QtQuick
+import QtQuick.Effects
 
 Fade {
     id: root
@@ -16,6 +18,15 @@ Fade {
     property bool keepWhileOpen: false
 
     signal fresh
+
+    readonly property real haze: Theme.blurReveal ? Math.max(0, 1 - root.opacity / Theme.revealSharp) : 0
+
+    layer.enabled: root.haze > 0
+    layer.effect: MultiEffect {
+        blurEnabled: true
+        blurMax: Theme.revealBlur
+        blur: root.haze * root.haze
+    }
 
     y: pad
 

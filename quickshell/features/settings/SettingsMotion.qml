@@ -73,6 +73,21 @@ Column {
 
     SettingsGroup {
         SettingsRow {
+            label: "blur reveal"
+            token: "blurReveal"
+
+            SettingsToggle {
+                checked: Theme.blurReveal
+                onToggled: on => {
+                    Cfg.set("blurReveal", on)
+                    Cfg.flush()
+                }
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingsRow {
             label: "bounce"
             token: "menuBounce"
             off: Theme.retro ? "off in retro mode" : ""

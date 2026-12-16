@@ -95,7 +95,7 @@ Item {
     readonly property bool moving: hold.running || root.resizing
     readonly property bool panelReady: !root.moving
     readonly property bool panelReveal: !Theme.holdPanels || root.panelReady
-    readonly property int panelRise: root.swapped ? Theme.swapRise : Theme.rise
+    readonly property int panelRise: Theme.blurReveal ? Theme.revealRise : root.swapped ? Theme.swapRise : Theme.rise
     property string revealedFace: ""
     property bool wasMenu: false
     property bool swapped: false
@@ -291,6 +291,8 @@ Item {
     transform: Translate { y: root.tuckY }
 
     readonly property bool islandReady: !stage.running
+    readonly property bool faceStaged: Theme.blurReveal || root.islandReady
+    readonly property int faceRise: Theme.blurReveal ? Theme.revealRise : Theme.islandDuration
 
     Component.onCompleted: {
         sync()
@@ -801,8 +803,8 @@ Item {
             fadeCurve: Theme.islandWeekFadeCurve
             slide: Theme.islandContentSlide
             shown: islandPop.weekShown
-            ready: root.islandReady
-            rise: Theme.islandDuration
+            ready: root.faceStaged
+            rise: root.faceRise
             focus: shown
             onShownChanged: if (shown) strip.forceActiveFocus()
             Keys.onEscapePressed: Modal.dismiss()
@@ -854,8 +856,8 @@ Item {
             px: Theme.fsL
             slide: Theme.islandContentSlide
             shown: islandPop.calendarShown
-            ready: root.islandReady
-            rise: Theme.islandDuration
+            ready: root.faceStaged
+            rise: root.faceRise
             focus: shown
             onShownChanged: if (shown) cal.forceActiveFocus()
             Keys.onEscapePressed: Modal.dismiss()
