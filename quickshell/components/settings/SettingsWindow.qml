@@ -160,9 +160,12 @@ Item {
 
                 Item {
                     id: scrollFade
-                    readonly property real headFade: Math.max(0, Math.min(1, view.contentY / Theme.settingsEdgeFade))
-                    readonly property real tailFade: Math.max(0, Math.min(1, (view.contentHeight - view.height - view.contentY) / Theme.settingsEdgeFade))
+                    readonly property real headFade: Math.max(0, Math.min(1, view.contentY / Theme.settingsEdgeRamp))
+                    readonly property real tailFade: Math.max(0, Math.min(1, (view.contentHeight - view.height - view.contentY) / Theme.settingsEdgeRamp))
                     readonly property real edge: Theme.settingsEdgeFade / Math.max(1, height)
+
+                    function mask(a) { return Qt.rgba(1, 1, 1, 1 - a) }
+                    function bg(a) { return Qt.rgba(Theme.settingsBg.r, Theme.settingsBg.g, Theme.settingsBg.b, a) }
                     anchors.fill: parent
                     visible: false
                     layer.enabled: glass.visible
@@ -170,10 +173,18 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         gradient: Gradient {
-                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 1 - scrollFade.headFade) }
+                            GradientStop { position: 0; color: scrollFade.mask(scrollFade.headFade) }
+                            GradientStop { position: 0.14 * scrollFade.edge; color: scrollFade.mask(scrollFade.headFade) }
+                            GradientStop { position: 0.355 * scrollFade.edge; color: scrollFade.mask(0.844 * scrollFade.headFade) }
+                            GradientStop { position: 0.57 * scrollFade.edge; color: scrollFade.mask(0.5 * scrollFade.headFade) }
+                            GradientStop { position: 0.785 * scrollFade.edge; color: scrollFade.mask(0.156 * scrollFade.headFade) }
                             GradientStop { position: scrollFade.edge; color: "white" }
                             GradientStop { position: 1 - scrollFade.edge; color: "white" }
-                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 1 - scrollFade.tailFade) }
+                            GradientStop { position: 1 - 0.785 * scrollFade.edge; color: scrollFade.mask(0.156 * scrollFade.tailFade) }
+                            GradientStop { position: 1 - 0.57 * scrollFade.edge; color: scrollFade.mask(0.5 * scrollFade.tailFade) }
+                            GradientStop { position: 1 - 0.355 * scrollFade.edge; color: scrollFade.mask(0.844 * scrollFade.tailFade) }
+                            GradientStop { position: 1 - 0.14 * scrollFade.edge; color: scrollFade.mask(scrollFade.tailFade) }
+                            GradientStop { position: 1; color: scrollFade.mask(scrollFade.tailFade) }
                         }
                     }
                 }
@@ -249,12 +260,16 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: Theme.settingsEdgeFade
-                    opacity: Math.max(0, Math.min(1, view.contentY / Theme.settingsEdgeFade))
+                    opacity: Math.max(0, Math.min(1, view.contentY / Theme.settingsEdgeRamp))
                     visible: !glass.visible && opacity > 0.004
 
                     gradient: Gradient {
                         GradientStop { position: 0; color: Theme.settingsBg }
-                        GradientStop { position: 1; color: Qt.rgba(Theme.settingsBg.r, Theme.settingsBg.g, Theme.settingsBg.b, 0) }
+                        GradientStop { position: 0.14; color: Theme.settingsBg }
+                        GradientStop { position: 0.355; color: scrollFade.bg(0.844) }
+                        GradientStop { position: 0.57; color: scrollFade.bg(0.5) }
+                        GradientStop { position: 0.785; color: scrollFade.bg(0.156) }
+                        GradientStop { position: 1; color: scrollFade.bg(0) }
                     }
                 }
 
@@ -262,11 +277,15 @@ Item {
                     y: parent.height - height
                     width: parent.width
                     height: Theme.settingsEdgeFade
-                    opacity: Math.max(0, Math.min(1, (view.contentHeight - view.height - view.contentY) / Theme.settingsEdgeFade))
+                    opacity: Math.max(0, Math.min(1, (view.contentHeight - view.height - view.contentY) / Theme.settingsEdgeRamp))
                     visible: !glass.visible && opacity > 0.004
 
                     gradient: Gradient {
-                        GradientStop { position: 0; color: Qt.rgba(Theme.settingsBg.r, Theme.settingsBg.g, Theme.settingsBg.b, 0) }
+                        GradientStop { position: 0; color: scrollFade.bg(0) }
+                        GradientStop { position: 0.215; color: scrollFade.bg(0.156) }
+                        GradientStop { position: 0.43; color: scrollFade.bg(0.5) }
+                        GradientStop { position: 0.645; color: scrollFade.bg(0.844) }
+                        GradientStop { position: 0.86; color: Theme.settingsBg }
                         GradientStop { position: 1; color: Theme.settingsBg }
                     }
                 }

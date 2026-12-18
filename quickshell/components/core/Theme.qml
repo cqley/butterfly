@@ -1004,6 +1004,7 @@ Singleton {
     readonly property color settingsBg: bg
     readonly property real settingsBgOpacity: 1
     readonly property int settingsEdgeFade: 36
+    readonly property int settingsEdgeRamp: 8
     readonly property color settingsCard: veil(settingsBg, 0.07)
     readonly property color settingsHover: veil(settingsBg, 0.13)
     readonly property color settingsTrack: veil(settingsBg, 0.2)
