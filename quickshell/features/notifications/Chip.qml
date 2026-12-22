@@ -24,7 +24,7 @@ ClippingRectangle {
     readonly property bool rec: root.kind === "rec"
     readonly property bool own: root.battery || root.net || root.bluetooth || root.dnd || root.shot || root.rec
     readonly property bool toned: root.critical || root.on && (root.net || root.bluetooth || root.dnd)
-    readonly property color ink: root.toned ? Theme.white : Theme.fg
+    readonly property color ink: root.toned ? Theme.toneInk : Theme.fg
     property string source: ""
 
     function refresh() {
@@ -148,7 +148,7 @@ ClippingRectangle {
 
         ShapePath {
             strokeWidth: -1
-            fillColor: root.critical ? Theme.white : Theme.red
+            fillColor: root.critical ? Theme.toneInk : Theme.red
             fillRule: ShapePath.WindingFill
             PathSvg { path: Theme.recDotPath }
         }
@@ -157,6 +157,7 @@ ClippingRectangle {
     Txt {
         anchors.centerIn: parent
         text: root.letter
+        color: Theme.paper ? root.ink : Theme.fg
         visible: !root.own && img.showPlaceholder && !img.loading
         font.pixelSize: Theme.fsM
         font.weight: Theme.boldWeight

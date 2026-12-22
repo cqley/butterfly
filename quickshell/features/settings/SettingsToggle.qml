@@ -54,7 +54,7 @@ Rectangle {
         width: Theme.settingsToggleKnob
         height: Theme.settingsToggleKnob
         radius: Theme.corner(width / 2)
-        color: root.checked && !Theme.whiteKnobs ? Theme.settingsBg : Theme.knobInk
+        color: root.checked && (Theme.paper || !Theme.whiteKnobs) ? Theme.settingsBg : Theme.knobInk
         antialiasing: true
 
         Behavior on color {

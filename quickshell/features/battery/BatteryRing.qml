@@ -11,7 +11,7 @@ Shape {
     property real pct: 0
     property color tone: Theme.accent
 
-    readonly property real inset: Theme.batRingGap + Theme.batRingWidth / 2
+    readonly property real inset: Theme.batRingGap + Theme.batRingWidth / 2 + (Theme.paper ? Theme.paperTear : 0)
     readonly property real rad: Theme.inner(pillRadius, inset)
     readonly property real charge: Math.max(0, Math.min(1, pct))
     readonly property real perimeter: 2 * Math.max(0, width - 2 * rad)

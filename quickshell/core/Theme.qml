@@ -59,6 +59,10 @@ Singleton {
         return glass ? Qt.rgba(c.r, c.g, c.b, k) : mix(base, c, k)
     }
 
+    function wash(k) {
+        return Qt.rgba(tint.r, tint.g, tint.b, k)
+    }
+
     readonly property var terminal: ["sh", "-c", 'for t in "$TERMINAL" alacritty kitty foot ghostty wezterm xterm; do command -v "$t" >/dev/null 2>&1 || continue; case $t in kitty) exec kitty "$@";; wezterm) exec wezterm start -- "$@";; *) exec "$t" -e "$@";; esac; done', "sh"]
     readonly property int imageRetry: 200
     readonly property string stampFormat: "yy-MM-dd_HH-mm-ss"
@@ -107,21 +111,23 @@ Singleton {
     // colors
     property var pal: null
     readonly property color bgAuto: pal && pal.special ? pal.special.background : "#000000"
-    readonly property string primaryOverride: cfg("primary", "")
-    readonly property color bg: isHex(primaryOverride) ? primaryOverride : bgAuto
-    readonly property color fg: pal && pal.special ? pal.special.foreground : "#ffffff"
+    readonly property string primaryKey: paper ? "paperColor" : "primary"
+    readonly property string primaryOverride: cfg(primaryKey, "")
+    readonly property color bg: paper ? paperFace : isHex(primaryOverride) ? primaryOverride : bgAuto
+    readonly property color fg: paper ? paperInk : pal && pal.special ? pal.special.foreground : "#ffffff"
     readonly property color chip: veil(bg, 0.11)
     readonly property color tile: veil(bg, 0.172)
-    readonly property color accentAuto: pal && pal.special && pal.special.accent ? pal.special.accent : "#f2b8e2"
+    readonly property color accentAuto: paper ? paperAccent : pal && pal.special && pal.special.accent ? pal.special.accent : "#f2b8e2"
     readonly property string accentOverride: cfg("accent", "")
-    readonly property color accent: isHex(accentOverride) ? accentOverride : accentAuto
+    readonly property color accentRaw: isHex(accentOverride) ? accentOverride : accentAuto
+    readonly property color accent: legible(accentRaw, 4)
     readonly property bool whiteKnobs: cfg("whiteKnobs", true)
     readonly property bool whiteClock: cfg("whiteClock", true)
-    readonly property color knobInk: whiteKnobs ? white : accent
-    readonly property color clockInk: whiteClock ? white : fg
+    readonly property color knobInk: whiteKnobs ? tint : accent
+    readonly property color clockInk: whiteClock ? tint : fg
     readonly property bool whiteText: cfg("whiteText", true)
-    readonly property color settingsInk: whiteText ? white : fg
-    readonly property var primarySwatches: [bgAuto, "#000000", "#0d0d0f", "#17171a", "#202024", "#141a22", "#1c1526", "#101c17"]
+    readonly property color settingsInk: whiteText ? tint : fg
+    readonly property var primarySwatches: paper ? paperSwatches : [bgAuto, "#000000", "#0d0d0f", "#17171a", "#202024", "#141a22", "#1c1526", "#101c17"]
     readonly property var accentSwatches: [accentAuto, "#de8383", "#f2be8c", "#eef27c", "#bdfcc4", "#a3e4e8", "#9cb4d9", "#f2b8e2"]
 
     function onTone(c) {
@@ -132,11 +138,35 @@ Singleton {
         return /^#[0-9a-fA-F]{6}$/.test(String(s || ""))
     }
     readonly property color white: "#ffffff"
+    readonly property color tint: paper ? paperInk : white
     readonly property color black: "#000000"
-    readonly property color red: "#e5534b"
-    readonly property color redSoft: mix(red, white, 0.35)
-    readonly property color green: "#34c759"
-    readonly property color greenSoft: mix(green, white, 0.35)
+    readonly property color redRaw: "#e5534b"
+    readonly property color red: legible(redRaw, 3.6)
+    readonly property color redSoft: mix(red, tint, 0.35)
+    readonly property color greenRaw: "#34c759"
+    readonly property color green: legible(greenRaw, 3.6)
+    readonly property color greenSoft: mix(green, tint, 0.35)
+    readonly property color toneInk: paper ? bg : white
+
+    function lum(c) {
+        const f = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b)
+    }
+
+    function contrast(a, b) {
+        const x = lum(a)
+        const y = lum(b)
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+    }
+
+    function legible(c, k) {
+        if (!paper)
+            return c
+        let out = c
+        for (let t = 0.05; contrast(out, paperFace) < k && t <= 1; t += 0.05)
+            out = mix(c, paperInk, t)
+        return out
+    }
 
     function mix(a, b, t) {
         return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1)
@@ -255,18 +285,18 @@ Singleton {
         return roundRectPath(w, h, Math.min(w, h) / 2)
     }
     readonly property real btnStroke: 5
-    readonly property color mediaIconColor: "#ffffff"
+    readonly property color mediaIconColor: mediaCover ? white : tint
     readonly property string lockGlyphPath: "M5 11H19A2 2 0 0 1 21 13V20A2 2 0 0 1 19 22H5A2 2 0 0 1 3 20V13A2 2 0 0 1 5 11ZM7 11V7A5 5 0 0 1 17 7V11"
 
     // lists
     readonly property int selInset: 4
     readonly property int selGap: 2
-    readonly property color selFill: Qt.rgba(1, 1, 1, 0.06)
+    readonly property color selFill: wash(0.06)
     readonly property color selAlarmFill: Qt.rgba(red.r, red.g, red.b, 0.12)
     readonly property color selAlarmBorder: Qt.rgba(red.r, red.g, red.b, 0.4)
     readonly property int surfaceBorderWidth: 1
-    readonly property color surfaceBorder: Qt.rgba(1, 1, 1, 0.16)
-    readonly property color surfaceBorderHover: Qt.rgba(1, 1, 1, 0.34)
+    readonly property color surfaceBorder: wash(0.16)
+    readonly property color surfaceBorderHover: wash(0.34)
     readonly property int selDuration: feedbackDuration
     readonly property int listGap: 6
     readonly property int rowX: 18
@@ -277,7 +307,7 @@ Singleton {
 
     // pill
     readonly property bool notchSet: cfg("notch", false)
-    readonly property bool notch: notchSet && !retro
+    readonly property bool notch: notchSet && !retro && !paper
     readonly property int notchEar: cfg("notchEar", 10, 0, 40)
     readonly property int gap: cfg("gap", 6, 0, 24)
     readonly property int edge: notch ? 0 : gap
@@ -286,10 +316,11 @@ Singleton {
     readonly property int h: cfg("h", 28, 20, 48)
     readonly property int radiusBase: 28
     readonly property int radiusSet: cfg("radius", radiusBase, 0, 40)
-    readonly property int radius: retro ? 0 : radiusSet
+    readonly property int radius: retro ? 0 : paper ? paperRadius : radiusSet
     readonly property real roundness: Math.max(0, radius / radiusBase)
     readonly property int pillBorderWidth: 1
     readonly property real pillBorderOpacity: 0.08
+    readonly property color pillBorder: wash(pillBorderOpacity)
     readonly property int pillHaloWidth: 1
     readonly property real pillHaloOpacity: 0.18
     readonly property int pillHaloSpread: 1
@@ -298,7 +329,7 @@ Singleton {
     // shadow
     readonly property bool shadowSet: cfg("shadowOn", true)
     readonly property bool shadowOn: shadowSet && !retro
-    readonly property color shadowColor: "#000000"
+    readonly property color shadowColor: black
     readonly property real shadowOpacity: cfg("shadowOpacity", 0.42, 0, 1)
     readonly property int shadowBlur: cfg("shadowBlur", 30, 8, 60)
     readonly property int shadowSpread: cfg("shadowSpread", 0, 0, 20)
@@ -309,7 +340,7 @@ Singleton {
 
     // glass
     readonly property bool glassSet: cfg("glass", false)
-    readonly property bool glass: glassSet && !retro
+    readonly property bool glass: glassSet && !retro && !paper
     readonly property real glassTint: cfg("glassTint", 0.45, 0, 1)
     readonly property real glassRim: 14
     readonly property real glassBend: 1
@@ -348,6 +379,26 @@ Singleton {
         font.family: root.fontVariable ? "Inter Variable" : "Inter"
         font.pixelSize: 100
     }
+
+    // paper
+    readonly property bool paper: cfg("paper", false) && !retro
+    readonly property var paperSwatches: ["#e8dfd0", "#f5f1e9", "#cbcdb8", "#d0d3aa", "#cdb18b", "#e6cdc3", "#c5d1d6", "#5a5842"]
+    readonly property color paperFace: isHex(primaryOverride) ? primaryOverride : paperSwatches[0]
+    readonly property color paperInkDark: "#40352b"
+    readonly property color paperInkLight: "#f6efdf"
+    readonly property color paperInk: contrast(paperInkDark, paperFace) >= contrast(paperInkLight, paperFace) ? paperInkDark : paperInkLight
+    readonly property color paperAccent: "#5c6a38"
+    readonly property real paperVis: 2.4
+    readonly property color paperShadow: "#3a2a1a"
+    readonly property color paperTape: "#d1f1e6c4"
+    readonly property real paperTear: 3
+    readonly property vector2d paperThrow: Qt.vector2d(3, 5)
+    readonly property real paperSoft: 7
+    readonly property int paperBleed: 16
+    readonly property int paperRadius: 3
+    readonly property int paperTapeW: 92
+    readonly property int paperTapeH: 26
+    readonly property real paperTapeTurn: -3
 
     // bar
     readonly property bool shellHidden: cfg("shellHidden", false)
@@ -451,8 +502,10 @@ Singleton {
     readonly property real batBoltScale: 0.75
     readonly property real batBoltResponse: springResponse
     readonly property real batBoltDamping: springDamping
-    readonly property color batRed: "#ff3b30"
-    readonly property color batYellow: "#ffcc00"
+    readonly property color batRedRaw: "#ff3b30"
+    readonly property color batRed: legible(batRedRaw, 3.6)
+    readonly property color batYellowRaw: "#ffcc00"
+    readonly property color batYellow: legible(batYellowRaw, 3)
     readonly property color batOk: accent
     readonly property real batRedAt: cfg("batRedAt", 0.15, 0, 1)
     readonly property real batYellowAt: cfg("batYellowAt", 0.25, 0, 1)
@@ -537,9 +590,10 @@ Singleton {
     readonly property string bellClapperPath: "M13.7 20.5A2 2 0 0 1 10.3 20.5"
     readonly property string trashPath: "M3.5 6.5H20.5 M18.5 6.5V19.5A2 2 0 0 1 16.5 21.5H7.5A2 2 0 0 1 5.5 19.5V6.5 M9 6.5V4.5A2 2 0 0 1 11 2.5H13A2 2 0 0 1 15 4.5V6.5"
     readonly property string moonPath: "M21 12.8A9 9 0 1 1 11.2 3A7 7 0 0 0 21 12.8Z"
-    readonly property color dndTone: "#ff9f0a"
-    readonly property color dndToneHover: mix(dndTone, white, 0.16)
-    readonly property color dndGlyph: white
+    readonly property color dndToneRaw: "#ff9f0a"
+    readonly property color dndTone: legible(dndToneRaw, 3)
+    readonly property color dndToneHover: mix(dndTone, tint, 0.16)
+    readonly property color dndGlyph: toneInk
 
     // launcher
     readonly property int launchW: cfg("launchW", 340, 240, 520)
@@ -680,11 +734,12 @@ Singleton {
     readonly property bool mediaCover: cfg("mediaCover", false)
     readonly property bool mediaWhiteText: cfg("mediaWhiteText", true)
     readonly property string mediaSource: cfg("mediaSource", "")
-    readonly property color mediaInk: mediaWhiteText ? white : fg
+    readonly property color mediaInk: mediaCover && paper ? white : mediaWhiteText ? tint : fg
     readonly property int mediaCoverSource: 128
     readonly property int mediaCoverBlurMax: 48
     readonly property int mediaCoverBleed: 48
     readonly property real mediaCoverDim: 0.45
+    readonly property color mediaCoverShade: paper ? black : bg
     readonly property int mediaCoverInset: 8
     readonly property int mediaCoverR: inner(radius, islandMediaPad - mediaCoverInset)
     readonly property int mediaCoverBarInset: 12
@@ -1014,8 +1069,8 @@ Singleton {
     readonly property color settingsCard: veil(settingsBg, 0.07)
     readonly property color settingsHover: veil(settingsBg, 0.13)
     readonly property color settingsTrack: veil(settingsBg, 0.2)
-    readonly property color settingsDivider: Qt.rgba(1, 1, 1, 0.07)
-    readonly property color settingsRowHover: Qt.rgba(1, 1, 1, 0.045)
+    readonly property color settingsDivider: wash(0.07)
+    readonly property color settingsRowHover: wash(0.045)
     readonly property color settingsValueInk: mix(settingsInk, settingsBg, 0.45)
     readonly property int settingsRowH: 35
     readonly property int settingsSectionPx: fs(10)
@@ -1097,6 +1152,7 @@ Singleton {
     // lockscreen
     readonly property int lockerClockPx: 300
     readonly property int lockerClockWeight: 900
+    readonly property color lockerClockInk: paper ? white : clockInk
     readonly property real lockerInkSwap: 0.08
     readonly property real lockerInkOut: 0.12
     readonly property int lockerClockOffsetY: 0

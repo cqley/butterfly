@@ -134,7 +134,7 @@ Panel {
         width: parent.width + 2 * Theme.wallEdgeFade
         height: Theme.wallTrackH
         visible: false
-        layer.enabled: Theme.glass
+        layer.enabled: Theme.glass || Theme.paper
 
         Rectangle {
             anchors.fill: parent
@@ -153,7 +153,7 @@ Panel {
         width: parent.width + 2 * Theme.wallEdgeFade
         height: Theme.wallTrackH
         clip: true
-        layer.enabled: Theme.glass
+        layer.enabled: Theme.glass || Theme.paper
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: wallFade
@@ -264,7 +264,7 @@ Panel {
         Rectangle {
             width: Theme.wallEdgeFade
             height: parent.height
-            visible: !Theme.glass
+            visible: !Theme.glass && !Theme.paper
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: Theme.bg }
@@ -276,7 +276,7 @@ Panel {
             x: parent.width - width
             width: Theme.wallEdgeFade
             height: parent.height
-            visible: !Theme.glass
+            visible: !Theme.glass && !Theme.paper
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0) }

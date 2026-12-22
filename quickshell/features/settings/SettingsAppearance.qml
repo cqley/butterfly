@@ -6,6 +6,7 @@ Column {
     readonly property string primaryHex: Theme.isHex(Theme.primaryOverride) ? Theme.primaryOverride.toLowerCase() : ""
     readonly property string accentHex: Theme.isHex(Theme.accentOverride) ? Theme.accentOverride.toLowerCase() : ""
 
+
     function swatchOf(list, hex) {
         return hex === "" ? 0 : list.findIndex((c, i) => i > 0 && String(c).toLowerCase() === hex)
     }
@@ -24,14 +25,14 @@ Column {
     SettingsGroup {
         SettingsRow {
             label: "primary colour"
-            token: "primary"
+            token: Theme.primaryKey
             value: root.primaryHex === "" ? "auto" : root.primaryHex
 
             SettingsColorDots {
                 colors: Theme.primarySwatches
                 autoIndex: 0
                 current: root.swatchOf(Theme.primarySwatches, root.primaryHex)
-                onPicked: i => root.store("primary", i === 0 ? "" : String(Theme.primarySwatches[i]).toLowerCase())
+                onPicked: i => root.store(Theme.primaryKey, i === 0 ? "" : String(Theme.primarySwatches[i]).toLowerCase())
             }
         }
 
@@ -45,7 +46,7 @@ Column {
                 onCommitted: t => {
                     const v = t.trim().toLowerCase()
                     if (v === "" || Theme.isHex(v))
-                        root.store("primary", v)
+                        root.store(Theme.primaryKey, v)
                 }
             }
         }
@@ -83,6 +84,7 @@ Column {
         SettingsRow {
             label: "white knobs"
             token: "whiteKnobs"
+            off: Theme.paper ? "off in paper mode" : ""
 
             SettingsToggle {
                 checked: Theme.whiteKnobs
@@ -96,6 +98,7 @@ Column {
         SettingsRow {
             label: "white clock"
             token: "whiteClock"
+            off: Theme.paper ? "off in paper mode" : ""
 
             SettingsToggle {
                 checked: Theme.whiteClock
@@ -109,6 +112,7 @@ Column {
         SettingsRow {
             label: "white text"
             token: "whiteText"
+            off: Theme.paper ? "off in paper mode" : ""
 
             SettingsToggle {
                 checked: Theme.whiteText
@@ -125,7 +129,7 @@ Column {
             label: "corner rounding"
             token: "radius"
             value: Theme.radius + " px"
-            off: Theme.retro ? "off in retro mode" : ""
+            off: Theme.retro ? "off in retro mode" : Theme.paper ? "off in paper mode" : ""
 
             SettingsSlider {
                 from: 0
@@ -188,9 +192,25 @@ Column {
 
     SettingsGroup {
         SettingsRow {
+            label: "paper"
+            token: "paper"
+            off: Theme.retro ? "off in retro mode" : ""
+
+            SettingsToggle {
+                checked: Theme.paper
+                onToggled: on => {
+                    Cfg.set("paper", on)
+                    Cfg.flush()
+                }
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingsRow {
             label: "glass"
             token: "glass"
-            off: Theme.retro ? "off in retro mode" : ""
+            off: Theme.retro ? "off in retro mode" : Theme.paper ? "off in paper mode" : ""
 
             SettingsToggle {
                 checked: Theme.glass
@@ -257,6 +277,7 @@ Column {
             SettingsRow {
                 label: "shadow blur"
                 token: "shadowBlur"
+                off: Theme.paper ? "off in paper mode" : ""
                 value: Theme.shadowBlur + " px"
 
                 SettingsSlider {
@@ -272,6 +293,7 @@ Column {
             SettingsRow {
                 label: "shadow spread"
                 token: "shadowSpread"
+                off: Theme.paper ? "off in paper mode" : ""
                 value: Theme.shadowSpread + " px"
 
                 SettingsSlider {
@@ -287,6 +309,7 @@ Column {
             SettingsRow {
                 label: "shadow lift"
                 token: "shadowOffsetY"
+                off: Theme.paper ? "off in paper mode" : ""
                 value: Theme.shadowOffsetY + " px"
 
                 SettingsSlider {
@@ -302,6 +325,7 @@ Column {
             SettingsRow {
                 label: "edge shadow"
                 token: "shadowContact"
+                off: Theme.paper ? "off in paper mode" : ""
                 value: Math.round(Theme.shadowContact * 100) + "%"
 
                 SettingsSlider {

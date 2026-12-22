@@ -46,6 +46,8 @@ Item {
     }
 
     function lift(c) {
+        if (Theme.paper)
+            return Theme.legible(c, Theme.paperVis)
         if (c.hslLightness >= Theme.visDim)
             return c
         return Qt.hsla(Math.max(0, c.hslHue), c.hslSaturation, Theme.visDim, 1)
@@ -53,6 +55,19 @@ Item {
 
     function apart(x, y) {
         return Math.abs(x.r - y.r) + Math.abs(x.g - y.g) + Math.abs(x.b - y.b) >= Theme.visSpread
+    }
+
+    function refresh() {
+        if (root.source === "" || !cv.isImageLoaded(root.source))
+            root.reset()
+        else
+            cv.requestPaint()
+    }
+
+    Connections {
+        target: Theme
+        function onPaperChanged() { root.refresh() }
+        function onPaperFaceChanged() { root.refresh() }
     }
 
     Timer {
@@ -124,7 +139,7 @@ Item {
             }
             const tint = root.lift(base)
             root.a = tint
-            root.b = root.apart(base, lead) ? root.lift(lead) : Qt.lighter(tint, Theme.visLift)
+            root.b = root.apart(base, lead) ? root.lift(lead) : root.lift(Qt.lighter(tint, Theme.visLift))
         }
     }
 }

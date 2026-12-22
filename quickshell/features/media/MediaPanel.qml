@@ -182,7 +182,7 @@ Panel {
 
             Rectangle {
                 anchors.fill: parent
-                color: Theme.bg
+                color: Theme.mediaCoverShade
                 opacity: Theme.mediaCoverDim
             }
         }

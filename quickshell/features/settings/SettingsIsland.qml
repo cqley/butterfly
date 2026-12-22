@@ -41,7 +41,7 @@ Column {
         SettingsRow {
             label: "notch mode"
             token: "notch"
-            off: Theme.retro ? "off in retro mode" : ""
+            off: Theme.retro ? "off in retro mode" : Theme.paper ? "off in paper mode" : ""
 
             SettingsToggle {
                 checked: Theme.notch

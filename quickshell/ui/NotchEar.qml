@@ -26,7 +26,7 @@ Shape {
 
     ShapePath {
         fillColor: "transparent"
-        strokeColor: Qt.rgba(1, 1, 1, Theme.pillBorderOpacity)
+        strokeColor: Theme.pillBorder
         strokeWidth: Theme.pillBorderWidth
         capStyle: ShapePath.FlatCap
         startX: root.size + 0.5

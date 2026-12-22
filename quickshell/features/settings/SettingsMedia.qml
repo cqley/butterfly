@@ -44,6 +44,7 @@ Column {
         SettingsRow {
             label: "white text"
             token: "mediaWhiteText"
+            off: Theme.paper ? "off in paper mode" : ""
 
             SettingsToggle {
                 checked: Theme.mediaWhiteText

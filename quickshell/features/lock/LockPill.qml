@@ -2,6 +2,7 @@ import qs.core
 import qs.motion
 import qs.ui
 import qs.styles.glass
+import qs.styles.paper
 import qs.styles.retro
 import QtQuick
 import Quickshell.Widgets
@@ -92,7 +93,7 @@ Item {
         topRightRadius: root.topRadius
         color: Theme.bg
         antialiasing: true
-        visible: !glass.visible && !Theme.retro
+        visible: !glass.visible && !Theme.retro && !Theme.paper
     }
 
     Glass {
@@ -111,12 +112,17 @@ Item {
         visible: Theme.retro
     }
 
+    Sheet {
+        anchors.fill: skin
+        origin: Qt.point(skin.x, skin.y)
+    }
+
     NotchEar {
         x: skin.x - root.ear
         y: skin.y
         z: 6
         size: root.ear
-        visible: size > 0 && !glass.visible && !Theme.retro
+        visible: size > 0 && !glass.visible && !Theme.retro && !Theme.paper
     }
 
     NotchEar {
@@ -125,7 +131,7 @@ Item {
         z: 6
         size: root.ear
         mirror: true
-        visible: size > 0 && !glass.visible && !Theme.retro
+        visible: size > 0 && !glass.visible && !Theme.retro && !Theme.paper
     }
 
     ClippingRectangle {
@@ -166,10 +172,10 @@ Item {
         topRightRadius: root.topRadius
         color: "transparent"
         border.width: Theme.pillBorderWidth
-        border.color: Qt.rgba(1, 1, 1, Theme.pillBorderOpacity)
+        border.color: Theme.pillBorder
         antialiasing: true
         z: 3
-        visible: !glass.visible && !Theme.retro
+        visible: !glass.visible && !Theme.retro && !Theme.paper
     }
 
     Item {
@@ -180,7 +186,7 @@ Item {
         height: skin.height + Theme.pillHaloSpread - cut
         clip: cut > 0
         z: 5
-        visible: !glass.visible && !Theme.retro
+        visible: !glass.visible && !Theme.retro && !Theme.paper
 
         Rectangle {
             y: -parent.cut - Theme.pillHaloSpread

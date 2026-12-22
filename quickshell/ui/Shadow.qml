@@ -7,7 +7,7 @@ Item {
     property real radius: 0
     property bool cached: false
 
-    visible: Theme.shadowOn
+    visible: Theme.shadowOn && !Theme.paper
 
     RectangularShadow {
         anchors.fill: parent

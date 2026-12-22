@@ -2,6 +2,7 @@ import qs.core
 import qs.motion
 import qs.ui
 import qs.styles.glass
+import qs.styles.paper
 import qs.styles.retro
 import QtQuick
 import QtQuick.Effects
@@ -69,13 +70,24 @@ Item {
         visible: Theme.retro
     }
 
+    Sheet {
+        anchors.fill: parent
+        origin: Qt.point(0, 0)
+    }
+
+    Tape {
+        x: Theme.mid(parent.width, width)
+        y: -Math.round(height * 0.6)
+        z: 1
+    }
+
     ClippingRectangle {
         id: shell
         anchors.fill: parent
         radius: Theme.settingsRadius
-        color: glass.visible || Theme.retro ? "transparent" : Qt.rgba(Theme.settingsBg.r, Theme.settingsBg.g, Theme.settingsBg.b, Theme.settingsBgOpacity)
+        color: glass.visible || Theme.retro || Theme.paper ? "transparent" : Qt.rgba(Theme.settingsBg.r, Theme.settingsBg.g, Theme.settingsBg.b, Theme.settingsBgOpacity)
         border.width: Theme.settingsBorderWidth
-        border.color: glass.visible || Theme.retro ? "transparent" : Qt.rgba(1, 1, 1, Theme.settingsBorderOpacity)
+        border.color: glass.visible || Theme.retro || Theme.paper ? "transparent" : Theme.wash(Theme.settingsBorderOpacity)
 
         FocusScope {
             id: keys
@@ -168,7 +180,7 @@ Item {
                     function bg(a) { return Qt.rgba(Theme.settingsBg.r, Theme.settingsBg.g, Theme.settingsBg.b, a) }
                     anchors.fill: parent
                     visible: false
-                    layer.enabled: glass.visible
+                    layer.enabled: glass.visible || Theme.paper
 
                     Rectangle {
                         anchors.fill: parent
@@ -192,7 +204,7 @@ Item {
                 Item {
                     id: stage
                     anchors.fill: parent
-                    layer.enabled: glass.visible
+                    layer.enabled: glass.visible || Theme.paper
                     layer.textureSize: {
                         const s = (Theme.settingsScaleFrom + (1 - Theme.settingsScaleFrom) * popup.settle) * keys.scale
                         return Qt.size(Math.ceil(stage.width * s), Math.ceil(stage.height * s))
@@ -261,7 +273,7 @@ Item {
                     width: parent.width
                     height: Theme.settingsEdgeFade
                     opacity: Math.max(0, Math.min(1, view.contentY / Theme.settingsEdgeRamp))
-                    visible: !glass.visible && opacity > 0.004
+                    visible: !glass.visible && !Theme.paper && opacity > 0.004
 
                     gradient: Gradient {
                         GradientStop { position: 0; color: Theme.settingsBg }
@@ -278,7 +290,7 @@ Item {
                     width: parent.width
                     height: Theme.settingsEdgeFade
                     opacity: Math.max(0, Math.min(1, (view.contentHeight - view.height - view.contentY) / Theme.settingsEdgeRamp))
-                    visible: !glass.visible && opacity > 0.004
+                    visible: !glass.visible && !Theme.paper && opacity > 0.004
 
                     gradient: Gradient {
                         GradientStop { position: 0; color: scrollFade.bg(0) }

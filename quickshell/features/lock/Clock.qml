@@ -65,7 +65,7 @@ Item {
             id: bigInk
             anchors.fill: parent
             text: root.text
-            color: Theme.clockInk
+            color: Theme.lockerClockInk
             font.pixelSize: Theme.lockerClockPx
             font.weight: Theme.lockerClockWeight
             renderType: Text.CurveRendering
