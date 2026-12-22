@@ -65,7 +65,7 @@ Scope {
                     t: Locker.t
                     move: Locker.move
                     from: pill.lockClockSeen
-                    fromInk: pill.idleClock
+                    fromInk: Theme.wide || pill.idleClock
                     to: Qt.point(win.width / 2, win.height / 2 + Theme.lockerClockOffsetY)
                     wall: lockWall.glass
                     text: Theme.clockText(pill.clockNow)
@@ -74,7 +74,7 @@ Scope {
                 Pill {
                     id: pill
                     lockShift: Locker.covering ? Qt.point(lockClock.cx - pill.lockClockSeen.x, lockClock.cy - pill.lockClockSeen.y) : Qt.point(0, 0)
-                    lockScale: Locker.covering ? lockClock.size / Theme.clockPx : 1
+                    lockScale: Locker.covering ? lockClock.size / lockClock.fromPx : 1
                 }
 
                 Item {

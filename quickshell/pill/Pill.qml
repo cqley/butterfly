@@ -24,6 +24,7 @@ import qs.features.settings
 import qs.features.tray
 import qs.features.wallpaper
 import qs.features.workspaces
+import qs.pill.wide
 import qs.styles.glass
 import qs.styles.paper
 import qs.styles.retro
@@ -55,7 +56,7 @@ Item {
     Morph {
         id: morph
         face: root.dashFace
-        bare: root.idleBare
+        bare: root.idleBare && !Theme.wide
         islandOpen: islandPop.open
         dashVisible: dash.visible
         visualizer: root.showVisualizer
@@ -170,7 +171,7 @@ Item {
     })
 
     function idleWsHit(p) {
-        if (!Theme.wsClick || !root.wsAvailable || root.alert || root.panelOpen || root.modal || root.idleHeld)
+        if (Theme.wide || !Theme.wsClick || !root.wsAvailable || root.alert || root.panelOpen || root.modal || root.idleHeld)
             return null
         const strips = [root.wsOnly ? wsOnlyStrip : null, leftRow.content("ws"), rightRow.content("ws")]
         for (const s of strips) {
@@ -261,6 +262,12 @@ Item {
         name: "notch"
         on: Theme.notch
         refusal: Locker.covering ? "locked" : Theme.retro ? "retro" : ""
+    }
+
+    Flag {
+        name: "wide"
+        on: Theme.wide
+        refusal: Locker.covering ? "locked" : ""
     }
 
     Spring {
@@ -420,8 +427,10 @@ Item {
         }
     }
 
-    readonly property point lockClockHome: Qt.point(root.clockHomeX + Theme.idleOffsetX,
-        root.topY + Theme.idleTopOffsetY + root.idleCenterDrop + Theme.idleOffsetY + Theme.h / 2 + Theme.clockOffsetY)
+    readonly property point lockClockHome: Theme.wide
+        ? Qt.point(root.hidden ? root.width / 2 : wideBody.homeX + wideFace.clockMid, root.topY + root.idleRowCy)
+        : Qt.point(root.clockHomeX + Theme.idleOffsetX, root.topY + root.idleRowCy + Theme.idleOffsetY + Theme.clockOffsetY)
+    readonly property real clockVeil: root.locking ? 1 - Theme.smooth(Math.min(1, Locker.t / Theme.lockerInkOut)) : 1
     readonly property point lockClockSeen: Qt.point(root.lockClockHome.x, root.lockClockHome.y + root.tuckY)
 
     Binding {
@@ -437,8 +446,8 @@ Item {
 
     readonly property real idleRowW: leftRow.targetWidth + clockSlot.wantW + rightRow.targetWidth
 
-    function modulesFor(side) {
-        const on = (ok, place) => ok && place === side && !root.hideIdleIcons
+    function modulesFor(side, wide) {
+        const on = (ok, place) => ok && place === side && (wide || !root.hideIdleIcons)
         const list = [
             {
                 key: "ws", component: side === "left" ? wsLeftContent : wsRightContent,
@@ -475,11 +484,15 @@ Item {
                 offsetXFn: () => Theme.recordOffsetX, offsetYFn: () => Theme.recordOffsetY
             }
         ]
-        return side === "left" ? list : list.reverse()
+        if (wide)
+            list.shift()
+        return (side === "left") !== wide ? list : list.reverse()
     }
 
-    readonly property var leftModules: root.modulesFor("left")
-    readonly property var rightModules: root.modulesFor("right")
+    readonly property var leftModules: root.modulesFor("left", false)
+    readonly property var rightModules: root.modulesFor("right", false)
+    readonly property var wideLeftModules: root.modulesFor("left", true)
+    readonly property var wideRightModules: root.modulesFor("right", true)
 
     Component {
         id: wsLeftContent
@@ -529,14 +542,14 @@ Item {
         id: recordContent
         RecordDot {}
     }
-    readonly property real idleTargetW: Math.max(Theme.w, root.idleRowW + Theme.pad + (root.wsAvailable ? 2 * Theme.wsPad : 0))
+    readonly property real idleTargetW: Theme.wide ? Theme.wideW : Math.max(Theme.w, root.idleRowW + Theme.pad + (root.wsAvailable ? 2 * Theme.wsPad : 0))
     readonly property real idleSnap: Math.round((root.width - root.idleRowW) / 2) - (root.width - root.idleRowW) / 2
     readonly property real idleX: (root.width - row.width) / 2 + root.idleSnap
 
     readonly property real targetW: hold.running ? root.holdW : root.wantW
     readonly property real targetH: hold.running ? root.holdH : root.wantH
 
-    readonly property var panels: [auth, note, launch, power, wall, rec, shot, net, mixer, bt, trayCtx, tray, center, cal, strip, tune, dash]
+    readonly property var panels: [auth, note, launch, wideLaunch, power, wall, rec, shot, net, mixer, bt, trayCtx, tray, center, cal, strip, tune, dash]
     readonly property Item activePanel: root.panels.find(p => p.shown) || null
 
     function centerX(w) {
@@ -562,6 +575,11 @@ Item {
 
     onActivePanelChanged: if (root.activePanel !== null) root.panelMotion = true
     onLockShapeChanged: root.panelMotion = true
+    readonly property bool wide: Theme.wide
+    onWideChanged: {
+        root.panelMotion = true
+        Launcher.open = false
+    }
     onIdleSettledChanged: if (root.idleSettled) root.panelMotion = false
 
     readonly property real roomW: root.activePanel ? 2 * (root.activePanel.padX || 0) : 0
@@ -656,7 +674,7 @@ Item {
         settle: Theme.springSettle
     }
 
-    readonly property int cornerCap: Launcher.open ? Theme.launchRadius : Theme.radius
+    readonly property int cornerCap: Launcher.open && !Theme.wide ? Theme.launchRadius : Theme.radius
     readonly property real skinRadius: Math.min(Math.min(skin.width, skin.height) / 2, root.cornerCap)
 
     Item {
@@ -884,9 +902,19 @@ Item {
         LauncherMenu {
             id: launch
             x: root.centerX(width)
-            shown: Launcher.open
+            shown: Launcher.open && !Theme.wide
             ready: root.faceReady("launcher")
             rise: root.panelRise
+        }
+
+        WideLauncher {
+            id: wideLaunch
+            x: root.centerX(width)
+            shown: Launcher.open && Theme.wide
+            ready: root.faceReady("launcher") && !wideBody.visible
+            rise: Theme.wideRise
+            fall: Theme.wideFall
+            curve: Theme.wideCurve
         }
 
         PowerMenu {
@@ -990,7 +1018,7 @@ Item {
         width: body.width
         height: Theme.h
         clip: true
-        shown: root.idleRowActive
+        shown: root.idleRowActive && !Theme.wide
         ready: !wake.running
         rise: Theme.idleRise
         fall: Theme.idleFall
@@ -1090,7 +1118,7 @@ Item {
                         font.pixelSize: Theme.clockPx
                         font.features: Theme.tabular
                         dx: Theme.clockOffsetX
-                        opacity: (root.locking ? 1 - Theme.smooth(Math.min(1, Locker.t / Theme.lockerInkOut)) : 1) * morph.veil
+                        opacity: root.clockVeil * morph.veil
                     }
                 }
 
@@ -1166,6 +1194,43 @@ Item {
         }
     }
 
+    Fade {
+        id: wideFade
+        x: body.x
+        y: root.topY + Theme.idleTopOffsetY + root.idleCenterDrop
+        width: body.width
+        height: Theme.h
+        clip: true
+        shown: (root.idleBare || wideLaunch.shown && wideFade.opacity > 0) && Theme.wide && !root.lockShape
+        ready: !wake.running && !lockGlyph.visible
+        rise: Theme.idleRise
+        fall: Theme.idleFall
+
+        Fade {
+            id: wideBody
+            readonly property real homeX: Math.round((root.width - width) / 2)
+            x: homeX - wideFade.x
+            width: Theme.wideW
+            height: parent.height
+            shown: !wideLaunch.shown
+            ready: !wideLaunch.visible
+            rise: Theme.wideRise
+            fall: Theme.wideFall
+            curve: Theme.wideCurve
+
+            WideFace {
+                id: wideFace
+                anchors.fill: parent
+                now: root.clockNow
+                leftModules: root.wideLeftModules
+                rightModules: root.wideRightModules
+                lockShift: root.lockShift
+                lockScale: root.lockScale
+                clockVeil: root.clockVeil
+            }
+        }
+    }
+
     }
 
     Rectangle {
@@ -1204,7 +1269,7 @@ Item {
 
     Fade {
         anchors.fill: skin
-        shown: root.ringBase && !Theme.notch
+        shown: root.ringBase && !Theme.notch && !Theme.wide
         ready: !ringSettle.running
         rise: Theme.batRingRise
         fall: Theme.batRingFall

@@ -10,6 +10,7 @@ Column {
             label: "width"
             token: "launchW"
             value: Theme.launchW + " px"
+            off: Theme.wide ? "off in wide mode" : ""
 
             SettingsSlider {
                 from: 240
@@ -25,6 +26,7 @@ Column {
             label: "rows shown"
             token: "rows"
             value: Theme.rows + ""
+            off: Theme.wide ? "off in wide mode" : ""
 
             SettingsSlider {
                 from: 3
@@ -40,6 +42,7 @@ Column {
             label: "row height"
             token: "rowH"
             value: Theme.rowH + " px"
+            off: Theme.wide ? "off in wide mode" : ""
 
             SettingsSlider {
                 from: 28

@@ -39,7 +39,8 @@ Singleton {
     readonly property bool pulsing: root.busy && root.buffer === ""
     readonly property int count: root.buffer.length > 0 ? root.buffer.length : root.busy || failHold.running ? root.shown : 0
     readonly property real glyphAt: root.phase === "opening" ? Theme.lockerGlyphLeave : Theme.lockerGlyphAt
-    readonly property bool shut: root.down || root.phase === "opening" && root.t > Theme.lockerGlyphBack
+    readonly property real shutAt: Theme.wide && !Theme.shellHidden ? Theme.lockerGlyphLeave : Theme.lockerGlyphBack
+    readonly property bool shut: root.down || root.phase === "opening" && root.t > root.shutAt
     readonly property bool glyph: root.count === 0 && !root.busy && !root.cooling
     readonly property real t: Math.max(0, Math.min(1, travel.shaped))
     readonly property real move: travel.shaped

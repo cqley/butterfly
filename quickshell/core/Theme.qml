@@ -400,6 +400,24 @@ Singleton {
     readonly property int paperTapeH: 26
     readonly property real paperTapeTurn: -3
 
+    // wide
+    readonly property bool wide: cfg("wide", false)
+    readonly property string wideFont: fontVariable ? "Inter Variable" : "Inter"
+    readonly property int widePx: fsS
+    readonly property int wideW: cfg("wideW", 532, 300, 1900)
+    readonly property int wideInsetMin: 4
+    readonly property int wideInsetMax: Math.floor((wideW - (2 * wideReach + 1) * widePitch) / 2) - 3 * widePx - widePromptGap
+    readonly property int wideInset: cfg("wideInset", 38, wideInsetMin, wideInsetMax)
+    readonly property int widePromptGap: 7
+    readonly property int wideOffsetY: 1
+    readonly property int wideFall: 140
+    readonly property int wideRise: 220
+    readonly property int wideCurve: Easing.InOutSine
+    readonly property int widePitch: 13
+    readonly property int wideReach: 4
+    readonly property real wideDim: 0.25
+    readonly property string wideDate: "MM/dd"
+
     // bar
     readonly property bool shellHidden: cfg("shellHidden", false)
     readonly property real barResponse: islandResponse

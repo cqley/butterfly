@@ -13,6 +13,7 @@ Column {
         SettingsRow {
             label: "show workspaces"
             token: "wsOn"
+            off: Theme.wide ? "off in wide mode" : ""
 
             SettingsToggle {
                 checked: Theme.wsOn
@@ -29,6 +30,7 @@ Column {
             SettingsRow {
                 label: "placement"
                 token: "wsPlace"
+                off: Theme.wide ? "off in wide mode" : ""
 
                 SettingsSegmented {
                     options: ["left", "right", "only"]
@@ -105,6 +107,7 @@ Column {
                 label: "gap to the clock"
                 token: "wsClockGap"
                 value: Theme.wsClockGap + " px"
+                off: Theme.wide ? "off in wide mode" : ""
 
                 SettingsSlider {
                     from: 0
@@ -120,6 +123,7 @@ Column {
                 label: "breathing room in the pill"
                 token: "wsPad"
                 value: Theme.wsPad + " px"
+                off: Theme.wide ? "off in wide mode" : ""
 
                 SettingsSlider {
                     from: 0

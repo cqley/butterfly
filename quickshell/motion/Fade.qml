@@ -7,6 +7,7 @@ Item {
     property bool ready: true
     property int rise: Theme.rise
     property int fall: Theme.fall
+    property int curve: Theme.ease
     readonly property bool active: root.shown && root.ready
 
     opacity: 0
@@ -24,7 +25,7 @@ Item {
             NumberAnimation {
                 property: "opacity"
                 duration: root.rise
-                easing.type: Theme.ease
+                easing.type: root.curve
             }
         },
         Transition {
@@ -32,7 +33,7 @@ Item {
             NumberAnimation {
                 property: "opacity"
                 duration: root.fall
-                easing.type: Theme.ease
+                easing.type: root.curve
             }
         }
     ]

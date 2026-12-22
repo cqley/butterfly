@@ -27,6 +27,7 @@ Column {
             label: "clock size"
             token: "clockPx"
             value: Cfg.get("clockPx", 14, 10, 22) + " px"
+            off: Theme.wide ? "off in wide mode" : ""
 
             SettingsSlider {
                 from: 10

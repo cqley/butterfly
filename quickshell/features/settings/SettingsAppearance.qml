@@ -208,6 +208,21 @@ Column {
 
     SettingsGroup {
         SettingsRow {
+            label: "wide bar"
+            token: "wide"
+
+            SettingsToggle {
+                checked: Theme.wide
+                onToggled: on => {
+                    Cfg.set("wide", on)
+                    Cfg.flush()
+                }
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingsRow {
             label: "glass"
             token: "glass"
             off: Theme.retro ? "off in retro mode" : Theme.paper ? "off in paper mode" : ""

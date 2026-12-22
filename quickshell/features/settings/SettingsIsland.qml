@@ -10,15 +10,31 @@ Column {
     SettingsGroup {
         SettingsRow {
             label: "pill width"
-            token: "w"
-            value: Theme.w + " px"
+            token: Theme.wide ? "wideW" : "w"
+            value: (Theme.wide ? Theme.wideW : Theme.w) + " px"
 
             SettingsSlider {
-                from: 40
-                to: 160
+                from: Theme.wide ? 300 : 40
+                to: Theme.wide ? 1900 : 160
+                step: Theme.wide ? 2 : 1
+                value: Theme.wide ? Theme.wideW : Theme.w
+                onMoved: v => Theme.wide ? Cfg.set("wideW", 2 * Math.round(v / 2)) : Cfg.set("w", Math.round(v))
+                onCommitted: Cfg.flush()
+            }
+        }
+
+        SettingsRow {
+            label: "text edge distance"
+            token: "wideInset"
+            value: Theme.wideInset + " px"
+            visible: Theme.wide
+
+            SettingsSlider {
+                from: Theme.wideInsetMin
+                to: Theme.wideInsetMax
                 step: 1
-                value: Theme.w
-                onMoved: v => Cfg.set("w", Math.round(v))
+                value: Theme.wideInset
+                onMoved: v => Cfg.set("wideInset", Math.round(v))
                 onCommitted: Cfg.flush()
             }
         }

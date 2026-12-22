@@ -60,7 +60,7 @@ Column {
         SettingsRow {
             label: "charge ring"
             token: "batRingEnabled"
-            off: Theme.notch ? "off in notch mode" : ""
+            off: Theme.notch ? "off in notch mode" : Theme.wide ? "off in wide mode" : ""
 
             SettingsToggle {
                 checked: Theme.batRingEnabled

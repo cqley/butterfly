@@ -1,5 +1,6 @@
 import qs.core
 import qs.ui
+import qs.pill.wide
 import QtQuick
 import QtQuick.Effects
 
@@ -14,7 +15,8 @@ Item {
     property string text: ""
     readonly property real dip: Theme.lockerDip / Math.max(1, Math.abs(root.endY - root.from.y))
     readonly property real reach: root.move >= 0 ? root.move : -root.dip * Math.tanh(-root.move / root.dip)
-    readonly property real size: Theme.clockPx + (Theme.lockerClockPx - Theme.clockPx) * root.reach
+    readonly property int fromPx: Theme.wide ? Theme.widePx : Theme.clockPx
+    readonly property real size: root.fromPx + (Theme.lockerClockPx - root.fromPx) * root.reach
     readonly property real endX: Math.round(root.to.x - big.width / 2) + big.width / 2
     readonly property real endY: Math.round(root.to.y - big.height / 2) + big.height / 2
     readonly property real cx: root.from.x + (root.endX - root.from.x) * root.reach
@@ -31,8 +33,8 @@ Item {
 
     Item {
         id: small
-        readonly property real k: root.size / Theme.clockPx
-        width: smallInk.implicitWidth
+        readonly property real k: root.size / root.fromPx
+        width: Theme.wide ? wideInk.implicitWidth : smallInk.implicitWidth
         height: Theme.h
         x: root.cx - width / 2
         y: root.cy - height / 2
@@ -43,11 +45,18 @@ Item {
         RollTxt {
             id: smallInk
             anchors.fill: parent
+            visible: !Theme.wide
             text: root.text
             color: Theme.clockInk
             font.pixelSize: Theme.clockPx
             font.features: Theme.tabular
             dx: Theme.clockOffsetX
+        }
+
+        WideClock {
+            id: wideInk
+            visible: Theme.wide
+            text: root.text
         }
     }
 

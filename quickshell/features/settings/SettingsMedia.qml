@@ -118,6 +118,7 @@ Column {
         SettingsRow {
             label: "visualizer"
             token: "visIdle"
+            off: Theme.wide ? "off in wide mode" : ""
 
             SettingsSegmented {
                 options: root.visModes
@@ -133,6 +134,7 @@ Column {
             label: "bars"
             token: "visBars"
             value: Theme.visBars + ""
+            off: Theme.wide ? "off in wide mode" : ""
 
             SettingsSlider {
                 from: 3
@@ -148,6 +150,7 @@ Column {
             label: "bar width"
             token: "visBarW"
             value: Theme.visBarW + " px"
+            off: Theme.wide ? "off in wide mode" : ""
 
             SettingsSlider {
                 from: 1
@@ -163,6 +166,7 @@ Column {
             label: "peak height"
             token: "visMaxH"
             value: Theme.visMaxH + " px"
+            off: Theme.wide ? "off in wide mode" : ""
 
             SettingsSlider {
                 from: 6
@@ -178,6 +182,7 @@ Column {
             label: "frame rate"
             token: "visFps"
             value: Theme.visFps + " fps"
+            off: Theme.wide ? "off in wide mode" : ""
 
             SettingsSlider {
                 from: 24

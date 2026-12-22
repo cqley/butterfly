@@ -11,7 +11,7 @@
       package =
         { lib, stdenvNoCC, makeWrapper, writeText, live ? false, quickshell, networkmanager, ddcutil
         , brightnessctl, grim, wl-clipboard, gpu-screen-recorder, wf-recorder, wl-screenrec
-        , imagemagick, gawk, awww, cava, inter, courier-prime }:
+        , imagemagick, gawk, awww, cava, inter, courier-prime, nerd-fonts }:
         let
           deps = [
             networkmanager ddcutil brightnessctl grim wl-clipboard gpu-screen-recorder

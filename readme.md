@@ -25,6 +25,7 @@
 | `modal` | `dismiss` `status` |
 | `shell` | `toggle` `status` |
 | `notch` | `toggle` `status` |
+| `wide` | `toggle` `status` |
 
 ```
 quickshell ipc call <target> <action>
