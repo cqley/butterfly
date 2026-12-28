@@ -91,6 +91,15 @@ Panel {
         }
     }
 
+    Keys.onPressed: e => Binds.run(e, {
+        left: () => root.target--,
+        right: () => root.target++,
+        up: () => root.target -= Theme.weekDays,
+        down: () => root.target += Theme.weekDays,
+        top: () => root.target = 0,
+        home: () => root.target = 0
+    }, "hold")
+
     Wheel {
         anchors.fill: parent
         onStep: n => root.target += n

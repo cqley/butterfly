@@ -1021,6 +1021,7 @@ Singleton {
     readonly property int weekCells: cfg("weekCells", 9, 5, 13)
     readonly property int weekLead: 1
     readonly property int weekDays: 7
+    readonly property int yearMonths: 12
     readonly property int weekGap: 4
     readonly property int weekTodayR: corner(11)
     readonly property real weekFadeMin: 0.12

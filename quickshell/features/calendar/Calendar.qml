@@ -118,6 +118,15 @@ Panel {
         }
     }
 
+    Keys.onPressed: e => Binds.run(e, {
+        left: () => root.months--,
+        right: () => root.months++,
+        up: () => root.months -= Theme.yearMonths,
+        down: () => root.months += Theme.yearMonths,
+        top: () => root.months = 0,
+        home: () => root.months = 0
+    }, "hold")
+
     Wheel {
         anchors.fill: parent
         onStep: n => root.months += n
