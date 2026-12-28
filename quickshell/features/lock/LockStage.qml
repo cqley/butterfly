@@ -31,7 +31,13 @@ Item {
         text: root.text
     }
 
-    LockPill {}
+    function follow() {
+        pill.follow()
+    }
+
+    LockPill {
+        id: pill
+    }
 
     Item {
         id: keys

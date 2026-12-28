@@ -36,6 +36,7 @@ Scope {
                 sourceComponent: LockStage {
                     sealed: true
                 }
+                onLoaded: item.follow()
             }
         }
     }
