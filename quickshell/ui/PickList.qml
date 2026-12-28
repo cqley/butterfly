@@ -72,7 +72,7 @@ Item {
             Mark {
                 visible: root.marked
                 label: root.mark
-                tint: root.alarm ? Theme.red : Theme.accent
+                tint: root.alarm ? Theme.redInk : Theme.accent
 
                 Behavior on tint {
                     ColorAnimation {

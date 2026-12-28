@@ -123,7 +123,7 @@ Pick {
                     elide: Text.ElideRight
                     font.pixelSize: Theme.fsL
                     font.weight: row.on || row.busy ? Font.DemiBold : Font.Normal
-                    color: row.doomed ? Theme.red : row.on || row.busy || row.selected ? Theme.accent : Theme.fg
+                    color: row.doomed ? Theme.redInk : row.on || row.busy || row.selected ? Theme.accent : Theme.fg
 
                     Behavior on color {
                         ColorAnimation {
@@ -193,7 +193,7 @@ Pick {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: row.held
                                 font.pixelSize: Theme.fsS
-                                color: row.heldRed ? Theme.red : Theme.accent
+                                color: row.heldRed ? Theme.redInk : Theme.accent
                                 opacity: row.heldRed ? 1 : Theme.dimMid + (1 - Theme.dimMid) * pulse.val
                             }
                         }

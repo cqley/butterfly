@@ -74,7 +74,7 @@ Panel {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         text: "smtwtfs"[index]
-                        color: index === 0 || index === Theme.weekDays - 1 ? Theme.red : Theme.fg
+                        color: index === 0 || index === Theme.weekDays - 1 ? Theme.redInk : Theme.fg
                         opacity: Theme.dimMid
                         font.pixelSize: Theme.fsXS
                     }
@@ -107,7 +107,7 @@ Panel {
                         Txt {
                             anchors.centerIn: parent
                             text: d.getDate()
-                            color: today ? Theme.accent : weekend ? Theme.red : Theme.fg
+                            color: today ? Theme.accent : weekend ? Theme.redInk : Theme.fg
                             font.pixelSize: root.px
                             font.weight: today ? Theme.boldWeight : Font.Medium
                             font.variableAxes: today ? Theme.bold : ({})

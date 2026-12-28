@@ -53,7 +53,7 @@ Panel {
             readonly property date d: new Date(root.now.getFullYear(), root.now.getMonth(), root.now.getDate() + rel)
             readonly property bool today: rel === 0
             readonly property bool weekend: d.getDay() === 0 || d.getDay() === 6
-            readonly property color tint: today ? Theme.accent : weekend ? Theme.red : Theme.fg
+            readonly property color tint: today ? Theme.accent : weekend ? Theme.redInk : Theme.fg
 
             x: (index - root.lead - root.frac) * Theme.cellW
             width: Theme.cellW

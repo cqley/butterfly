@@ -143,6 +143,12 @@ Singleton {
     readonly property color redRaw: "#e5534b"
     readonly property color red: legible(redRaw, 3.6)
     readonly property color redSoft: mix(red, tint, 0.35)
+    readonly property color redInk: {
+        let out = red
+        for (let t = 0.05; !paper && contrast(out, bg) < 3.6 && t <= 1; t += 0.05)
+            out = mix(red, fg, t)
+        return out
+    }
     readonly property color greenRaw: "#34c759"
     readonly property color green: legible(greenRaw, 3.6)
     readonly property color greenSoft: mix(green, tint, 0.35)

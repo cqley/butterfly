@@ -225,7 +225,7 @@ Pick {
                     elide: Text.ElideRight
                     font.pixelSize: Theme.fsL
                     font.weight: row.on || row.aimed ? Font.DemiBold : Font.Normal
-                    color: row.doomed ? Theme.red : row.on || row.aimed || row.selected || row.asked ? Theme.accent : Theme.fg
+                    color: row.doomed ? Theme.redInk : row.on || row.aimed || row.selected || row.asked ? Theme.accent : Theme.fg
                     opacity: row.hidden && !row.selected && !row.asked ? Theme.dimMuted : 1
 
                     Behavior on color {
@@ -304,7 +304,7 @@ Pick {
                     Sig {
                         anchors.verticalCenter: parent.verticalCenter
                         level: Math.round(row.sig * Theme.sigBars)
-                        tint: row.doomed ? Theme.red : row.on || row.aimed ? Theme.accent : Theme.fg
+                        tint: row.doomed ? Theme.redInk : row.on || row.aimed ? Theme.accent : Theme.fg
                         opacity: row.busy ? Theme.dimHint : 1
 
                         Behavior on tint {
@@ -480,7 +480,7 @@ Pick {
                 id: err
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: oops.held
-                color: Theme.red
+                color: Theme.redInk
                 font.pixelSize: Theme.fsS
             }
         }

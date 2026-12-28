@@ -332,7 +332,7 @@ Panel {
                 height: Theme.authStatusH
                 verticalAlignment: Text.AlignVCenter
                 text: root.fault
-                color: Theme.red
+                color: Theme.redInk
                 opacity: Math.max(0, 2 * root.turn - 1)
                 elide: Text.ElideRight
                 font.pixelSize: Theme.fsXS
