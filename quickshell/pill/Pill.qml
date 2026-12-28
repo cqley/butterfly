@@ -478,6 +478,11 @@ Item {
                 offsetXFn: () => Theme.micOffsetX, offsetYFn: () => Theme.micOffsetY
             },
             {
+                key: "micDot", component: micDotContent,
+                shownFn: () => on(Mic.used, Theme.micDotPlace),
+                sizeFn: () => Theme.micDot
+            },
+            {
                 key: "record", component: recordContent,
                 shownFn: () => on(Record.active, Theme.recPlace),
                 sizeFn: () => Theme.recordDot,
@@ -536,6 +541,15 @@ Item {
     Component {
         id: micContent
         MicOff {}
+    }
+
+    Component {
+        id: micDotContent
+        Rectangle {
+            radius: width / 2
+            color: Theme.micDotTone
+            antialiasing: true
+        }
     }
 
     Component {

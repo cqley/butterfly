@@ -74,6 +74,39 @@ Column {
 
     SettingsGroup {
         SettingsRow {
+            label: "mic in use dot"
+            token: "micDotOn"
+
+            SettingsToggle {
+                checked: Theme.micDotOn
+                onToggled: on => {
+                    Cfg.set("micDotOn", on)
+                    Cfg.flush()
+                }
+            }
+        }
+
+        SettingsFold {
+            shown: Theme.micDotOn
+
+            SettingsRow {
+                label: "mic in use side"
+                token: "micDotPlace"
+
+                SettingsSegmented {
+                    options: root.sides
+                    current: Math.max(0, root.sides.indexOf(Theme.micDotPlace))
+                    onPicked: i => {
+                        Cfg.set("micDotPlace", root.sides[i])
+                        Cfg.flush()
+                    }
+                }
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingsRow {
             label: "microphone"
             token: "micPlace"
 

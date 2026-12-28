@@ -466,6 +466,10 @@ Singleton {
     readonly property int wifiOffsetY: 0
     readonly property string batPlace: cfg("batPlace", "right", ["left", "right"])
     readonly property string micPlace: cfg("micPlace", "right", ["left", "right"])
+    readonly property bool micDotOn: cfg("micDotOn", false)
+    readonly property string micDotPlace: cfg("micDotPlace", "right", ["left", "right"])
+    readonly property int micDot: 8
+    readonly property color micDotTone: dndTone
     readonly property string recPlace: cfg("recPlace", "right", ["left", "right"])
 
     // workspaces
