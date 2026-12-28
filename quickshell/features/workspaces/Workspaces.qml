@@ -98,8 +98,8 @@ Singleton {
 
     readonly property int span: {
         const vert = Theme.wsVertical
-        const pipW = vert ? Theme.wsBarW : Theme.wsDot
-        const actW = Math.max(vert ? Theme.wsBarActiveW : Theme.wsActiveW, pipW)
+        const pipW = vert ? Theme.wsBarW : Theme.wsPipW
+        const actW = Math.max(vert ? Theme.wsBarActiveW : Theme.wsMarkW, pipW)
         const pitch = pipW + (vert ? Theme.wsBarGap : Theme.wsGap)
         return (root.count - 1) * pitch + actW
     }

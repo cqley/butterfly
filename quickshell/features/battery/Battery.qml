@@ -187,8 +187,9 @@ Singleton {
             const base = !root.testMode
                 ? ""
                 : `test · ${root.percent}% · ${root.testCharging ? "charging" : "battery"} · `
-            return `${base}icon ${root.shown ? "on" : "off"} · ring ${root.ringShown ? "on" : "off"}`
+            return `${base}${Profiles.ready ? Profiles.label + " · " : ""}icon ${root.shown ? "on" : "off"} · ring ${root.ringShown ? "on" : "off"}`
         }
+        function profile(): void { Profiles.next() }
         function test(): void { root.testMode = !root.testMode }
         function testPct(value: int): void { root.testPct = Math.max(0, Math.min(100, value)) / 100 }
         function testUp(): void { root.testPct = Math.min(1, root.testPct + 0.1) }

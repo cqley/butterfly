@@ -12,6 +12,7 @@ Item {
     property bool fill: false
     property var paths: []
     property var strokePaths: []
+    property var strokeLit: []
     property bool cut: false
     property real cutR: 0
     property real cutOpacity: 1
@@ -83,10 +84,6 @@ Item {
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
 
-                    Behavior on strokeColor {
-                        ColorAnimation { duration: Theme.glide; easing.type: Theme.ease }
-                    }
-
                     PathSvg { path: modelData }
                 }
             }
@@ -97,6 +94,9 @@ Item {
 
             Shape {
                 required property string modelData
+                required property int index
+                opacity: root.strokeLit[index] === false ? 0 : 1
+                visible: opacity > 0.004
                 x: (root.size - Theme.iconGrid) / 2
                 y: (root.size - Theme.iconGrid) / 2
                 width: Theme.iconGrid
@@ -110,8 +110,13 @@ Item {
                     strokeColor: root.ink
                     fillColor: "transparent"
                     capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
 
                     PathSvg { path: modelData }
+                }
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
                 }
             }
         }

@@ -1,5 +1,6 @@
 import qs.core
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 
 Item {
@@ -19,6 +20,7 @@ Item {
     property color liveInk: Theme.fg
     property color activeInk: Theme.fg
     property int hot: -1
+    property bool festive: false
 
     readonly property int act: Math.max(root.actW, root.pipW)
     readonly property int actTall: Math.max(root.actH, root.pipH)
@@ -70,9 +72,8 @@ Item {
             Repeater {
                 model: root.rendered
 
-                Shape {
+                Item {
                     id: pip
-                    preferredRendererType: Shape.CurveRenderer
                     required property int index
                     readonly property real weight: Math.max(0, 1 - Math.abs(pip.index - root.position))
                     readonly property real lead: Math.max(0, Math.min(1, pip.index - root.position))
@@ -88,25 +89,61 @@ Item {
                     width: root.pipW
                     height: root.pipH
                     opacity: (1 - pip.weight) * pip.edge
-                    transformOrigin: Item.TopLeft
-                    transform: Scale { xScale: 1 / root.grid; yScale: 1 / root.grid }
 
-                    ShapePath {
-                        strokeWidth: -1
-                        fillColor: pip.index === root.hot
-                            ? Theme.mix(pip.base, root.activeInk, Theme.wsHotLift)
-                            : pip.base
+                    Shape {
+                        anchors.fill: parent
+                        visible: !root.festive
+                        preferredRendererType: Shape.CurveRenderer
+                        transformOrigin: Item.TopLeft
+                        transform: Scale { xScale: 1 / root.grid; yScale: 1 / root.grid }
 
-                        Behavior on fillColor {
-                            ColorAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
+                        ShapePath {
+                            strokeWidth: -1
+                            fillColor: pip.index === root.hot
+                                ? Theme.mix(pip.base, root.activeInk, Theme.wsHotLift)
+                                : pip.base
+
+                            Behavior on fillColor {
+                                ColorAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
+                            }
+
+                            PathSvg { path: root.pipPath }
                         }
+                    }
 
-                        PathSvg { path: root.pipPath }
+                    Loader {
+                        anchors.fill: parent
+                        active: root.festive
+                        sourceComponent: Bauble {
+                            readonly property color own: pip.index % 2 ? Theme.festFir : Theme.festBerry
+                            full: !!root.filled[pip.index]
+                            tone: pip.index === root.hot ? Theme.mix(own, Theme.tint, Theme.wsHotLift) : own
+                            rim: pip.index === root.hot ? root.liveInk : root.dimInk
+                        }
                     }
                 }
             }
 
+            Loader {
+                active: root.festive
+                x: root.position * root.pitch + (root.act - width) / 2
+                y: (track.height - height) / 2
+                width: Theme.baubleActive
+                height: Theme.baubleActive
+                sourceComponent: Item {
+                    RectangularShadow {
+                        anchors.fill: parent
+                        radius: width / 2
+                        blur: Theme.baubleGlow
+                        color: Qt.rgba(Theme.festGold.r, Theme.festGold.g, Theme.festGold.b, Theme.baubleGlowInk)
+                    }
+
+                    Bauble { anchors.fill: parent }
+                }
+            }
+
             Shape {
+                visible: !root.festive
                 preferredRendererType: Shape.CurveRenderer
                 x: root.position * root.pitch
                 y: (track.height - root.actTall) / 2

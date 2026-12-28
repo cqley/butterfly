@@ -24,7 +24,10 @@ Singleton {
 
     IpcHandler {
         target: "mic"
-        function toggle(): void { root.toggle() }
+        function toggle(): void {
+            root.toggle()
+            Osd.flash("mic")
+        }
         function status(): string {
             if (!root.node)
                 return "no source"

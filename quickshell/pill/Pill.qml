@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Widgets
 import Quickshell.Io
 import qs.core
@@ -16,6 +15,7 @@ import qs.features.media
 import qs.features.mixer
 import qs.features.network
 import qs.features.notifications
+import qs.features.osd
 import qs.features.polkit
 import qs.features.power
 import qs.features.recording
@@ -26,8 +26,10 @@ import qs.features.wallpaper
 import qs.features.workspaces
 import qs.pill.wide
 import qs.styles.glass
+import qs.styles.lights
 import qs.styles.paper
 import qs.styles.retro
+import qs.styles.snow
 
 Item {
     id: root
@@ -96,11 +98,13 @@ Item {
     readonly property string face: root.modal ? Modal.which : root.alert ? "note" : "idle"
     readonly property bool moving: hold.running || root.resizing
     readonly property bool panelReady: !root.moving
-    readonly property bool panelReveal: !Theme.holdPanels || root.panelReady
+    readonly property bool faceReveal: !Theme.holdPanels || root.panelReady
+    readonly property bool panelReveal: root.faceReveal && !Osd.open
     readonly property int panelRise: Theme.blurReveal ? Theme.revealRise : root.swapped ? Theme.swapRise : Theme.rise
     property string revealedFace: ""
     property bool wasMenu: false
     property bool swapped: false
+    property bool dashCovered: false
     property real holdW: Theme.w
     property real holdH: Theme.h
     property bool media: false
@@ -121,15 +125,34 @@ Item {
         wasMenu = root.modal
         revealedFace = ""
     }
-    onPanelReadyChanged: if (Theme.blockSwap && root.panelReady && root.modal) grow.restart()
+    onPanelReadyChanged: {
+        if (Theme.blockSwap && root.panelReady && root.modal)
+            grow.restart()
+        root.uncover()
+    }
     onCalmChanged: if (calm && Theme.idleWait > 0) wake.restart()
     onRingGeometryBaseChanged: ringSettle.restart()
     onPanelRevealChanged: if (root.panelReveal) root.revealedFace = root.face
     onWantWChanged: root.brake()
     onWantHChanged: root.brake()
 
+    function uncover() {
+        if (!Osd.open && root.panelReady)
+            root.dashCovered = false
+    }
+
+    Connections {
+        target: Osd
+        function onOpenChanged() {
+            if (Osd.open)
+                root.dashCovered = true
+            else
+                Qt.callLater(root.uncover)
+        }
+    }
+
     function faceReady(name) {
-        return root.revealedFace === name || root.panelReveal
+        return !Osd.open && root.revealedFace === name || root.panelReveal
     }
 
     function pop(mode) {
@@ -270,6 +293,21 @@ Item {
         refusal: Locker.covering ? "locked" : ""
     }
 
+    Flag {
+        name: "snow"
+        on: Theme.snow
+    }
+
+    Flag {
+        name: "lights"
+        on: Theme.lights
+    }
+
+    Flag {
+        name: "ornaments"
+        on: Theme.ornaments
+    }
+
     Spring {
         id: tuckMotion
         snap: !Cfg.ready
@@ -298,8 +336,8 @@ Item {
     opacity: root.tucked && !tuckMotion.moving ? 0 : 1
     transform: Translate { y: root.tuckY }
 
-    readonly property bool islandReady: !stage.running
-    readonly property bool faceStaged: Theme.blurReveal || root.islandReady
+    readonly property bool islandReady: !stage.running && !Osd.open
+    readonly property bool faceStaged: Theme.blurReveal && !Osd.open || root.islandReady
     readonly property int faceRise: Theme.blurReveal ? Theme.revealRise : Theme.islandDuration
 
     Component.onCompleted: {
@@ -327,7 +365,7 @@ Item {
     Binding {
         target: Brightness
         property: "calm"
-        value: !root.moving && !morph.moving
+        value: !root.moving && !morph.moving && !Osd.open
     }
 
     Binding {
@@ -339,6 +377,7 @@ Item {
     anchors.fill: parent
 
     property alias hitTarget: hit
+    property bool covered: false
 
     Item {
         id: hit
@@ -437,11 +476,6 @@ Item {
         target: Net
         property: "pinLink"
         value: Theme.wifiOn && Net.available
-    }
-
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
     }
 
     readonly property real idleRowW: leftRow.targetWidth + clockSlot.wantW + rightRow.targetWidth
@@ -563,7 +597,7 @@ Item {
     readonly property real targetW: hold.running ? root.holdW : root.wantW
     readonly property real targetH: hold.running ? root.holdH : root.wantH
 
-    readonly property var panels: [auth, note, launch, wideLaunch, power, wall, rec, shot, net, mixer, bt, trayCtx, tray, center, cal, strip, tune, dash]
+    readonly property var panels: [auth, osd, note, launch, wideLaunch, power, wall, rec, shot, net, mixer, bt, trayCtx, tray, center, cal, strip, tune, dash]
     readonly property Item activePanel: root.panels.find(p => p.shown) || null
 
     function centerX(w) {
@@ -704,6 +738,19 @@ Item {
         radius: body.radius
     }
 
+    Snow {
+        anchors.fill: skin
+        radius: root.topRadius
+        room: root.topY
+    }
+
+    Lights {
+        anchors.fill: skin
+        radius: body.radius
+        restW: root.idleTargetW
+        still: root.covered || root.locking || root.tucked
+    }
+
     Rectangle {
         anchors.fill: skin
         radius: body.radius
@@ -751,6 +798,29 @@ Item {
         size: root.ear
         mirror: true
         visible: size > 0 && !glass.visible && !Theme.retro && !Theme.paper
+    }
+
+    OsdEar {
+        x: skin.x - root.ear
+        y: skin.y
+        z: 6
+        size: root.ear
+        lap: glass.visible ? 0 : 1
+        cover: osd.lead
+        tone: osd.tone
+        opacity: osd.opacity
+    }
+
+    OsdEar {
+        x: skin.x + skin.width - lap
+        y: skin.y
+        z: 6
+        size: root.ear
+        lap: glass.visible ? 0 : 1
+        cover: osd.lead - root.ear - skin.width + lap
+        mirror: true
+        tone: osd.tone
+        opacity: osd.opacity
     }
 
     ClippingRectangle {
@@ -857,6 +927,7 @@ Item {
             present: morph.live
             leaving: morph.leaving
             staged: morph.staged
+            covered: root.dashCovered
             ready: root.islandReady && (!morph.staged || root.faceReady("island"))
             t: morph.t
             tFlat: morph.tFlat
@@ -1016,6 +1087,16 @@ Item {
             x: root.centerX(width)
             shown: Polkit.open
             ready: root.panelReveal
+            rise: root.panelRise
+        }
+
+        OsdPanel {
+            id: osd
+            x: root.centerX(width)
+            pillW: body.width
+            ear: root.ear
+            shown: Osd.open
+            ready: root.faceReveal
             rise: root.panelRise
         }
     }
@@ -1322,5 +1403,5 @@ Item {
         }
     }
 
-    readonly property date clockNow: clock.date
+    readonly property date clockNow: Locker.now
 }

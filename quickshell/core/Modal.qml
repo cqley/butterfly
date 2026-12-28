@@ -9,7 +9,8 @@ Singleton {
     property bool busy: false
     property string pending: ""
     property bool sealed: false
-    readonly property string which: Object.keys(registry).find(k => !!registry[k] && registry[k].open) || ""
+    readonly property string base: Object.keys(registry).find(k => k !== "osd" && !!registry[k] && registry[k].open) || ""
+    readonly property string which: Osd.open ? "osd" : base
     readonly property bool any: which !== ""
 
     function register(name, owner) {
@@ -50,7 +51,7 @@ Singleton {
             owner.open = false
             return
         }
-        const other = Object.keys(registry).some(k => k !== name && !!registry[k] && registry[k].open)
+        const other = Object.keys(registry).some(k => k !== name && k !== "osd" && !!registry[k] && registry[k].open)
         if (Theme.blockSwap && root.busy && other) {
             owner.open = false
             root.pending = name

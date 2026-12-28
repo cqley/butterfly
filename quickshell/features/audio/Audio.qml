@@ -2,6 +2,7 @@ pragma Singleton
 import qs.core
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 Singleton {
@@ -53,7 +54,8 @@ Singleton {
     }
 
     function streamNudge(i, d) {
-        if (streamNode(i))
+        const n = streamNode(i)
+        if (n && (d < 0 || n.audio.volume < 1))
             streamSet(i, (Math.round(streamLevel(i) * 100) + d) / 100)
     }
 
@@ -152,8 +154,14 @@ Singleton {
     }
 
     function nudge(i, d) {
-        if (node(i))
+        const n = node(i)
+        if (n && (d < 0 || n.audio.volume < 1))
             set(i, (Math.round(level(i) * 100) + d) / 100)
+    }
+
+    function step(d) {
+        root.nudge(0, d)
+        Osd.flash("volume")
     }
 
     function toggleMute(i) {
@@ -171,6 +179,16 @@ Singleton {
             if (isDefault(i, all[k]))
                 at = k
         choose(i, all[(at + 1) % all.length])
+    }
+
+    IpcHandler {
+        target: "audio"
+        function up(): void { root.step(Theme.mixerStep) }
+        function down(): void { root.step(-Theme.mixerStep) }
+        function mute(): void {
+            root.toggleMute(0)
+            Osd.flash("volume")
+        }
     }
 
     PwObjectTracker {

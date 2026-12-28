@@ -185,9 +185,10 @@ Item {
                 x: (root.width - width) / 2
                 opacity: root.dotsInk
                 scale: root.width / width
-                pipW: Theme.wsDot
-                pipH: Theme.wsDot
-                actW: Theme.wsActiveW
+                festive: Theme.ornaments
+                pipW: Theme.wsPipW
+                pipH: Theme.wsPipW
+                actW: Theme.wsMarkW
                 actH: Theme.wsActiveH
                 gap: Theme.wsGap
                 reflow: true

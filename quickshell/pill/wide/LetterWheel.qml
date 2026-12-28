@@ -2,6 +2,7 @@ import qs.core
 import qs.motion
 import qs.features.workspaces
 import QtQuick
+import QtQuick.Effects
 
 Item {
     id: root
@@ -44,6 +45,19 @@ Item {
         }
     }
 
+    Loader {
+        active: Theme.ornaments
+        x: (root.width - Theme.wheelGlowS) / 2
+        y: (root.height - Theme.wheelGlowS) / 2 + Theme.wideOffsetY
+        width: Theme.wheelGlowS
+        height: Theme.wheelGlowS
+        sourceComponent: RectangularShadow {
+            radius: width / 2
+            blur: Theme.wheelGlow
+            color: Qt.rgba(Theme.festGold.r, Theme.festGold.g, Theme.festGold.b, Theme.wheelGlowInk)
+        }
+    }
+
     Repeater {
         model: 2 * Theme.wideReach + 3
 
@@ -61,7 +75,7 @@ Item {
             text: String.fromCharCode(97 + root.wrap(root.base + slot))
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            color: Theme.mix(Theme.bg, Theme.fg, Theme.wideDim + (1 - Theme.wideDim) * near)
+            color: Theme.mix(Theme.bg, Theme.ornaments ? Theme.mix(Theme.fg, Theme.festInk, near) : Theme.fg, Theme.wideDim + (1 - Theme.wideDim) * near)
             opacity: Math.min(1, fade * 2)
             visible: opacity > 0
             font.family: Theme.wideFont

@@ -18,6 +18,7 @@ Item {
     property bool leaving: false
     property bool staged: false
     property bool ready: true
+    property bool covered: false
     property real t: 0
     property real tFlat: 0
     property bool live: false
@@ -96,7 +97,7 @@ Item {
             root.opacity = 1
             return
         }
-        if (root.leaving || !root.staged && !root.morphs) {
+        if (root.covered || root.leaving || !root.staged && !root.morphs) {
             root.retarget(0, Theme.fall)
             return
         }
@@ -108,6 +109,12 @@ Item {
         root.retarget(1, root.staged ? Theme.rise : 0)
     }
 
+    onCoveredChanged: {
+        if (root.covered || !root.present || root.leaving)
+            root.sync()
+        else
+            root.retarget(1, Theme.rise)
+    }
     onPresentChanged: root.sync()
     onLeavingChanged: root.sync()
     onStagedChanged: root.sync()
@@ -173,12 +180,61 @@ Item {
             contentW: bat.width
             origin: root.origin("battery")
             lead: wsCell
+            hoverable: Profiles.ready
             blocks: true
+            onActivated: Profiles.next()
 
             BatteryModule {
                 id: bat
                 anchors.centerIn: parent
                 height: Theme.h
+            }
+        }
+
+        DashCell {
+            shown: Theme.dashBattery && root.onBattery
+            gap: Theme.dashStatusGap
+            contentW: Theme.dashGlyph
+            hoverable: Profiles.saver || Profiles.fast
+            blocks: true
+            onActivated: Profiles.next()
+
+            DashGlyph {
+                anchors.centerIn: parent
+                size: Theme.dashGlyph
+                paths: [Theme.dashSaverPath]
+                opacity: Profiles.saver ? 1 : 0
+                scale: saverScale.shaped
+
+                ScaleSpring {
+                    id: saverScale
+                    size: Theme.dashGlyph
+                    response: Theme.glideResponse
+                    target: Profiles.saver ? 1 : Theme.dashSwapScale
+                }
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
+                }
+            }
+
+            DashGlyph {
+                anchors.centerIn: parent
+                size: Theme.dashGlyph
+                paths: [Theme.dashFastPath]
+                opacity: Profiles.fast ? 1 : 0
+                scale: fastScale.shaped
+
+                ScaleSpring {
+                    id: fastScale
+                    size: Theme.dashGlyph
+                    response: Theme.glideResponse
+                    target: Profiles.fast ? 1 : Theme.dashSwapScale
+                }
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
+                }
             }
         }
     }
@@ -252,7 +308,7 @@ Item {
             pops: false
             contentW: 2 * Math.ceil(date.implicitWidth / 2)
 
-            InkTxt {
+            RollTxt {
                 id: date
                 width: parent.width
                 height: parent.height
@@ -402,7 +458,9 @@ Item {
                 anchors.centerIn: parent
                 size: Theme.dashBtGlyph
                 ink: Bt.enabled ? Theme.accent : root.dim
-                paths: !Bt.enabled ? [Theme.btGlyphPath, Theme.dashBtSlashPath] : Bt.linked ? [Theme.btGlyphPath, Theme.btLinkPath] : [Theme.btGlyphPath]
+                paths: [Theme.btGlyphPath]
+                strokePaths: [Theme.dashBtSlashPath, Theme.btLinkPath]
+                strokeLit: [!Bt.enabled, Bt.enabled && Bt.linked]
             }
         }
 
@@ -420,13 +478,8 @@ Item {
                 ink: Theme.accent
                 fill: true
                 paths: [Theme.audioSpeakerPath]
-                strokePaths: {
-                    const out = []
-                    if (root.waveTier >= 1) out.push(Theme.audioWave1Path)
-                    if (root.waveTier >= 2) out.push(Theme.audioWave2Path)
-                    if (Audio.outMuted) out.push(Theme.audioSlashPath)
-                    return out
-                }
+                strokePaths: [Theme.audioWave1Path, Theme.audioWave2Path, Theme.audioSlashPath]
+                strokeLit: [root.waveTier >= 1, root.waveTier >= 2, Audio.outMuted]
             }
         }
     }

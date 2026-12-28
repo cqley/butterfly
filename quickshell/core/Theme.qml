@@ -400,6 +400,53 @@ Singleton {
     readonly property int paperTapeH: 26
     readonly property real paperTapeTurn: -3
 
+    // snow
+    readonly property bool snow: cfg("snow", false)
+    readonly property int snowH: 5
+    readonly property int snowBleed: 8
+    readonly property int snowUnder: 4
+    readonly property color snowFace: "#f8fbff"
+    readonly property color snowDusk: "#b7c7dc"
+    readonly property real snowResponse: 0.9
+
+    // festive
+    readonly property color festGold: "#ffc25e"
+    readonly property color festBerry: "#ec5f57"
+    readonly property color festFir: "#7ccf94"
+    readonly property color festSnow: "#fff0d2"
+    readonly property color festInk: legible(festGold, 3.6)
+
+    // lights
+    readonly property bool lights: cfg("lights", false)
+    readonly property int lightsSwag: 80
+    readonly property int lightsSag: 5
+    readonly property int lightsDrop: 13
+    readonly property int lightsGlow: 12
+    readonly property int lightsUnder: 4
+    readonly property int lightsTick: 66
+    readonly property int lightsCycle: 24000
+    readonly property color lightsWire: "#26372d"
+    readonly property real lightsResponse: 0.7
+
+    // ornaments
+    readonly property bool ornaments: cfg("ornaments", false)
+    readonly property int wsPipW: ornaments ? baubleD : wsDot
+    readonly property int wsMarkW: ornaments ? baubleSlot : wsActiveW
+    readonly property int baubleD: 7
+    readonly property int baubleActive: 9
+    readonly property int baubleSlot: 15
+    readonly property int baubleCapW: 3
+    readonly property int baubleCapH: 2
+    readonly property real baubleCapShade: 0.3
+    readonly property int baubleShine: 2
+    readonly property int baubleShineAt: 2
+    readonly property real baubleShineInk: 0.6
+    readonly property int baubleGlow: 8
+    readonly property real baubleGlowInk: 0.55
+    readonly property int wheelGlowS: 6
+    readonly property int wheelGlow: 22
+    readonly property real wheelGlowInk: 0.5
+
     // wide
     readonly property bool wide: cfg("wide", false)
     readonly property string wideFont: fontVariable ? "Inter Variable" : "Inter"
@@ -907,6 +954,21 @@ Singleton {
     readonly property color mixerMutedFill: veil(bg, 0.22)
     readonly property real mixerZeroDim: 0.3
 
+    // osd
+    readonly property int osdW: wide ? wideW : 220
+    readonly property int osdPad: 14
+    readonly property int osdGap: 10
+    readonly property int osdIcon: 14
+    readonly property int osdInset: retro ? 2 : paper ? paperTear : 0
+    readonly property int osdLinger: 1200
+    readonly property real osdCapsPoll: 0.15
+    readonly property int osdWriteMax: 300
+    readonly property real osdHold: 0.06
+    readonly property color osdFill: Qt.rgba(accent.r, accent.g, accent.b, 0.4)
+    readonly property color osdLight: wash(0.24)
+    readonly property color osdMuted: wash(0.1)
+    readonly property string osdCapsPath: "M12 3L20.5 11H16V14.5H8V11H3.5ZM8 20H16"
+
     // screenshot
     readonly property int shotPickLimit: 60000
     readonly property string screenshotDir: Quickshell.env("HOME") + "/pictures/screenshots"
@@ -1021,6 +1083,8 @@ Singleton {
     readonly property int dashSwapTurn: -40
     readonly property real dashNoteDot: 4
     readonly property real dashNoteDotRing: 1.4
+    readonly property string dashSaverPath: "M6 18C3 9 9 4 20 4C20 15 15 21 6 18ZM3 21L12 12"
+    readonly property string dashFastPath: "M5.6 19A9 9 0 1 1 18.4 19M12 13L16 8.5"
     readonly property int dashBtGlyph: 15
     readonly property string dashBtSlashPath: "M6 6L18 18"
     readonly property int dashVolW: 17

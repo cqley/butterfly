@@ -37,7 +37,7 @@ Scope {
             PanelWindow {
                 id: win
                 readonly property bool covered: Compositor.isLucy && Lucy.fullscreenOn(modelData.name)
-                readonly property bool modal: Locker.covering || !covered && Modal.any && Modal.which !== "settings"
+                readonly property bool modal: Locker.covering || !covered && Modal.base !== "" && Modal.base !== "settings"
                 property var pillMask: Region { item: pill.hitTarget }
                 property var openMask: Region { width: win.width; height: win.height }
                 property var tuckMask: Region {}
@@ -74,6 +74,7 @@ Scope {
 
                 Pill {
                     id: pill
+                    covered: win.covered
                     lockShift: Locker.covering ? Qt.point(lockClock.cx - pill.lockClockSeen.x, lockClock.cy - pill.lockClockSeen.y) : Qt.point(0, 0)
                     lockScale: Locker.covering ? lockClock.size / lockClock.fromPx : 1
                 }

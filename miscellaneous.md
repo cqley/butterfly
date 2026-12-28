@@ -13,7 +13,9 @@
 | `bluetooth` | `toggle` `power` `status` |
 | `mixer` | `toggle` `status` |
 | `mic` | `toggle` `status` |
-| `battery` | `toggle` `ringToggle` `status` |
+| `audio` | `up` `down` `mute` |
+| `brightness` | `up` `down` |
+| `battery` | `toggle` `ringToggle` `profile` `status` |
 | `visualizer` | `toggle` `status` |
 | `notifications` | `toggle` `clear` `status` |
 | `dnd` | `toggle` `status` |
@@ -45,6 +47,7 @@ quickshell ipc call <target> <action>
 | colors | `magick`, `gawk`, `awww` |
 | gtk colors | `adw-gtk3` |
 | qt colors | `qt6ct` (qt5ct for qt5 apps) |
+| power profiles | `power-profiles-daemon` (optional) |
 | visualizer | `cava` (optional) fallback if absent |
 | retro mode | `Courier Prime` (font) |
 

@@ -14,6 +14,7 @@ Singleton {
     property bool hold: false
     property int fetchBus: 0
     property var queue: []
+    property int unwritten: 0
     property alias devices: devs
 
     readonly property int count: devs.count
@@ -95,6 +96,31 @@ Singleton {
     function nudge(i, d) {
         if (i >= 0 && i < devs.count)
             set(i, (Math.round(devs.get(i).value * 100) + d) / 100)
+    }
+
+    function step(d) {
+        const before = []
+        for (let i = 0; i < devs.count; i++)
+            before.push(devs.get(i).value)
+        for (let i = 0; i < devs.count; i++)
+            nudge(i, d)
+        const changed = before.filter((v, i) => v !== devs.get(i).value).length
+        if (changed === 0 || Osd.open) {
+            flash()
+            return
+        }
+        unwritten = changed
+        flashWait.restart()
+    }
+
+    function flash() {
+        flashWait.stop()
+        unwritten = 0
+        const i = home()
+        if (i >= devs.count || !devs.get(i).ready)
+            return
+        Osd.bright = devs.get(i).value
+        Osd.flash("brightness")
     }
 
     function pump() {
@@ -189,6 +215,8 @@ Singleton {
     }
 
     function onSettled(kind, bus, ok) {
+        if (unwritten > 0 && --unwritten === 0)
+            flash()
         if (ok) {
             rest.restart()
             return
@@ -211,6 +239,18 @@ Singleton {
         delegate: Writer {
             onSettled: ok => root.onSettled(kind, bus, ok)
         }
+    }
+
+    IpcHandler {
+        target: "brightness"
+        function up(): void { root.step(Theme.mixerStep) }
+        function down(): void { root.step(-Theme.mixerStep) }
+    }
+
+    Timer {
+        id: flashWait
+        interval: Theme.osdWriteMax
+        onTriggered: root.flash()
     }
 
     Timer {
