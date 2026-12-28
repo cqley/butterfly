@@ -24,6 +24,7 @@ Panel {
     property bool charging: false
     property bool netOn: false
     property bool btConnected: false
+    property bool usbOn: false
     property bool dndOn: false
     property real level: -1
     readonly property bool hasLevel: bluetooth && level >= 0
@@ -80,6 +81,7 @@ Panel {
         charging = k === "battery" && good
         netOn = k === "net" && good
         btConnected = k === "bluetooth" && good
+        usbOn = k === "usb" && good
         dndOn = k === "dnd" && good
         level = n.system && isFinite(Number(n.level)) ? Number(n.level) : -1
         critical = n.urgency === NotificationUrgency.Critical
@@ -134,7 +136,7 @@ Panel {
         letter: root.letter
         kind: root.kind
         critical: root.critical
-        on: root.charging || root.netOn || root.btConnected || root.dndOn
+        on: root.charging || root.netOn || root.btConnected || root.usbOn || root.dndOn
         linked: root.btConnected && root.hasBody
         level: root.level
     }

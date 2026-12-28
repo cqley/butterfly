@@ -5,6 +5,7 @@ import qs.core
 import qs.features.lock
 import qs.features.screenshot
 import qs.features.settings
+import qs.features.usb
 import qs.pill
 
 Scope {
@@ -147,6 +148,8 @@ Scope {
     }
 
     LockSession {}
+
+    Usb {}
 
     RegionPicker {}
     TargetPicker {}

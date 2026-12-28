@@ -22,8 +22,9 @@ ClippingRectangle {
     readonly property bool dnd: root.kind === "dnd"
     readonly property bool shot: root.kind === "shot"
     readonly property bool rec: root.kind === "rec"
-    readonly property bool own: root.battery || root.net || root.bluetooth || root.dnd || root.shot || root.rec
-    readonly property bool toned: root.critical || root.on && (root.net || root.bluetooth || root.dnd)
+    readonly property bool usb: root.kind === "usb"
+    readonly property bool own: root.battery || root.net || root.bluetooth || root.dnd || root.shot || root.rec || root.usb
+    readonly property bool toned: root.critical || root.on && (root.net || root.bluetooth || root.usb || root.dnd)
     readonly property color ink: root.toned ? Theme.toneInk : Theme.fg
     property string source: ""
 
@@ -44,7 +45,7 @@ ClippingRectangle {
     radius: Theme.noteIconR
     color: root.critical ? Theme.red
         : root.dnd ? (root.on ? Theme.dndTone : Theme.chip)
-        : root.on && (root.net || root.bluetooth) ? Theme.green
+        : root.on && (root.net || root.bluetooth || root.usb) ? Theme.green
         : Theme.chip
 
     StableImage {
@@ -151,6 +152,31 @@ ClippingRectangle {
             fillColor: root.critical ? Theme.toneInk : Theme.red
             fillRule: ShapePath.WindingFill
             PathSvg { path: Theme.recDotPath }
+        }
+    }
+
+    Shape {
+        anchors.centerIn: parent
+        width: Theme.iconGrid
+        height: Theme.iconGrid
+        scale: Theme.noteUsbGlyph / Theme.iconGrid
+        visible: root.usb
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            strokeWidth: Theme.iconStroke
+            strokeColor: root.ink
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg { path: Theme.usbPath }
+        }
+
+        ShapePath {
+            strokeWidth: -1
+            fillColor: root.ink
+            fillRule: ShapePath.WindingFill
+            PathSvg { path: Theme.usbEndsPath }
         }
     }
 

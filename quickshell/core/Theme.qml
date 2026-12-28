@@ -571,6 +571,7 @@ Singleton {
     readonly property int noteMoonGlyph: 15
     readonly property int noteShotGlyph: 16
     readonly property int noteRecGlyph: 18
+    readonly property int noteUsbGlyph: 17
     readonly property int dwell: cfg("dwell", 5000, 1000, 15000)
     readonly property int dwellCritical: cfg("dwellCritical", 10000, 2000, 30000)
     readonly property int dwellMax: 15000
@@ -608,6 +609,8 @@ Singleton {
     readonly property real centerFaded: 0.02
     readonly property int centerEmptyGlyph: 32
     readonly property color centerEmptyTone: mix(bg, fg, dimHint)
+    readonly property string usbPath: "M12 18.5V2.5M9.5 5L12 2.5L14.5 5M12 16.5L6.5 13.5V11.5M12 13.5L17.5 10.5V8.5"
+    readonly property string usbEndsPath: "M12 18A2 2 0 1 1 12 22A2 2 0 1 1 12 18ZM6.5 8A1.8 1.8 0 1 1 6.5 11.6A1.8 1.8 0 1 1 6.5 8ZM15.8 5.4H19.2V8.8H15.8Z"
     readonly property string bellPath: "M18 8.5A6 6 0 0 0 6 8.5C6 15 3 17 3 17H21S18 15 18 8.5Z"
     readonly property string bellClapperPath: "M13.7 20.5A2 2 0 0 1 10.3 20.5"
     readonly property string trashPath: "M3.5 6.5H20.5 M18.5 6.5V19.5A2 2 0 0 1 16.5 21.5H7.5A2 2 0 0 1 5.5 19.5V6.5 M9 6.5V4.5A2 2 0 0 1 11 2.5H13A2 2 0 0 1 15 4.5V6.5"

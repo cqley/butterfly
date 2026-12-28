@@ -38,6 +38,7 @@ quickshell ipc call <target> <action>
 | shell | `quickshell`, `hyprland` `sway` `niri`, `Inter` (font) |
 | network | `nmcli` |
 | power menu, lock before sleep | `systemd`, or `elogind` + `dbus-monitor` |
+| usb notifications | `udevadm` (systemd or `eudev`) |
 | brightness | `brightnessctl`, `ddcutil` (external monitors) |
 | recording | `gpu-screen-recorder`, `wf-recorder` or `wl-screenrec` |
 | screenshot | `grim` + `wl-copy` |
