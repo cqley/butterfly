@@ -1,3 +1,4 @@
+import qs.core
 import qs.features.notifications
 import QtQuick
 import Quickshell
@@ -28,8 +29,7 @@ Scope {
             Notifs.pushSystem("usb disconnected", root.label(e), false, "usb")
     }
 
-    Process {
-        running: true
+    Helper {
         command: ["setpriv", "--pdeathsig", "TERM", "udevadm", "monitor", "--udev", "--property", "--subsystem-match=usb/usb_device"]
         stdout: SplitParser {
             splitMarker: "\n\n"

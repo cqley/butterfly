@@ -21,6 +21,7 @@ Singleton {
     readonly property int jobKill: 3000
     readonly property int jobStart: 500
     readonly property int streamRetry: 1000
+    readonly property int helperRetry: 5000
     readonly property int boldWeight: fontVariable && !retro ? Font.DemiBold : Font.Bold
     readonly property var bold: fontVariable && !retro ? { "wght": 700 } : ({})
     readonly property int fsXXS: fs(9)
@@ -192,9 +193,7 @@ Singleton {
         onLoaded: {
             try {
                 root.pal = JSON.parse(text())
-            } catch (e) {
-                root.pal = null
-            }
+            } catch (e) {}
         }
     }
 

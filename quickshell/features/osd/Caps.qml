@@ -20,8 +20,8 @@ Singleton {
         root.known = true
     }
 
-    Process {
-        running: !Compositor.isLucy
+    Helper {
+        wanted: !Compositor.isLucy
         stdinEnabled: true
         command: [Quickshell.shellPath("features/osd/caps.sh"), String(Theme.osdCapsPoll)]
         stdout: SplitParser { onRead: line => root.read(line) }

@@ -65,8 +65,14 @@ Panel {
 
     function rebuild() {
         const a = []
-        for (let i = 0; i < folder.count; i++)
-            a.push({ path: folder.get(i, "filePath"), name: folder.get(i, "fileName") })
+        const home = decodeURIComponent(Theme.wallDir.replace("file://", "")).split("/")
+            .reduce((a, s) => s === "" || s === "." ? a : s === ".." ? a.slice(0, -1) : [...a, s], []).join("/")
+        for (let i = 0; i < folder.count; i++) {
+            const path = folder.get(i, "filePath")
+            const name = folder.get(i, "fileName")
+            if (path === "/" + home + "/" + name)
+                a.push({ path: path, name: name })
+        }
         if (a.length === files.length && a.every((f, i) => f.path === files[i].path))
             return
         const keep = a.length === files.length && a.length > 0

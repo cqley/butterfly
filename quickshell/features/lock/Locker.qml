@@ -437,7 +437,7 @@ Singleton {
 
     Timer {
         id: rewatch
-        interval: 5000
+        interval: Theme.helperRetry
         onTriggered: sleepWatch.running = true
     }
 
