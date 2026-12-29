@@ -82,6 +82,7 @@ Singleton {
         "disconnected": "切断しました",
         "usb connected": "usb を接続しました",
         "usb disconnected": "usb を取り外しました",
+        "output changed": "出力先が変わりました",
         "charger connected": "充電器を接続しました",
         "charger disconnected": "充電器を外しました",
         "battery full": "満充電です",
@@ -301,7 +302,7 @@ Singleton {
     }
 
     function body(n) {
-        const named = ["net", "bluetooth", "usb"].indexOf(n.kind) >= 0 && !n.critical && n.urgency !== NotificationUrgency.Critical
+        const named = ["net", "bluetooth", "usb", "audio"].indexOf(n.kind) >= 0 && !n.critical && n.urgency !== NotificationUrgency.Critical
         return n.system && !named ? root.say(n.body) : n.body
     }
 

@@ -23,7 +23,8 @@ ClippingRectangle {
     readonly property bool shot: root.kind === "shot"
     readonly property bool rec: root.kind === "rec"
     readonly property bool usb: root.kind === "usb"
-    readonly property bool own: root.battery || root.net || root.bluetooth || root.dnd || root.shot || root.rec || root.usb
+    readonly property bool audio: root.kind === "audio"
+    readonly property bool own: root.battery || root.net || root.bluetooth || root.dnd || root.shot || root.rec || root.usb || root.audio
     readonly property bool toned: root.critical || root.on && (root.net || root.bluetooth || root.usb || root.dnd)
     readonly property color ink: root.toned ? Theme.toneInk : Theme.fg
     property string source: ""
@@ -177,6 +178,24 @@ ClippingRectangle {
             fillColor: root.ink
             fillRule: ShapePath.WindingFill
             PathSvg { path: Theme.usbEndsPath }
+        }
+    }
+
+    Shape {
+        anchors.centerIn: parent
+        width: Theme.iconGrid
+        height: Theme.iconGrid
+        scale: Theme.noteAudioGlyph / Theme.iconGrid
+        visible: root.audio
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            strokeWidth: Theme.iconStroke
+            strokeColor: root.ink
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg { path: Theme.audioSpeakerPath + Theme.audioWave1Path }
         }
     }
 

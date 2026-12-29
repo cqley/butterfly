@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import qs.core
+import qs.features.audio
 import qs.features.lock
 import qs.features.screenshot
 import qs.features.settings
@@ -151,6 +152,8 @@ Scope {
     LockSession {}
 
     Usb {}
+
+    Output {}
 
     RegionPicker {}
     TargetPicker {}
