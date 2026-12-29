@@ -28,7 +28,7 @@ Column {
         verticalAlignment: Text.AlignBottom
         leftPadding: Theme.settingsTitleInset
         bottomPadding: Theme.settingsTitleLift
-        text: root.title
+        text: Lang.say(root.title)
         font.pixelSize: Theme.settingsSectionPx
         font.weight: Font.Normal
         color: Theme.settingsSectionInk

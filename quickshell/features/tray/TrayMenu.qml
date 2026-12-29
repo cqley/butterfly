@@ -59,7 +59,7 @@ Pick {
     Txt {
         id: empty
         anchors.centerIn: parent
-        text: "no tray icons"
+        text: Lang.say("no tray icons")
         opacity: Theme.dimEmpty
         visible: root.n === 0
     }

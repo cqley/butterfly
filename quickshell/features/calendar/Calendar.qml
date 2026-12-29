@@ -51,7 +51,7 @@ Panel {
 
         Txt {
             x: Theme.calTitleX
-            text: Qt.formatDate(root.view, "MMMM yyyy").toLowerCase()
+            text: Lang.month(root.view)
             font.pixelSize: Theme.fsL
             font.weight: Font.DemiBold
         }
@@ -73,7 +73,7 @@ Panel {
                         height: Theme.calHeadH
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
-                        text: "smtwtfs"[index]
+                        text: Lang.days[index]
                         color: index === 0 || index === Theme.weekDays - 1 ? Theme.redInk : Theme.fg
                         opacity: Theme.dimMid
                         font.pixelSize: Theme.fsXS

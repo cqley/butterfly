@@ -515,7 +515,7 @@ Pick {
 
                             Txt {
                                 width: parent.width
-                                text: row.modelData.summary
+                                text: Lang.summary(row.modelData)
                                 elide: Text.ElideRight
                                 maximumLineCount: 1
                                 font.weight: Font.DemiBold
@@ -523,7 +523,7 @@ Pick {
 
                             Txt {
                                 width: parent.width
-                                text: row.modelData.body !== "" ? row.modelData.body : row.modelData.app
+                                text: Lang.body(row.modelData) || (row.modelData.system ? Lang.say("system") : row.modelData.app)
                                 visible: text !== ""
                                 elide: Text.ElideRight
                                 wrapMode: Text.Wrap

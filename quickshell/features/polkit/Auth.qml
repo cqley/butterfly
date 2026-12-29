@@ -199,7 +199,7 @@ Panel {
                     width: parent.width
                     height: Theme.authTitleH
                     verticalAlignment: Text.AlignVCenter
-                    text: "authentication required"
+                    text: Lang.say("authentication required")
                     font.pixelSize: Theme.fsL
                     font.weight: Font.DemiBold
                 }
@@ -261,7 +261,7 @@ Panel {
                     x: input.x
                     width: input.width
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.hint
+                    text: Lang.say(root.hint)
                     visible: input.text === "" && !root.working
                     elide: Text.ElideRight
                     opacity: Theme.dimHint
@@ -331,7 +331,7 @@ Panel {
                 width: parent.width
                 height: Theme.authStatusH
                 verticalAlignment: Text.AlignVCenter
-                text: root.fault
+                text: Lang.say(root.fault)
                 color: Theme.redInk
                 opacity: Math.max(0, 2 * root.turn - 1)
                 elide: Text.ElideRight

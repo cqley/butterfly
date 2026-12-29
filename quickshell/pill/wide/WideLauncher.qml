@@ -57,6 +57,6 @@ Pick {
         horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
         opacity: Theme.dimSoft
-        text: root.match ? root.match.name.toLowerCase() : root.typed ? "no results" : ""
+        text: root.match ? root.match.name.toLowerCase() : root.typed ? Lang.say("no results") : ""
     }
 }

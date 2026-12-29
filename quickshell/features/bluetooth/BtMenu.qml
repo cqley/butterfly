@@ -191,7 +191,7 @@ Pick {
                                 id: note
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: row.held
+                                text: Lang.say(row.held)
                                 font.pixelSize: Theme.fsS
                                 color: row.heldRed ? Theme.redInk : Theme.accent
                                 opacity: row.heldRed ? 1 : Theme.dimMid + (1 - Theme.dimMid) * pulse.val

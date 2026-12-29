@@ -34,7 +34,7 @@ Pick {
     onSelChanged: doom = ""
 
     function label(item) {
-        return !item ? "" : item.hidden ? "hidden network…" : item.ssid
+        return !item ? "" : item.hidden ? Lang.say("hidden network…") : item.ssid
     }
 
     function connecting(item) {
@@ -279,7 +279,7 @@ Pick {
                                 id: note
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: row.held
+                                text: Lang.say(row.held)
                                 font.pixelSize: Theme.fsS
                                 color: Theme.accent
                                 opacity: Theme.dimMid + (1 - Theme.dimMid) * pulse.val
@@ -451,7 +451,7 @@ Pick {
                             anchors.left: parent.left
                             anchors.leftMargin: Theme.rowR
                             anchors.verticalCenter: parent.verticalCenter
-                            text: field.name === "ssid" ? "name" : field.name === "identity" ? "username" : "password"
+                            text: Lang.say(field.name === "ssid" ? "name" : field.name === "identity" ? "username" : "password")
                             opacity: Theme.dimHint
                             font.pixelSize: Theme.fsL
                             visible: input.text === ""
@@ -479,7 +479,7 @@ Pick {
             Txt {
                 id: err
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: oops.held
+                text: Lang.say(oops.held)
                 color: Theme.redInk
                 font.pixelSize: Theme.fsS
             }

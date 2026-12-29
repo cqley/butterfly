@@ -334,7 +334,7 @@ Panel {
                     width: parent.width
                     height: parent.height
                     verticalAlignment: Text.AlignVCenter
-                    text: root.title !== "" ? root.title : "nothing playing"
+                    text: root.title !== "" ? root.title : Lang.say("nothing playing")
                     horizontalAlignment: Theme.mediaCover && !titleBox.rolling ? Text.AlignHCenter : Text.AlignLeft
                     onTextChanged: titleBox.rewind()
                     elide: titleBox.rolling ? Text.ElideNone : Text.ElideRight

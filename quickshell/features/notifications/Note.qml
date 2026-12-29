@@ -73,8 +73,8 @@ Panel {
         if (!n)
             return
 
-        summary = Notifs.plain(n.summary)
-        body = Notifs.plain(n.body)
+        summary = Notifs.plain(Lang.summary(n))
+        body = Notifs.plain(Lang.body(n))
         const k = n.system ? String(n.kind || "") : ""
         const good = !!n.charging
         kind = k
@@ -88,7 +88,7 @@ Panel {
 
         const name = String(n.appName || "").trim()
         const own = k !== ""
-        appLabel = own ? "system" : name.toLowerCase()
+        appLabel = own ? Lang.say("system") : name.toLowerCase()
         letter = ((name || "?")[0] || "?").toLowerCase()
         picture = own ? "" : Notifs.fileUrl(n.image)
         mark = own ? "" : (Notifs.fileUrl(n.appIcon) || Notifs.fileUrl(n.desktopEntry))

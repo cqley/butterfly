@@ -98,11 +98,7 @@ Item {
 
     readonly property int notes: Notifs.history.length
 
-    readonly property string dateText: {
-        const w = Theme.dashWeekday ? Qt.formatDate(root.now, Theme.dashWeekdayFormat).toLowerCase() : ""
-        const d = Theme.dashDate ? Qt.formatDate(root.now, Theme.dashDateFormat).toLowerCase() : ""
-        return w !== "" && d !== "" ? w + ", " + d : w + d
-    }
+    readonly property string dateText: Lang.date(root.now, Theme.dashWeekday, Theme.dashDate)
 
     readonly property bool wifiHands: root.origin("wifi") !== null
     property real netLit: Net.enabled ? 1 : 0
@@ -360,6 +356,7 @@ Item {
                 height: parent.height
                 horizontalAlignment: Text.AlignHCenter
                 text: root.dateText
+                reach: Lang.on ? Theme.clockRollBandTall : Theme.clockRollBand
                 color: root.dim
                 font.pixelSize: Theme.dashDatePx
             }

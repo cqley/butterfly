@@ -138,7 +138,7 @@ Item {
             height: Theme.mixerPctH
             visible: Theme.mixerPct
             horizontalAlignment: Text.AlignHCenter
-            text: !root.ready ? "--" : root.muted ? "off" : Math.round(root.value * 100) + "%"
+            text: !root.ready ? "--" : root.muted ? Lang.say("off") : Math.round(root.value * 100) + "%"
             color: root.focused ? Theme.accent : Theme.fg
             opacity: root.silent ? Theme.dimMuted : root.dim
             font.pixelSize: Theme.fsS

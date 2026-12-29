@@ -74,7 +74,7 @@ Panel {
 
                 Txt {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "smtwtfs"[d.getDay()]
+                    text: Lang.days[d.getDay()]
                     color: tint
                     font.pixelSize: Theme.fsXXS
                 }

@@ -113,7 +113,7 @@ Item {
         anchors.right: dot.left
         anchors.rightMargin: Theme.settingsModGap
         anchors.verticalCenter: parent.verticalCenter
-        text: root.label
+        text: Lang.say(root.label)
         font.pixelSize: Theme.settingsLabelPx
         font.weight: Font.Medium
         color: Theme.settingsInk
@@ -164,7 +164,7 @@ Item {
         Txt {
             visible: text !== ""
             anchors.verticalCenter: parent.verticalCenter
-            text: root.off !== "" ? root.off : root.value
+            text: Lang.say(root.off !== "" ? root.off : root.value)
             font.pixelSize: Theme.settingsValuePx
             font.weight: Font.Normal
             color: Theme.settingsValueInk

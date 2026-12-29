@@ -19,7 +19,8 @@ Item {
         : root.horizontalAlignment === Text.AlignRight ? root.width - base.contentWidth : 0
     readonly property real lift: base.font.pixelSize * Theme.clockRollLift
     readonly property real bleed: base.font.pixelSize * 0.25
-    readonly property real band: base.font.pixelSize * Theme.clockRollBand
+    property real reach: Theme.clockRollBand
+    readonly property real band: base.font.pixelSize * root.reach
     readonly property real bandY: (root.height - root.band) / 2 - root.shift
 
     implicitWidth: base.implicitWidth

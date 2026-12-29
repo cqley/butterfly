@@ -2,13 +2,14 @@ import qs.core
 import QtQuick
 
 Item {
-    property alias text: label.text
+    property string text: ""
 
     width: parent ? parent.width : 0
     height: label.implicitHeight + Theme.emptyPad
 
     Txt {
         id: label
+        text: Lang.say(parent.text)
         anchors.centerIn: parent
         opacity: Theme.dimEmpty
     }

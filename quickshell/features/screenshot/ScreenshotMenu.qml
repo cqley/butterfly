@@ -28,7 +28,7 @@ Tiles {
     Txt {
         id: empty
         anchors.centerIn: parent
-        text: "no backend"
+        text: Lang.say("no backend")
         visible: root.n === 0
         opacity: Theme.dimEmpty
     }

@@ -73,7 +73,7 @@ Rectangle {
                 Txt {
                     anchors.centerIn: parent
                     width: parent.width - Theme.settingsSegPadX
-                    text: seg.modelData
+                    text: Lang.say(seg.modelData)
                     font.pixelSize: Theme.settingsLabelPx
                     font.weight: root.current === seg.index ? Font.DemiBold : Font.Normal
                     color: Theme.settingsInk

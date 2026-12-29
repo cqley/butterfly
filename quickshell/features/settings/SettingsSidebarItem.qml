@@ -94,7 +94,7 @@ Item {
         anchors.left: iconBg.right
         anchors.leftMargin: Theme.settingsSidebarPadX
         anchors.verticalCenter: parent.verticalCenter
-        text: root.label
+        text: Lang.say(root.label)
         font.pixelSize: Theme.settingsSidebarPx
         color: Theme.settingsInk
     }

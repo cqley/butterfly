@@ -168,7 +168,7 @@ Pick {
             anchors.left: parent.left
             anchors.leftMargin: Theme.rowX
             anchors.verticalCenter: parent.verticalCenter
-            text: "‹ back"
+            text: Lang.say("‹ back")
             opacity: backArea.containsMouse ? 1 : Theme.dimMuted
             color: Theme.accent
             transformOrigin: Item.Left
@@ -293,7 +293,7 @@ Pick {
         anchors.leftMargin: Theme.rowX
         height: Theme.trayMenuRowH
         verticalAlignment: Text.AlignVCenter
-        text: "loading…"
+        text: Lang.say("loading…")
         opacity: Theme.dimEmpty
         visible: root.n === 0
     }

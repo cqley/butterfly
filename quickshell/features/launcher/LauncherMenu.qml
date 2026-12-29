@@ -152,7 +152,7 @@ Pick {
             Txt {
                 x: input.x
                 anchors.verticalCenter: parent.verticalCenter
-                text: "search"
+                text: Lang.say("search")
                 visible: input.text === ""
                 opacity: Theme.dimGhost
                 font.pixelSize: Theme.fsL

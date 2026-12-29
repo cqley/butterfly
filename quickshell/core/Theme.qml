@@ -17,6 +17,7 @@ Singleton {
     readonly property string font: retro ? retroFont : fontVariable ? "Inter Variable" : "Inter"
     readonly property real fontScale: cfg("fontScale", 1, 0.8, 1.4)
     readonly property var tabular: ({ "tnum": 1 })
+    readonly property bool japanese: cfg("japanese", false)
     readonly property int jobLimit: 15000
     readonly property int jobKill: 3000
     readonly property int jobStart: 500
@@ -496,6 +497,7 @@ Singleton {
     readonly property int clockRoll: 480
     readonly property real clockRollLift: 0.9
     readonly property real clockRollBand: 1.05
+    readonly property real clockRollBandTall: 1.4
     readonly property real clockRollBlur: 0.55
     readonly property int clockRollBlurMax: 12
     readonly property int clockRollCells: 8

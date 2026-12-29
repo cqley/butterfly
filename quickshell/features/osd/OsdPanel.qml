@@ -122,7 +122,7 @@ Panel {
             height: root.height
             verticalAlignment: Text.AlignVCenter
             visible: root.toggle
-            text: root.mic ? "microphone" : "caps lock"
+            text: Lang.say(root.mic ? "microphone" : "caps lock")
             color: root.ink
             font.pixelSize: Theme.fsS
         }
@@ -133,7 +133,7 @@ Panel {
             verticalAlignment: Text.AlignVCenter
             visible: root.toggle
             opacity: Math.max(0, 1 - 2 * root.said)
-            text: root.found ? "off" : "--"
+            text: Lang.say(root.found ? "off" : "--")
             color: root.ink
             font.pixelSize: Theme.fsS
         }
@@ -144,7 +144,7 @@ Panel {
             verticalAlignment: Text.AlignVCenter
             visible: root.toggle
             opacity: Math.max(0, 2 * root.said - 1)
-            text: "on"
+            text: Lang.say("on")
             color: root.ink
             font.pixelSize: Theme.fsS
         }

@@ -129,7 +129,7 @@ Panel {
 
     Txt {
         anchors.centerIn: parent
-        text: "no wallpapers"
+        text: Lang.say("no wallpapers")
         visible: root.n === 0
         opacity: Theme.dimEmpty
     }

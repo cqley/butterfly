@@ -137,7 +137,7 @@ Singleton {
 
     function label(i) {
         const t = deviceName(current(i))
-        return t === "" ? (i === 0 ? "no output" : "no input") : t
+        return t === "" ? Lang.say(i === 0 ? "no output" : "no input") : t
     }
 
     function list(i) {
