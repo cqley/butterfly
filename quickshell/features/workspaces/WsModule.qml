@@ -8,4 +8,5 @@ WorkspaceStrip {
     count: Workspaces.count
     total: Workspaces.total
     filled: Workspaces.filled
+    urgent: Workspaces.urgent
 }

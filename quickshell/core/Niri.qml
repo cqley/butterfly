@@ -7,6 +7,7 @@ Singleton {
     id: root
 
     property var workspaces: []
+    property bool overview: false
     readonly property var focused: root.workspaces.find(w => w.is_focused) || null
 
     function apply(ev) {
@@ -22,12 +23,20 @@ Singleton {
                 is_active: w.output === hit.output ? w.id === id : w.is_active,
                 is_focused: focus ? w.id === id : w.is_focused
             }))
+        } else if (ev.WorkspaceUrgencyChanged) {
+            const d = ev.WorkspaceUrgencyChanged
+            root.workspaces = root.workspaces.map(w => w.id === d.id
+                ? Object.assign({}, w, { is_urgent: d.urgent }) : w)
+        } else if (ev.OverviewOpenedOrClosed) {
+            root.overview = ev.OverviewOpenedOrClosed.is_open
         } else if (ev.WorkspaceActiveWindowChanged) {
             const d = ev.WorkspaceActiveWindowChanged
             root.workspaces = root.workspaces.map(w => w.id === d.workspace_id
                 ? Object.assign({}, w, { active_window_id: d.active_window_id }) : w)
         }
     }
+
+    onOverviewChanged: if (root.overview) Modal.close("")
 
     Process {
         id: stream
@@ -40,7 +49,11 @@ Singleton {
                 } catch (e) {}
             }
         }
-        onExited: if (Compositor.isNiri) retry.restart()
+        onExited: {
+            root.overview = false
+            if (Compositor.isNiri)
+                retry.restart()
+        }
     }
 
     Timer {

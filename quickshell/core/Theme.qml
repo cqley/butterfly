@@ -532,6 +532,8 @@ Singleton {
     readonly property bool wsClick: cfg("wsClick", false)
     readonly property real wsHotLift: 0.45
     readonly property int wsCountMax: 5
+    readonly property color wsUrgent: red
+    readonly property int wsModeMaxW: 120
     readonly property int wsCount: cfg("wsCount", 5, 3, wsCountMax)
     readonly property int wsGap: cfg("wsGap", 8, 2, 20)
     readonly property int wsPad: cfg("wsPad", 7, 0, 24)

@@ -36,7 +36,7 @@ Scope {
 
             PanelWindow {
                 id: win
-                readonly property bool covered: Compositor.isLucy && Lucy.fullscreenOn(modelData.name)
+                readonly property bool covered: Compositor.fullscreenOn(modelData.name)
                 readonly property bool modal: Locker.covering || !covered && Modal.base !== "" && Modal.base !== "settings"
                 property var pillMask: Region { item: pill.hitTarget }
                 property var openMask: Region { width: win.width; height: win.height }

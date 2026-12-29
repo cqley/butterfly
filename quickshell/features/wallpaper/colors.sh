@@ -113,6 +113,17 @@ sync_sway_border_color() {
     [[ -n $sock ]] && SWAYSOCK="$sock" swaymsg -- "${args[@]}" >/dev/null 2>&1 || true
 }
 
+sync_mango_border_color() {
+    local accent=0x${1#\#}ff cfg
+    for cfg in "$HOME"/.config/mango/config.{conf,toml}; do
+        [[ -f $cfg ]] || continue
+        sed -i -E "s/^([[:space:]]*focus_color[[:space:]]*=[[:space:]]*)0x[0-9A-Fa-f]{8}/\1${accent}/" "$cfg"
+        break
+    done
+    [[ -n ${MANGO_INSTANCE_SIGNATURE:-} ]] && command -v mmsg >/dev/null 2>&1 || return 0
+    mmsg dispatch "setoption,focus_color,$accent" >/dev/null 2>&1 || true
+}
+
 split_rgb() {
     local h=${1#\#}
     R=$((16#${h:0:2})) G=$((16#${h:2:2})) B=$((16#${h:4:2}))
@@ -1361,6 +1372,7 @@ main() {
         fi
         sync_niri_border_color "$accent"
         sync_sway_border_color "$accent"
+        sync_mango_border_color "$accent"
         sync_kde_colors "$dest/kdeglobals"
         sync_qtct
         reload_apps

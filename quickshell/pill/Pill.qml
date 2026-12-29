@@ -492,6 +492,12 @@ Item {
                 offsetXFn: () => Theme.wsOffsetX, offsetYFn: () => Theme.wsOffsetY
             },
             {
+                key: "mode", component: modeContent,
+                shownFn: () => on(KeyMode.mode !== "", "left"),
+                sizeFn: () => Theme.h, contentWidthFn: () => KeyMode.span,
+                clockGapFn: () => Theme.wsClockGap
+            },
+            {
                 key: "battery", component: batteryContent,
                 shownFn: () => on(Battery.shown && Battery.available, Theme.batPlace),
                 morphsFn: () => Theme.dashBattery && Battery.available,
@@ -553,6 +559,11 @@ Item {
             hot: root.idleHotIn(rightStrip)
             live: root.wsRight && !root.hideIdleIcons
         }
+    }
+
+    Component {
+        id: modeContent
+        ModeLabel { anchors.fill: parent }
     }
 
     Component {

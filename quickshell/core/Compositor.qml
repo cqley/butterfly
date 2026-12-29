@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 
 Singleton {
     id: root
@@ -8,24 +9,34 @@ Singleton {
     readonly property bool isHyprland: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
     readonly property bool isNiri: !isHyprland && !!Quickshell.env("NIRI_SOCKET")
     readonly property bool isSway: !isHyprland && !isNiri && !!Quickshell.env("SWAYSOCK")
-    readonly property bool isLucy: !isHyprland && !isNiri && !isSway && !!Quickshell.env("LUCY_SOCKET")
-    readonly property string backend: isHyprland ? "hyprland" : isNiri ? "niri" : isSway ? "sway" : isLucy ? "lucy" : ""
+    readonly property bool isMango: !isHyprland && !isNiri && !isSway && !!Quickshell.env("MANGO_INSTANCE_SIGNATURE")
+    readonly property bool isLucy: !isHyprland && !isNiri && !isSway && !isMango && !!Quickshell.env("LUCY_SOCKET")
+    readonly property string backend: isHyprland ? "hyprland" : isNiri ? "niri" : isSway ? "sway" : isMango ? "mango" : isLucy ? "lucy" : ""
 
-    readonly property bool supportsWindowTargets: isHyprland || isSway || isLucy
+    readonly property bool supportsWindowTargets: isHyprland || isSway || isMango || isLucy
     readonly property bool supportsNativeWindowShot: isNiri
-    readonly property bool supportsCursorSeed: isHyprland || isLucy
+    readonly property bool supportsCursorSeed: isHyprland || isMango || isLucy
 
     readonly property var activeWindowCmd: isHyprland ? ["hyprctl", "-j", "activewindow"]
         : isSway ? ["swaymsg", "-r", "-t", "get_tree"]
+        : isMango ? ["mmsg", "get", "focusing-client"]
         : isLucy ? ["lucyctl", "activewindow"]
         : []
-    readonly property var cursorPosCmd: isHyprland ? ["hyprctl", "cursorpos"] : isLucy ? ["lucyctl", "cursorpos"] : []
+    readonly property var cursorPosCmd: isHyprland ? ["hyprctl", "cursorpos"] : isMango ? ["mmsg", "get", "cursorpos"] : isLucy ? ["lucyctl", "cursorpos"] : []
     readonly property var windowListCmd: isHyprland
         ? ["sh", "-c", "hyprctl -j monitors; echo '@@split@@'; hyprctl -j clients"]
         : isSway ? ["swaymsg", "-r", "-t", "get_tree"]
+        : isMango ? ["mmsg", "get", "all-clients"]
         : isLucy ? ["lucyctl", "windows"]
         : []
     readonly property var pickWindowCmd: isNiri ? ["niri", "msg", "--json", "pick-window"] : []
+
+    function fullscreenOn(name) {
+        if (root.isLucy)
+            return Lucy.fullscreenOn(name)
+        return !Niri.overview && ToplevelManager.toplevels.values.some(t => t.fullscreen && t.activated
+            && t.screens.some(s => s && s.name === name))
+    }
 
     function nativeWindowShotCmd(file, id) {
         if (!root.isNiri)
@@ -44,6 +55,8 @@ Singleton {
             return ["niri", "msg", "action", "focus-workspace", String(n)]
         if (root.isSway)
             return name ? ["swaymsg", "workspace", name] : ["swaymsg", "workspace", "number", String(n)]
+        if (root.isMango)
+            return ["mmsg", "dispatch", "view," + n]
         if (root.isLucy)
             return ["lucyctl", "workspace", String(n)]
         return []
@@ -54,10 +67,15 @@ Singleton {
             isHyprland ? "hyprctl dispatch exit"
             : isNiri ? "niri msg action quit --skip-confirmation"
             : isSway ? "swaymsg exit"
+            : isMango ? "mmsg dispatch quit"
             : isLucy ? "lucyctl exit"
             : "true")]
 
     function parseCursorPos(text) {
+        if (root.isMango) {
+            const p = root.parseJson(text)
+            return p && isFinite(p.x) && isFinite(p.y) ? { x: p.x, y: p.y } : null
+        }
         const parts = text.trim().split(",")
         if (parts.length !== 2)
             return null
@@ -100,6 +118,8 @@ Singleton {
             const v = root.swayViews(d, []).find(n => n.focused)
             return v ? root.swayBox(v) : null
         }
+        if (root.isMango)
+            return d.width > 0 ? { x: d.x, y: d.y, w: d.width, h: d.height } : null
         if (!d.at || !d.size)
             return null
         return { x: d.at[0], y: d.at[1], w: d.size[0], h: d.size[1] }
@@ -109,6 +129,11 @@ Singleton {
         if (root.isSway) {
             const d = root.parseJson(text)
             return d ? root.swayViews(d, []).filter(v => v.visible).map(root.swayBox) : []
+        }
+        if (root.isMango) {
+            const d = root.parseJson(text)
+            const rank = c => (c.is_overlay ? 8 : 0) + (c.is_fullscreen ? 4 : 0) + (c.is_floating ? 2 : 0) + (c.is_focused ? 1 : 0)
+            return d && d.clients ? d.clients.filter(c => c.is_visible && !c.is_minimized).sort((a, b) => rank(b) - rank(a)).map(c => ({ x: c.x, y: c.y, w: c.width, h: c.height })) : []
         }
         if (root.isLucy) {
             const d = root.parseJson(text)

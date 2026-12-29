@@ -16,7 +16,7 @@ Singleton {
                 const raw = ws.lastIpcObject
                 const n = tracked ? ws.toplevels.values.length
                                   : (raw && raw.windows !== undefined ? raw.windows : 0)
-                return { id: ws.id, filled: n > 0 }
+                return { id: ws.id, filled: n > 0, urgent: ws.urgent }
             })
         }
         if (Compositor.isSway) {
@@ -25,7 +25,7 @@ Singleton {
             return list.map(ws => {
                 const raw = ws.lastIpcObject
                 return { id: ws.number >= 1 ? ws.number : ++next, name: ws.name, named: ws.number < 1,
-                         filled: !!(raw && raw.focus && raw.focus.length > 0) }
+                         filled: !!(raw && raw.focus && raw.focus.length > 0), urgent: ws.urgent }
             })
         }
         if (Compositor.isNiri) {
@@ -33,8 +33,11 @@ Singleton {
             if (!f)
                 return []
             return Niri.workspaces.filter(w => w.output === f.output && (w.is_active || w.active_window_id !== null))
-                                  .map(w => ({ id: w.idx, filled: w.active_window_id !== null }))
+                                  .map(w => ({ id: w.idx, filled: w.active_window_id !== null, urgent: !!w.is_urgent }))
         }
+        if (Compositor.isMango)
+            return Mango.tags.filter(t => t.client_count > 0 || Mango.shown.indexOf(t.index) >= 0)
+                             .map(t => ({ id: t.index, filled: t.client_count > 0, urgent: t.is_urgent }))
         if (Compositor.isLucy)
             return Lucy.workspaces.map(w => ({ id: w.id, filled: w.windows > 0 }))
         return []
@@ -53,6 +56,8 @@ Singleton {
             return I3.focusedMonitor ? I3.focusedMonitor.name : ""
         if (Compositor.isNiri)
             return Niri.focused ? Niri.focused.output || "" : ""
+        if (Compositor.isMango)
+            return Mango.focused ? Mango.focused.name : ""
         if (Compositor.isLucy)
             return Lucy.monitor
         return ""
@@ -76,6 +81,8 @@ Singleton {
         }
         if (Compositor.isNiri)
             return Niri.focused ? Niri.focused.idx : 0
+        if (Compositor.isMango)
+            return Mango.tag
         if (Compositor.isLucy)
             return Lucy.workspace
         return 0
@@ -114,6 +121,18 @@ Singleton {
             const slot = s.id - 1
             if (slot >= 0 && slot < root.total)
                 out[slot] = out[slot] || s.filled
+        }
+        return out
+    }
+
+    readonly property var urgent: {
+        const out = root.filled.map(() => false)
+        if (!root.wired)
+            return out
+        for (const s of root.spaces) {
+            const slot = s.id - 1
+            if (s.urgent && s.id !== root.current && slot >= 0 && slot < root.total)
+                out[slot] = true
         }
         return out
     }
@@ -253,7 +272,7 @@ Singleton {
                  + " · " + Theme.wsPlace + " · " + (Theme.wsVertical ? "bars" : "dots")
                  + " · ws " + root.current + " on " + (root.output || "?") + " · " + Compositor.backend
                  + " · slot " + (root.index + 1) + " of " + root.total + ", " + root.count + " shown"
-                 + " · filled [" + root.filled + "]"
+                 + " · filled [" + root.filled + "] · urgent [" + root.urgent + "]"
         }
     }
 }

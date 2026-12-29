@@ -16,6 +16,7 @@ Item {
     property real position: 0
     property real scroll: 0
     property var filled: []
+    property var urgent: []
     property color dimInk: Theme.fg
     property color liveInk: Theme.fg
     property color activeInk: Theme.fg
@@ -80,7 +81,7 @@ Item {
                     readonly property real seen: pip.x - root.scroll * root.pitch + root.pipW / 2
                     readonly property real past: Math.max(0, -pip.seen) + Math.max(0, pip.seen - root.span)
                     readonly property real edge: Math.max(0, 1 - pip.past / (root.pitch / 2))
-                    readonly property color base: root.filled[pip.index] ? root.liveInk : root.dimInk
+                    readonly property color base: root.urgent[pip.index] ? Theme.wsUrgent : root.filled[pip.index] ? root.liveInk : root.dimInk
 
                     x: root.reflow
                         ? pip.index * root.pitch + (root.act - root.pipW) * pip.lead

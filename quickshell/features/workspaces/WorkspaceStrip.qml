@@ -8,6 +8,7 @@ Item {
     property int count: Theme.wsCount
     property int total: Theme.wsCount
     property var filled: []
+    property var urgent: []
     property bool live: true
     property bool vert: false
     property real layoutFade: 0
@@ -197,6 +198,7 @@ Item {
                 position: slide.value
                 scroll: root.scroll
                 filled: root.filled
+                urgent: root.urgent
                 dimInk: root.dimInk
                 liveInk: root.liveInk
                 activeInk: root.activeInk
@@ -220,6 +222,7 @@ Item {
                 position: slide.value
                 scroll: root.scroll
                 filled: root.filled
+                urgent: root.urgent
                 dimInk: root.dimInk
                 liveInk: root.liveInk
                 activeInk: root.activeInk
