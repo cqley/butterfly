@@ -530,6 +530,7 @@ Singleton {
     readonly property bool wsVertical: cfg("wsVertical", false)
     readonly property bool wsAccent: cfg("wsAccent", true)
     readonly property bool wsClick: cfg("wsClick", false)
+    readonly property bool wsOsd: cfg("wsOsd", false)
     readonly property real wsHotLift: 0.45
     readonly property int wsCountMax: 5
     readonly property color wsUrgent: red

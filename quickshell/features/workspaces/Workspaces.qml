@@ -213,6 +213,37 @@ Singleton {
         root.adopt()
     }
 
+    // osd
+    property int seen: 0
+    property string seenOn: ""
+    property int picked: 0
+
+    onCurrentChanged: turn.restart()
+    onSyncedChanged: turn.restart()
+    onOutputChanged: turn.restart()
+
+    function pick(id) {
+        if (id !== root.current)
+            root.picked = id
+        root.focus(id)
+    }
+
+    Timer {
+        id: turn
+        interval: 0
+        onTriggered: {
+            if (!root.synced || root.liveId < 1)
+                return
+            const turned = root.seen > 0 && root.seen !== root.current && root.seenOn === root.output
+            const own = root.picked === root.current
+            root.seen = root.current
+            root.seenOn = root.output
+            root.picked = 0
+            if (Theme.wsOsd && turned && !own && (Modal.base === "" || Modal.base === "settings"))
+                Osd.flash("workspace")
+        }
+    }
+
     function focus(id) {
         const n = Math.round(Number(id))
         if (!root.available || !(n >= 1) || n === root.current || switcher.running)

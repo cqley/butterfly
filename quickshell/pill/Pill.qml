@@ -874,7 +874,7 @@ Item {
                 }
                 const hit = root.idleWsHit(p.position)
                 if (hit) {
-                    Workspaces.focus(hit.slot + 1)
+                    Workspaces.pick(hit.slot + 1)
                     return
                 }
                 root.pop(islandPop.primary)

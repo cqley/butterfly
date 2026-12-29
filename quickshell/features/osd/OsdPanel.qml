@@ -2,6 +2,7 @@ import qs.core
 import qs.motion
 import qs.ui
 import qs.features.audio
+import qs.features.workspaces
 import QtQuick
 
 Panel {
@@ -15,6 +16,8 @@ Panel {
     readonly property bool volume: root.kind === "volume"
     readonly property bool mic: root.kind === "mic"
     readonly property bool caps: root.kind === "caps"
+    readonly property bool workspace: root.kind === "workspace"
+    readonly property bool toggle: root.mic || root.caps
     readonly property bool gauge: root.volume || root.kind === "brightness"
     readonly property bool capsOn: Caps.on
     readonly property bool found: root.volume ? Audio.outReady : !root.mic || Audio.inReady
@@ -22,6 +25,7 @@ Panel {
     readonly property real level: root.volume ? Audio.outLevel
         : root.mic ? (Audio.inReady && !Audio.inMuted ? 1 : 0)
         : root.caps ? (root.capsOn ? 1 : 0)
+        : root.workspace ? 0
         : Osd.bright
     readonly property int waveTier: !root.volume || root.muted || root.level <= 0 ? 0
         : root.level < Theme.audioWaveLowAt ? 1
@@ -60,7 +64,7 @@ Panel {
         NumberAnimation { target: face; property: "opacity"; to: 1; duration: Theme.glide; easing.type: Theme.ease }
     }
 
-    width: Theme.osdW
+    width: root.workspace && !Theme.wide ? Math.max(Theme.w, Workspaces.span + 2 * Theme.osdPad) : Theme.osdW
     height: Theme.h
 
     Spring {
@@ -91,7 +95,14 @@ Panel {
         id: face
         anchors.fill: parent
 
+        Loader {
+            x: Theme.mid(root.width, width)
+            active: Theme.wsOsd
+            sourceComponent: WsModule { live: root.workspace && root.visible }
+        }
+
         OsdGlyph {
+            visible: !root.workspace
             x: Theme.osdPad
             y: Theme.mid(root.height, Theme.osdIcon)
             path: root.volume ? Theme.audioSpeakerPath
@@ -110,7 +121,7 @@ Panel {
             x: Theme.osdPad + Theme.osdIcon + Theme.osdGap
             height: root.height
             verticalAlignment: Text.AlignVCenter
-            visible: !root.gauge
+            visible: root.toggle
             text: root.mic ? "microphone" : "caps lock"
             color: root.ink
             font.pixelSize: Theme.fsS
@@ -120,7 +131,7 @@ Panel {
             x: root.width - Theme.osdPad - width
             height: root.height
             verticalAlignment: Text.AlignVCenter
-            visible: !root.gauge
+            visible: root.toggle
             opacity: Math.max(0, 1 - 2 * root.said)
             text: root.found ? "off" : "--"
             color: root.ink
@@ -131,7 +142,7 @@ Panel {
             x: root.width - Theme.osdPad - width
             height: root.height
             verticalAlignment: Text.AlignVCenter
-            visible: !root.gauge
+            visible: root.toggle
             opacity: Math.max(0, 2 * root.said - 1)
             text: "on"
             color: root.ink

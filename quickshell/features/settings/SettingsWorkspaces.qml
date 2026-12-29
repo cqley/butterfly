@@ -120,6 +120,19 @@ Column {
         }
 
         SettingsRow {
+            label: "show briefly when switching"
+            token: "wsOsd"
+
+            SettingsToggle {
+                checked: Theme.wsOsd
+                onToggled: on => {
+                    Cfg.set("wsOsd", on)
+                    Cfg.flush()
+                }
+            }
+        }
+
+        SettingsRow {
             label: "accent the active workspace"
             token: "wsAccent"
 
