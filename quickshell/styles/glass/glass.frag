@@ -139,10 +139,11 @@ void main() {
         float ang = atan(v.x / h.x, -v.y / h.y);
         float rel = mod(ang - angle + PI, 2.0 * PI) - PI;
         float face = exp(-rel * rel * 2.2);
-        float back = exp(-pow(abs(rel) - PI, 2.0) * 3.0) * 0.3;
+        float far = mod(ang - angle, 2.0 * PI) - PI;
+        float back = exp(-far * far * 3.0) * 0.3;
         float lit = exp(-pow((d + 1.1) / 0.85, 2.0));
         float glow = exp(d / 4.0) * 0.3;
-        col += prism(rel / 1.1) * (lit * (face + back) + glow * face) * light;
+        col += (prism(rel / 1.1) * (lit + glow) * face + prism(-far / 1.1) * lit * back) * light;
 
         float hair = exp(-pow((d + 0.6) / 0.6, 2.0));
         col = mix(col, mix(vec3(1.0), col * 0.85, day), edge * (1.0 + day) * hair);

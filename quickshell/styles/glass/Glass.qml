@@ -151,7 +151,7 @@ Item {
         width: root.width + 2 * root.padX
         height: root.height + 2 * root.padY
         visible: root.ready
-        fragmentShader: Qt.resolvedUrl("glass.qsb")
+        fragmentShader: Qt.resolvedUrl("rim.qsb")
         property variant sharp: root.cur ? root.cur.sharp : flatTex
         property variant soft: root.cur ? root.cur.soft : flatTex
         readonly property var box: {
