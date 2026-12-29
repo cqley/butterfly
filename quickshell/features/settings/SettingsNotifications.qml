@@ -22,7 +22,7 @@ Column {
         }
 
         SettingsRow {
-            label: "body lines"
+            label: "popup body lines"
             token: "noteBodyLines"
             value: Theme.noteBodyLines + ""
 
@@ -37,7 +37,7 @@ Column {
         }
 
         SettingsRow {
-            label: "time on screen"
+            label: "popup time"
             token: "dwell"
             value: (Theme.dwell / 1000).toFixed(1) + " s"
 
@@ -52,7 +52,7 @@ Column {
         }
 
         SettingsRow {
-            label: "time on screen (critical)"
+            label: "popup time (critical)"
             token: "dwellCritical"
             value: (Theme.dwellCritical / 1000).toFixed(1) + " s"
 
@@ -83,7 +83,7 @@ Column {
 
     SettingsGroup {
         SettingsRow {
-            label: "rows shown"
+            label: "rows in the center"
             token: "centerRows"
             value: Theme.centerRows + ""
 

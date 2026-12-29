@@ -9,7 +9,36 @@ Column {
 
     SettingsGroup {
         SettingsRow {
-            label: "pill width"
+            label: "wide bar"
+            token: "wide"
+
+            SettingsToggle {
+                checked: Theme.wide
+                onToggled: on => {
+                    Cfg.set("wide", on)
+                    Cfg.flush()
+                }
+            }
+        }
+
+        SettingsRow {
+            label: "notch mode"
+            token: "notch"
+            off: Theme.retro ? "off in retro mode" : Theme.paper ? "off in paper mode" : ""
+
+            SettingsToggle {
+                checked: Theme.notch
+                onToggled: on => {
+                    Cfg.set("notch", on)
+                    Cfg.flush()
+                }
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingsRow {
+            label: "width"
             token: Theme.wide ? "wideW" : "w"
             value: (Theme.wide ? Theme.wideW : Theme.w) + " px"
 
@@ -40,7 +69,7 @@ Column {
         }
 
         SettingsRow {
-            label: "pill height"
+            label: "height"
             token: "h"
             value: Theme.h + " px"
 
@@ -55,16 +84,18 @@ Column {
         }
 
         SettingsRow {
-            label: "notch mode"
-            token: "notch"
-            off: Theme.retro ? "off in retro mode" : Theme.paper ? "off in paper mode" : ""
+            label: "side padding"
+            token: "pad"
+            value: Theme.pad + " px"
+            off: Theme.wide ? "off in wide mode" : ""
 
-            SettingsToggle {
-                checked: Theme.notch
-                onToggled: on => {
-                    Cfg.set("notch", on)
-                    Cfg.flush()
-                }
+            SettingsSlider {
+                from: 4
+                to: 40
+                step: 1
+                value: Theme.pad
+                onMoved: v => Cfg.set("pad", Math.round(v))
+                onCommitted: Cfg.flush()
             }
         }
 
@@ -80,21 +111,6 @@ Column {
                 step: 1
                 value: Theme.gap
                 onMoved: v => Cfg.set("gap", Math.round(v))
-                onCommitted: Cfg.flush()
-            }
-        }
-
-        SettingsRow {
-            label: "panel side padding"
-            token: "pad"
-            value: Theme.pad + " px"
-
-            SettingsSlider {
-                from: 4
-                to: 40
-                step: 1
-                value: Theme.pad
-                onMoved: v => Cfg.set("pad", Math.round(v))
                 onCommitted: Cfg.flush()
             }
         }

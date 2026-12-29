@@ -3,6 +3,7 @@ import QtQuick
 
 Column {
     id: root
+
     readonly property var formats: ["HH:mm", "hh:mm"]
 
     width: parent ? parent.width : 0
@@ -57,7 +58,7 @@ Column {
 
     SettingsGroup {
         SettingsRow {
-            label: "days shown"
+            label: "days in the week strip"
             token: "weekCells"
             value: Theme.weekCells + ""
 
@@ -70,9 +71,7 @@ Column {
                 onCommitted: Cfg.flush()
             }
         }
-    }
 
-    SettingsGroup {
         SettingsRow {
             label: "today highlight"
             token: "todayFill"

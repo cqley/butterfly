@@ -44,15 +44,32 @@ Column {
 
     SettingsGroup {
         SettingsRow {
-            label: "battery side"
-            token: "batPlace"
+            label: "battery"
+            token: "batOn"
 
-            SettingsSegmented {
-                options: root.sides
-                current: Math.max(0, root.sides.indexOf(Theme.batPlace))
-                onPicked: i => {
-                    Cfg.set("batPlace", root.sides[i])
+            SettingsToggle {
+                checked: Theme.batOn
+                onToggled: on => {
+                    Cfg.set("batOn", on)
                     Cfg.flush()
+                }
+            }
+        }
+
+        SettingsFold {
+            shown: Theme.batOn
+
+            SettingsRow {
+                label: "battery side"
+                token: "batPlace"
+
+                SettingsSegmented {
+                    options: root.sides
+                    current: Math.max(0, root.sides.indexOf(Theme.batPlace))
+                    onPicked: i => {
+                        Cfg.set("batPlace", root.sides[i])
+                        Cfg.flush()
+                    }
                 }
             }
         }
@@ -107,7 +124,7 @@ Column {
 
     SettingsGroup {
         SettingsRow {
-            label: "microphone"
+            label: "muted mic side"
             token: "micPlace"
 
             SettingsSegmented {
@@ -121,7 +138,7 @@ Column {
         }
 
         SettingsRow {
-            label: "recording dot"
+            label: "recording dot side"
             token: "recPlace"
 
             SettingsSegmented {

@@ -1155,7 +1155,7 @@ Singleton {
     readonly property real visLerp: 0.3
 
     // settings
-    readonly property int settingsW: cfg("settingsW", 860, 600, 1600)
+    readonly property int settingsW: cfg("settingsW", 920, 600, 1600)
     readonly property int settingsRadius: launchRadius
     readonly property int settingsPad: 14
     readonly property int settingsPadBottom: 16
@@ -1186,6 +1186,7 @@ Singleton {
     readonly property int settingsSidebarItemRadius: corner(settingsSidebarItemH / 2)
     readonly property int settingsSidebarPadX: 7
     readonly property int settingsSidebarGap: 3
+    readonly property int settingsSectionGap: 10
     readonly property int settingsLabelPx: fs(12)
     readonly property int settingsValuePx: fs(12)
     readonly property int settingsSidebarPx: fs(12)
@@ -1210,6 +1211,7 @@ Singleton {
     readonly property string settingsWorkspacesPath: "M4 12H4.01M20 12H20.01M9.5 12H14.5"
     readonly property string settingsIconsPath: "M4 4H10.5V20H4ZM13.5 4H20V20H13.5Z"
     readonly property string settingsStylePath: "M9.06 11.9L17.13 3.84A2.85 2.85 0 1 1 21.16 7.87L13.1 15.95M7.07 14.94C5.41 14.94 4.07 16.29 4.07 17.96C4.07 19.29 1.57 19.48 2.07 19.98C3.15 21.08 4.56 22 6.07 22C8.27 22 10.07 20.2 10.07 17.96A3.01 3.01 0 0 0 7.07 14.94Z"
+    readonly property string settingsColoursPath: "M12 3C12 3 5.5 10 5.5 14.5A6.5 6.5 0 0 0 18.5 14.5C18.5 10 12 3 12 3Z"
     readonly property string settingsMotionPath: "M3 12C5 6 7 6 9 12C11 18 13 18 15 12C17 6 19 6 21 12"
     readonly property string settingsRecordPath: "M6 6H13A3 3 0 0 1 16 9V15A3 3 0 0 1 13 18H6A3 3 0 0 1 3 15V9A3 3 0 0 1 6 6Z M16 11L21 8V16L16 13"
     readonly property real settingsScaleFrom: 0.9

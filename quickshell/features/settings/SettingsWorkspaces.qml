@@ -41,67 +41,6 @@ Column {
                     }
                 }
             }
-        }
-
-        SettingsRow {
-            label: "style"
-            token: "wsVertical"
-
-            SettingsSegmented {
-                options: ["dots", "bars"]
-                current: Theme.wsVertical ? 1 : 0
-                onPicked: i => {
-                    Cfg.set("wsVertical", i === 1)
-                    Cfg.flush()
-                }
-            }
-        }
-
-        SettingsRow {
-            label: "click to switch"
-            token: "wsClick"
-
-            SettingsToggle {
-                checked: Theme.wsClick
-                onToggled: on => {
-                    Cfg.set("wsClick", on)
-                    Cfg.flush()
-                }
-            }
-        }
-
-        SettingsRow {
-            label: "accent the active workspace"
-            token: "wsAccent"
-
-            SettingsToggle {
-                checked: Theme.wsAccent
-                onToggled: on => {
-                    Cfg.set("wsAccent", on)
-                    Cfg.flush()
-                }
-            }
-        }
-    }
-
-    SettingsGroup {
-        SettingsRow {
-            label: "visible workspaces"
-            token: "wsCount"
-            value: Theme.wsCount + ""
-
-            SettingsSlider {
-                from: 3
-                to: Theme.wsCountMax
-                step: 1
-                value: Theme.wsCount
-                onMoved: v => Cfg.set("wsCount", Math.round(v))
-                onCommitted: Cfg.flush()
-            }
-        }
-
-        SettingsFold {
-            shown: Theme.wsOn
 
             SettingsRow {
                 label: "gap to the clock"
@@ -132,6 +71,63 @@ Column {
                     value: Theme.wsPad
                     onMoved: v => Cfg.set("wsPad", Math.round(v))
                     onCommitted: Cfg.flush()
+                }
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingsRow {
+            label: "style"
+            token: "wsVertical"
+
+            SettingsSegmented {
+                options: ["dots", "bars"]
+                current: Theme.wsVertical ? 1 : 0
+                onPicked: i => {
+                    Cfg.set("wsVertical", i === 1)
+                    Cfg.flush()
+                }
+            }
+        }
+
+        SettingsRow {
+            label: "visible workspaces"
+            token: "wsCount"
+            value: Theme.wsCount + ""
+
+            SettingsSlider {
+                from: 3
+                to: Theme.wsCountMax
+                step: 1
+                value: Theme.wsCount
+                onMoved: v => Cfg.set("wsCount", Math.round(v))
+                onCommitted: Cfg.flush()
+            }
+        }
+
+        SettingsRow {
+            label: "click to switch"
+            token: "wsClick"
+
+            SettingsToggle {
+                checked: Theme.wsClick
+                onToggled: on => {
+                    Cfg.set("wsClick", on)
+                    Cfg.flush()
+                }
+            }
+        }
+
+        SettingsRow {
+            label: "accent the active workspace"
+            token: "wsAccent"
+
+            SettingsToggle {
+                checked: Theme.wsAccent
+                onToggled: on => {
+                    Cfg.set("wsAccent", on)
+                    Cfg.flush()
                 }
             }
         }
@@ -282,39 +278,7 @@ Column {
 
     SettingsGroup {
         SettingsRow {
-            label: "long jump easing"
-            token: "wsSpread"
-            value: Math.round(Theme.wsSpread * 100) + "%"
-
-            SettingsSlider {
-                from: 0
-                to: 1
-                step: 0.05
-                value: Theme.wsSpread
-                onMoved: v => Cfg.set("wsSpread", Math.round(v * 100) / 100)
-                onCommitted: Cfg.flush()
-            }
-        }
-
-        SettingsRow {
-            label: "layout change"
-            token: "wsSwap"
-            value: Theme.wsSwap + " ms"
-
-            SettingsSlider {
-                from: 40
-                to: 300
-                step: 10
-                value: Theme.wsSwap
-                onMoved: v => Cfg.set("wsSwap", Math.round(v / 10) * 10)
-                onCommitted: Cfg.flush()
-            }
-        }
-    }
-
-    SettingsGroup {
-        SettingsRow {
-            label: "empty workspace"
+            label: "empty workspace opacity"
             token: "wsDotDim"
             value: Math.round(Theme.wsDotDim * 100) + "%"
 
@@ -329,7 +293,7 @@ Column {
         }
 
         SettingsRow {
-            label: "workspace with windows"
+            label: "workspace with windows opacity"
             token: "wsDotLive"
             value: Math.round(Theme.wsDotLive * 100) + "%"
 

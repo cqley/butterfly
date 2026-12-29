@@ -7,7 +7,7 @@ Column {
     readonly property var screens: Quickshell.screens.map(s => s.name)
 
     width: parent ? parent.width : 0
-    spacing: Theme.settingsSidebarItemH + Theme.settingsSidebarGap - Theme.settingsRowH
+    spacing: 2 * (Theme.settingsSidebarItemH + Theme.settingsSidebarGap) + Theme.settingsSectionGap - Theme.settingsRowH
 
     SettingsGroup {
         title: "display"

@@ -12,14 +12,12 @@ Item {
     id: popup
     property bool shown: Settings.open
     readonly property bool alive: pop.shaped > 0 || popup.shown
-    readonly property int sidebarContentH: Settings.categories.length * Theme.settingsSidebarItemH
-        + Math.max(0, Settings.categories.length - 1) * Theme.settingsSidebarGap
     readonly property real settle: Math.max(0, Math.min(1, pop.shaped))
     readonly property real contentProgress: Math.max(0, Math.min(1,
         (popup.settle - Theme.settingsContentDelay) / (1 - Theme.settingsContentDelay)))
 
     width: Theme.settingsW
-    height: popup.sidebarContentH + Theme.settingsPad + Theme.settingsPadBottom
+    height: Settings.span + Theme.settingsPad + Theme.settingsPadBottom
     x: parent ? Theme.mid(parent.width, width) : 0
     y: parent ? Theme.mid(parent.height, height) : 0
     visible: popup.alive
@@ -126,31 +124,40 @@ Item {
 
                     Spring {
                         id: mark
-                        target: Settings.selected * (Theme.settingsSidebarItemH + Theme.settingsSidebarGap)
+                        target: Settings.tabY(Settings.selected)
                         response: Theme.settingsMoveResponse
                         damping: Theme.settingsMoveDamping
                         epsilon: Theme.settleEps
                     }
                 }
 
-                Column {
-                    width: parent.width
-                    spacing: Theme.settingsSidebarGap
+                Repeater {
+                    model: Settings.sections
 
-                    Repeater {
-                        model: Settings.categories
+                    Rectangle {
+                        required property int index
+                        readonly property int next: Settings.categories.findIndex(c => c.section === index + 1)
+                        y: Settings.tabY(next) - Math.ceil((Theme.settingsSectionGap + Theme.settingsSidebarGap) / 2)
+                        width: parent.width
+                        height: 1
+                        color: Theme.settingsDivider
+                    }
+                }
 
-                        delegate: SettingsSidebarItem {
-                            required property var modelData
-                            required property int index
-                            icon: modelData.icon
-                            label: modelData.label
-                            selected: Settings.selected === index
-                            focus: index === 0
-                            onActivated: Settings.selected = index
-                            onSelectedChanged: if (selected && sidebar.activeFocus) forceActiveFocus()
-                            onStepped: d => Settings.move(d)
-                        }
+                Repeater {
+                    model: Settings.categories
+
+                    delegate: SettingsSidebarItem {
+                        required property var modelData
+                        required property int index
+                        y: Settings.tabY(index)
+                        icon: modelData.icon
+                        label: modelData.label
+                        selected: Settings.selected === index
+                        focus: index === 0
+                        onActivated: Settings.selected = index
+                        onSelectedChanged: if (selected && sidebar.activeFocus) forceActiveFocus()
+                        onStepped: d => Settings.move(d)
                     }
                 }
             }

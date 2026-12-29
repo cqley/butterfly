@@ -9,7 +9,7 @@ Column {
 
     SettingsGroup {
         SettingsRow {
-            label: "response"
+            label: "spring response"
             token: "springResponse"
             value: Theme.springResponse.toFixed(2) + " s"
 
@@ -24,7 +24,7 @@ Column {
         }
 
         SettingsRow {
-            label: "damping"
+            label: "spring damping"
             token: "springDamping"
             value: Theme.springDamping.toFixed(2)
 
@@ -37,9 +37,7 @@ Column {
                 onCommitted: Cfg.flush()
             }
         }
-    }
 
-    SettingsGroup {
         SettingsRow {
             label: "transition"
             token: "speed"
@@ -67,21 +65,6 @@ Column {
                 value: Theme.glide
                 onMoved: v => Cfg.set("glide", Math.round(v))
                 onCommitted: Cfg.flush()
-            }
-        }
-    }
-
-    SettingsGroup {
-        SettingsRow {
-            label: "blur reveal"
-            token: "blurReveal"
-
-            SettingsToggle {
-                checked: Theme.blurReveal
-                onToggled: on => {
-                    Cfg.set("blurReveal", on)
-                    Cfg.flush()
-                }
             }
         }
     }
@@ -207,6 +190,53 @@ Column {
                 value: Theme.dashMorphDamping
                 onMoved: v => Cfg.set("dashMorphDamping", Math.round(v * 100) / 100)
                 onCommitted: Cfg.flush()
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingsRow {
+            label: "workspace long jump easing"
+            token: "wsSpread"
+            value: Math.round(Theme.wsSpread * 100) + "%"
+
+            SettingsSlider {
+                from: 0
+                to: 1
+                step: 0.05
+                value: Theme.wsSpread
+                onMoved: v => Cfg.set("wsSpread", Math.round(v * 100) / 100)
+                onCommitted: Cfg.flush()
+            }
+        }
+
+        SettingsRow {
+            label: "workspace layout change"
+            token: "wsSwap"
+            value: Theme.wsSwap + " ms"
+
+            SettingsSlider {
+                from: 40
+                to: 300
+                step: 10
+                value: Theme.wsSwap
+                onMoved: v => Cfg.set("wsSwap", Math.round(v / 10) * 10)
+                onCommitted: Cfg.flush()
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingsRow {
+            label: "blur reveal"
+            token: "blurReveal"
+
+            SettingsToggle {
+                checked: Theme.blurReveal
+                onToggled: on => {
+                    Cfg.set("blurReveal", on)
+                    Cfg.flush()
+                }
             }
         }
     }
