@@ -149,6 +149,36 @@ Scope {
         }
     }
 
+    Variants {
+        model: Quickshell.screens.filter(s => !Theme.shellScreens.includes(s))
+
+        PanelWindow {
+            id: away
+            required property var modelData
+            readonly property bool open: Modal.base !== ""
+            property var openMask: Region { width: away.width; height: away.height }
+            property var closedMask: Region {}
+
+            screen: modelData
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+            exclusionMode: ExclusionMode.Ignore
+            color: "transparent"
+            mask: open ? openMask : closedMask
+            WlrLayershell.namespace: "quickshell-away"
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onPressed: Modal.dismiss()
+            }
+        }
+    }
+
     LockSession {}
 
     Usb {}
