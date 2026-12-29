@@ -50,6 +50,50 @@ Item {
         return v === undefined ? null : v
     }
 
+    // keys
+
+    property var at: null
+    readonly property var sel: root.at && root.at.shown && root.at.hoverable ? root.at : null
+    readonly property var grid: [[batCell, bellCell], [netCell, btCell, volCell]]
+
+    onShownChanged: if (!shown) at = null
+
+    function cells(r) {
+        return root.grid[r].filter(c => c.shown && c.hoverable)
+    }
+
+    function step(dx, dy) {
+        const row = root.grid[0].includes(root.sel) ? 0 : 1
+        const here = root.cells(row)
+        const there = root.cells(1 - row)
+        if (!root.sel) {
+            root.at = here[0] || there[0] || null
+            return
+        }
+        if (dx !== 0) {
+            root.at = here[(here.indexOf(root.sel) + dx + here.length) % here.length]
+            return
+        }
+        const far = c => Math.abs(c.homeCx - root.sel.homeCx)
+        if (dy !== 0 && there.length > 0)
+            root.at = there.reduce((a, c) => far(c) < far(a) ? c : a)
+    }
+
+    Keys.onPressed: e => Binds.run(e, {
+        left: () => root.step(-1, 0),
+        right: () => root.step(1, 0),
+        up: () => root.step(0, -1),
+        down: () => root.step(0, 1),
+        accept: () => {
+            if (root.sel && root.sel.live)
+                root.sel.activated()
+        },
+        second: () => {
+            if (root.sel && root.sel.live && root.sel.togglable)
+                root.sel.toggled()
+        }
+    })
+
     // content
 
     readonly property int notes: Notifs.history.length
@@ -176,6 +220,8 @@ Item {
         height: Theme.dashRowH
 
         DashCell {
+            id: batCell
+            selected: root.sel === batCell
             shown: Theme.dashBattery && root.onBattery
             contentW: bat.width
             origin: root.origin("battery")
@@ -328,6 +374,8 @@ Item {
         height: Theme.dashRowH
 
         DashCell {
+            id: bellCell
+            selected: root.sel === bellCell
             shown: Theme.dashNotes
             contentW: Theme.dashGlyph
             hoverable: true
@@ -429,6 +477,8 @@ Item {
         height: Theme.dashRow2H
 
         DashCell {
+            id: netCell
+            selected: root.sel === netCell
             shown: Theme.dashNet
             gap: Theme.dashStatusGap
             contentW: sig.width
@@ -446,6 +496,8 @@ Item {
         }
 
         DashCell {
+            id: btCell
+            selected: root.sel === btCell
             shown: Theme.dashBt
             gap: Theme.dashStatusGap
             contentW: Theme.dashGlyph
@@ -465,6 +517,8 @@ Item {
         }
 
         DashCell {
+            id: volCell
+            selected: root.sel === volCell
             shown: Theme.dashVolume
             gap: Theme.dashStatusGap
             contentW: Theme.dashVolW

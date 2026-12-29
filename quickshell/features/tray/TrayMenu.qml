@@ -30,6 +30,11 @@ Pick {
             items[sel].activate()
     }
 
+    function scroll(d) {
+        if (items[sel])
+            items[sel].scroll(d, false)
+    }
+
     function enter() {
         const it = items[sel]
         if (it && it.hasMenu)
@@ -45,7 +50,10 @@ Pick {
 
     keys: ({
         cancel: () => Tray.open = false,
-        accept: () => root.enter()
+        accept: () => root.enter(),
+        second: () => root.run(),
+        pageUp: () => root.scroll(Theme.trayKeyScroll),
+        pageDown: () => root.scroll(-Theme.trayKeyScroll)
     })
 
     Txt {

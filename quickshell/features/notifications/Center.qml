@@ -12,6 +12,10 @@ Pick {
     property var faded: ({})
     property real selFade: root.n > 0 ? 1 : 0
     property int shifting: 0
+    property int btn: 0
+    readonly property bool clearLit: clearArea.containsMouse || root.btn === 2
+    readonly property bool dndLit: dndArea.containsMouse || root.btn === 1
+    property real rowLit: root.btn > 0 ? 0 : 1
     readonly property bool bellUp: root.n > 0 && bell.opacity > Theme.centerClearFade
 
     n: view.length
@@ -24,6 +28,14 @@ Pick {
     entries: view
     identity: it => it.key
     holdResync: false
+
+    onPxChanged: btn = 0
+    onPyChanged: btn = 0
+    onNChanged: if (n === 0 && btn > 1) btn = 1
+
+    Behavior on rowLit {
+        NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
+    }
 
     Component.onCompleted: view = items
 
@@ -95,8 +107,19 @@ Pick {
         apply()
     }
 
+    function step(d, wrap) {
+        if (btn > 0)
+            btn = 0
+        else
+            move(d, wrap)
+    }
+
     function run() {
-        if (n && view[sel])
+        if (btn === 1)
+            Notifs.toggleDnd()
+        else if (btn === 2)
+            Notifs.clear()
+        else if (n && view[sel])
             Notifs.forget(view[sel].key)
     }
 
@@ -118,14 +141,24 @@ Pick {
         now = Date.now()
         view = items
         reset()
+        btn = 0
         anchor = ""
         remember()
     }
 
-    keys: ({
+    keys: Object.assign(Binds.list((d, w) => root.step(d, w), () => root.n), {
         cancel: () => Notifs.open = false,
         accept: () => root.run(),
-        delete: () => root.run()
+        second: () => {
+            if (root.btn === 0 && root.view[root.sel])
+                Notifs.focusEntry(root.view[root.sel].key)
+        },
+        delete: () => {
+            if (root.btn === 0)
+                root.run()
+        },
+        right: () => root.btn = Math.min(root.n > 0 ? 2 : 1, root.btn + 1),
+        left: () => root.btn = Math.max(0, root.btn - 1)
     })
 
     Column {
@@ -144,11 +177,11 @@ Pick {
                 width: Theme.centerBtn
                 height: Theme.centerBtn
                 radius: Theme.corner(width / 2)
-                property real lit: dndArea.containsMouse ? 1 : 0
+                property real lit: root.dndLit ? 1 : 0
                 property real on: Notifs.dnd ? 1 : 0
                 color: Theme.blend(Theme.blend(Theme.chip, Theme.tile, lit), Theme.blend(Theme.dndTone, Theme.dndToneHover, lit), on)
                 border.width: Theme.surfaceBorderWidth
-                border.color: dndArea.containsMouse ? Theme.surfaceBorderHover : Theme.surfaceBorder
+                border.color: root.dndLit ? Theme.surfaceBorderHover : Theme.surfaceBorder
                 scale: dndScale.shaped
                 antialiasing: true
 
@@ -167,7 +200,7 @@ Pick {
                 ScaleSpring {
                     id: dndScale
                     size: Theme.centerBtn
-                    target: dndArea.pressed ? Theme.feedbackPressScale : dndArea.containsMouse ? Theme.feedbackHoverScale : 1
+                    target: dndArea.pressed ? Theme.feedbackPressScale : root.dndLit ? Theme.feedbackHoverScale : 1
                 }
 
                 Shape {
@@ -227,10 +260,10 @@ Pick {
                 width: Theme.centerBtn
                 height: Theme.centerBtn
                 radius: Theme.corner(width / 2)
-                property real lit: clearArea.containsMouse ? 1 : 0
+                property real lit: root.clearLit ? 1 : 0
                 color: Theme.blend(Theme.chip, Theme.tile, lit)
                 border.width: Theme.surfaceBorderWidth
-                border.color: clearArea.containsMouse ? Theme.surfaceBorderHover : Theme.surfaceBorder
+                border.color: root.clearLit ? Theme.surfaceBorderHover : Theme.surfaceBorder
                 opacity: root.n === 0 ? Theme.dimHint : 1
                 scale: clearScale.shaped
                 antialiasing: true
@@ -250,7 +283,7 @@ Pick {
                 ScaleSpring {
                     id: clearScale
                     size: Theme.centerBtn
-                    target: clearArea.pressed ? Theme.feedbackPressScale : clearArea.containsMouse ? Theme.feedbackHoverScale : 1
+                    target: clearArea.pressed ? Theme.feedbackPressScale : root.clearLit ? Theme.feedbackHoverScale : 1
                 }
 
                 Shape {
@@ -262,7 +295,7 @@ Pick {
 
                     ShapePath {
                         strokeWidth: Theme.iconStroke
-                        strokeColor: clearArea.containsMouse ? Theme.redSoft : Theme.fg
+                        strokeColor: root.clearLit ? Theme.redSoft : Theme.fg
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
@@ -297,7 +330,7 @@ Pick {
                 key: "key"
                 anchors.fill: parent
                 visible: root.n > 0
-                highlightOpacity: selShow.shaped
+                highlightOpacity: selShow.shaped * root.rowLit
 
                 Spring {
                     id: selShow

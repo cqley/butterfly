@@ -11,7 +11,7 @@ Singleton {
         if (k === Qt.Key_Escape)
             return "cancel"
         if (k === Qt.Key_Return || k === Qt.Key_Enter || !insert && k === Qt.Key_Space)
-            return "accept"
+            return !insert && e.modifiers & Qt.ShiftModifier ? "second" : "accept"
         if (!insert && (k === Qt.Key_Delete || k === Qt.Key_Backspace))
             return "delete"
         if (k === Qt.Key_Tab || c && k === Qt.Key_N)
@@ -43,7 +43,7 @@ Singleton {
 
     function run(e, map, mode) {
         const a = action(e, mode)
-        const f = map[a]
+        const f = a === "second" && !map.second ? map.accept : map[a]
         if (typeof f !== "function")
             return false
         e.accepted = true

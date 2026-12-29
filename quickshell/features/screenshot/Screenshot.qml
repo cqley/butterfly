@@ -170,6 +170,30 @@ Menu {
         curG = dragging ? snapEdge(Qt.point(gx, gy)) : Qt.point(gx, gy)
     }
 
+    function nudge(dx, dy) {
+        if (!picking)
+            return
+        const at = p => Quickshell.screens.find(s => p.x >= s.x && p.x <= s.x + s.width && p.y >= s.y && p.y <= s.y + s.height)
+        const here = at(curG)
+        const s = here || Theme.shellScreens[0]
+        if (!s)
+            return
+        const from = here ? curG : Qt.point(s.x + s.width / 2, s.y + s.height / 2)
+        const to = Qt.point(from.x + dx, from.y + dy)
+        const t = at(to) || s
+        const edge = dragging ? 0 : 1
+        curG = Qt.point(Math.max(t.x, Math.min(t.x + t.width - edge, to.x)), Math.max(t.y, Math.min(t.y + t.height - edge, to.y)))
+    }
+
+    function press() {
+        if (curG.x <= offscreen.x)
+            nudge(0, 0)
+        if (dragging)
+            endDrag()
+        else
+            beginDrag()
+    }
+
     function snapEdge(p) {
         const s = Quickshell.screens.find(s => p.x >= s.x && p.x < s.x + s.width && p.y >= s.y && p.y < s.y + s.height)
         if (!s)

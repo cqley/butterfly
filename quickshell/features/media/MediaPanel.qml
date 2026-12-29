@@ -1,6 +1,7 @@
 import qs.core
 import qs.motion
 import qs.ui
+import qs.features.notifications
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
@@ -12,7 +13,7 @@ Panel {
     readonly property real len: p && p.lengthSupported && p.length > 0 && p.length <= Theme.mediaLenCap ? p.length : 0
     readonly property real pos: p && p.positionSupported ? p.position : 0
     readonly property bool seekable: p !== null && p.canSeek && p.positionSupported && len > 0
-    readonly property bool raisable: p !== null && p.canRaise
+    readonly property bool raisable: p !== null && (p.canRaise || Media.nameFor(p) !== "")
     readonly property bool srcOn: p !== null && p.isPlaying
     readonly property string srcTitle: Media.title
     readonly property string srcArtist: p ? p.trackArtist || "" : ""
@@ -103,6 +104,15 @@ Panel {
             root.p.position = Math.max(0, Math.min(root.len, root.p.position + d * Theme.mediaSeekStep))
     }
 
+    function raise() {
+        if (!root.raisable)
+            return
+        if (root.p.canRaise)
+            root.p.raise()
+        Notifs.raise(root.p.desktopEntry, root.p.identity, root.p.trackTitle)
+        Modal.dismiss()
+    }
+
     function pad(n) {
         return n < 10 ? "0" + n : "" + n
     }
@@ -119,6 +129,7 @@ Panel {
 
     Keys.onPressed: e => Binds.run(e, {
         accept: playBtn.press,
+        second: root.raise,
         left: prevBtn.press,
         right: nextBtn.press,
         up: () => root.skip(1),
@@ -279,7 +290,7 @@ Panel {
         hoverEnabled: true
         acceptedButtons: root.raisable ? Qt.LeftButton : Qt.NoButton
         cursorShape: root.raisable ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: if (root.p !== null && root.p.canRaise) root.p.raise()
+        onClicked: root.raise()
     }
 
     Item {

@@ -61,7 +61,17 @@ Variants {
                 NumberAnimation { property: "opacity"; duration: Screenshot.holding ? 0 : Theme.fall; easing.type: Theme.ease }
             }
 
-            Keys.onEscapePressed: Screenshot.cancelRegion()
+            Keys.onPressed: e => {
+                const s = e.modifiers & Qt.ShiftModifier ? Theme.regionFineStep : e.modifiers & Qt.ControlModifier ? Theme.regionBigStep : Theme.regionStep
+                Binds.run(e, {
+                    cancel: () => Screenshot.cancelRegion(),
+                    accept: () => Screenshot.press(),
+                    left: () => Screenshot.nudge(-s, 0),
+                    right: () => Screenshot.nudge(s, 0),
+                    up: () => Screenshot.nudge(0, -s),
+                    down: () => Screenshot.nudge(0, s)
+                }, "hold")
+            }
 
             Rectangle {
                 anchors.fill: parent

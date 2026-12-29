@@ -17,6 +17,7 @@ Item {
     property bool bounces: true
     property bool pops: true
     property var lead: null
+    property bool selected: false
     signal activated
     signal toggled
 
@@ -52,6 +53,24 @@ Item {
     transform: Translate {
         x: cell.travelX
         y: cell.travelY
+    }
+
+    Rectangle {
+        x: cell.gap - Theme.dashSelPad
+        y: Theme.mid(cell.height, height)
+        width: cell.contentW + 2 * Theme.dashSelPad
+        height: Theme.dashGlyph + 2 * Theme.dashSelPad
+        radius: Theme.corner(height / 2)
+        color: Theme.selFill
+        border.width: Theme.surfaceBorderWidth
+        border.color: Theme.surfaceBorder
+        antialiasing: true
+        opacity: cell.selected ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on opacity {
+            NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
+        }
     }
 
     Item {

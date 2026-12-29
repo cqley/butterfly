@@ -902,6 +902,7 @@ Singleton {
     readonly property int trayRowPad: 2
     readonly property int trayCellW: traySelD + 2 * trayPad
     readonly property int trayRowH: traySelD + 2 * trayRowPad
+    readonly property int trayKeyScroll: 120
     readonly property int trayRows: netRows
     readonly property int trayEmptyW: 110
     readonly property int trayAttentionD: 6
@@ -983,6 +984,9 @@ Singleton {
     readonly property int screenshotSettleDelay: fall + speed + 40
     readonly property int regionMinSize: 4
     readonly property int regionShotWait: 34
+    readonly property int regionStep: 20
+    readonly property int regionFineStep: 1
+    readonly property int regionBigStep: 100
     readonly property real regionDim: 0.8
     readonly property int regionBorderWidth: 2
     readonly property int regionLabelGap: 8
@@ -1087,6 +1091,7 @@ Singleton {
     readonly property int dashRowGap: 4
     readonly property int dashStatusGap: cfg("dashStatusGap", 10, 4, 24)
     readonly property int dashGlyph: 14
+    readonly property int dashSelPad: 4
     readonly property real dashSwapScale: 0.6
     readonly property int dashSwapTurn: -40
     readonly property real dashNoteDot: 4

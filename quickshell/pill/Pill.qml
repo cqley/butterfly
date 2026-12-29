@@ -164,6 +164,14 @@ Item {
         islandPop.show(mode)
     }
 
+    function flip(e) {
+        if (e && e.isAutoRepeat)
+            return
+        if (islandPop.mode === "home")
+            morph.arm()
+        islandPop.go(islandPop.mode, islandPop.level > 1 ? 1 : 2)
+    }
+
     function showFace(name) {
         morph.arm()
         return islandPop.toggleFace(name)
@@ -893,14 +901,8 @@ Item {
                     Notifs.focusCurrent()
                     return
                 }
-                if (islandPop.dashShown) {
-                    morph.arm()
-                    islandPop.go("home", 2)
-                    return
-                }
-                if (islandPop.mediaShown) {
-                    morph.arm()
-                    islandPop.go("home", 1)
+                if (islandPop.dashShown || islandPop.mediaShown) {
+                    root.flip()
                     return
                 }
                 if (!root.modal)
@@ -927,6 +929,8 @@ Item {
             focus: shown
             onShownChanged: if (shown) strip.forceActiveFocus()
             Keys.onEscapePressed: Modal.dismiss()
+            Keys.onTabPressed: e => root.flip(e)
+            Keys.onBacktabPressed: e => root.flip(e)
         }
 
         Dash {
@@ -950,6 +954,8 @@ Item {
             focus: shown
             onShownChanged: if (shown) dash.forceActiveFocus()
             Keys.onEscapePressed: Modal.dismiss()
+            Keys.onTabPressed: e => root.flip(e)
+            Keys.onBacktabPressed: e => root.flip(e)
         }
 
         MediaPanel {
@@ -964,6 +970,8 @@ Item {
             focus: shown
             onShownChanged: if (shown) tune.forceActiveFocus()
             Keys.onEscapePressed: Modal.dismiss()
+            Keys.onTabPressed: e => root.flip(e)
+            Keys.onBacktabPressed: e => root.flip(e)
         }
 
         Calendar {
@@ -981,6 +989,8 @@ Item {
             focus: shown
             onShownChanged: if (shown) cal.forceActiveFocus()
             Keys.onEscapePressed: Modal.dismiss()
+            Keys.onTabPressed: e => root.flip(e)
+            Keys.onBacktabPressed: e => root.flip(e)
         }
 
         Note {
