@@ -1,6 +1,7 @@
 import qs.core
 import qs.motion
 import qs.ui
+import qs.styles.retro
 import QtQuick
 import QtQuick.Shapes
 
@@ -46,7 +47,7 @@ Item {
         return Math.max(0, Math.min(1, (Theme.mixerTrackH - root.base - y) / root.travel))
     }
 
-    onValueChanged: if (root.dragging) pos.land(root.value)
+    onValueChanged: if (root.dragging) pos.land(Theme.retroRest(root.value, root.travel))
 
     Behavior on dim {
         NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
@@ -54,7 +55,7 @@ Item {
 
     Spring {
         id: pos
-        target: root.value
+        target: Theme.retroRest(root.value, root.travel)
         response: Theme.mixerResponse
         damping: Theme.mixerDamping
         epsilon: Theme.springUnitEps
@@ -76,15 +77,18 @@ Item {
                 width: Theme.mixerTrackW
                 height: parent.height
                 radius: Theme.corner(width / 2)
-                color: Theme.chip
+                color: Theme.field
                 opacity: root.dim
                 antialiasing: true
+
+                Edge { sunk: true }
             }
 
             Rectangle {
-                x: root.trackX
+                x: root.trackX + Theme.retroCut
                 anchors.bottom: parent.bottom
-                width: Theme.mixerTrackW
+                anchors.bottomMargin: Theme.retroCut
+                width: Theme.mixerTrackW - 2 * Theme.retroCut
                 height: root.level > 0 ? root.base + root.level * root.travel : 0
                 radius: Theme.corner(width / 2)
                 property real hush: root.muted ? 1 : 0
@@ -103,9 +107,11 @@ Item {
                 width: Theme.mixerHandleW
                 height: Theme.mixerHandleH
                 radius: Theme.corner(height / 2)
-                color: Theme.fg
-                opacity: root.silent ? Theme.mixerZeroDim : root.live ? 1 : Theme.mixerKnobDim
+                color: Theme.retro ? Theme.blend(Theme.bg, Theme.retroKey, root.dim) : Theme.fg
+                opacity: Theme.retro ? 1 : root.silent ? Theme.mixerZeroDim : root.live ? 1 : Theme.mixerKnobDim
                 antialiasing: true
+
+                Edge {}
 
                 Behavior on opacity {
                     NumberAnimation { duration: Theme.glide; easing.type: Theme.ease }
@@ -119,13 +125,13 @@ Item {
                 onPressed: m => {
                     root.picked()
                     root.dragging = true
-                    pos.land(root.valueAt(m.y))
+                    pos.land(Theme.retroRest(root.valueAt(m.y), root.travel))
                     root.moved(root.valueAt(m.y))
                 }
                 onPositionChanged: m => {
                     if (!pressed)
                         return
-                    pos.land(root.valueAt(m.y))
+                    pos.land(Theme.retroRest(root.valueAt(m.y), root.travel))
                     root.moved(root.valueAt(m.y))
                 }
                 onReleased: root.dragging = false

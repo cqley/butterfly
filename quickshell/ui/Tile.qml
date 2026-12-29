@@ -1,5 +1,6 @@
 import qs.core
 import qs.motion
+import qs.styles.retro
 import QtQuick
 import QtQuick.Shapes
 
@@ -23,7 +24,7 @@ Rectangle {
     radius: Theme.inner(Theme.radius, Theme.pwPad)
     antialiasing: true
     color: on ? tone : Theme.chip
-    border.width: Theme.launchIconBorderWidth
+    border.width: Theme.retro ? 0 : Theme.launchIconBorderWidth
     border.color: on ? tone : Theme.launchIconBorder
     transformOrigin: Item.Center
     scale: scaleMotion.shaped
@@ -48,6 +49,8 @@ Rectangle {
         id: base
         anchors.fill: parent
     }
+
+    Edge { sunk: mouse.pressed }
 
     Shape {
         id: glyph

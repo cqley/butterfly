@@ -2,6 +2,7 @@ import qs.core
 import qs.motion
 import qs.ui
 import qs.features.notifications
+import qs.styles.retro
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
@@ -426,7 +427,7 @@ Panel {
             width: parent.width - 2 * x
             height: Theme.barH
             radius: Theme.corner(height / 2)
-            color: Theme.mediaTrack
+            color: Theme.retro ? Theme.retroWell : Theme.mediaTrack
             antialiasing: true
 
             Spring {
@@ -443,6 +444,8 @@ Panel {
                 color: Theme.accent
                 antialiasing: true
             }
+
+            Edge { sunk: true }
 
             MouseArea {
                 anchors.fill: parent

@@ -1,5 +1,6 @@
 import qs.core
 import qs.ui
+import qs.styles.retro
 import QtQuick
 import Quickshell
 
@@ -85,11 +86,13 @@ Pick {
             Rectangle {
                 anchors.fill: parent
                 radius: Theme.corner(height / 2)
-                color: Theme.chip
-                opacity: input.activeFocus ? Theme.launchSearchFocusOpacity : Theme.launchSearchOpacity
+                color: Theme.field
+                opacity: Theme.retro ? 1 : input.activeFocus ? Theme.launchSearchFocusOpacity : Theme.launchSearchOpacity
                 antialiasing: true
 
                 Behavior on opacity { NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease } }
+
+                Edge { sunk: true }
             }
 
             Item {

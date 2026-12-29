@@ -368,7 +368,19 @@ Singleton {
     readonly property color retroLight: mix(bg, fg, 0.4)
     readonly property color retroDark: mix(bg, black, 0.45)
     readonly property color retroShadow: mix(bg, black, 0.8)
+    readonly property color retroGlint: Qt.rgba(1, 1, 1, 0.4)
+    readonly property bool retroPale: fg.hslLightness < bg.hslLightness
+    readonly property color retroShade: bg.hslLightness < 0.1 ? Qt.rgba(1, 1, 1, 0.15) : Qt.rgba(0, 0, 0, 0.45)
+    readonly property color retroWell: retroPale ? mix(bg, white, 0.4) : mix(bg, black, 0.25)
+    readonly property color retroKey: mix(bg, fg, 0.2)
+    readonly property int retroCut: retro ? 1 : 0
+    readonly property string retroCheckPath: "M4 12.5L9.5 18L20 6.5"
+    readonly property color field: retro ? retroWell : chip
     readonly property real retroTextK: retro ? (capDrop(retroMetrics) - capDrop(baseMetrics)) / 100 : 0
+
+    function retroRest(v, travel) {
+        return retro && travel > 0 ? Math.round(v * travel) / travel : v
+    }
 
     function capDrop(m) {
         return (m.descent - m.ascent + m.capitalHeight) / 2
@@ -946,10 +958,10 @@ Singleton {
     readonly property int mixerColW: 54
     readonly property int mixerColGap: 16
     readonly property int mixerTrackH: cfg("mixerTrackH", 96, 48, 160)
-    readonly property int mixerTrackW: 3
+    readonly property int mixerTrackW: retro ? 5 : 3
     readonly property real mixerKnobDim: 0.85
     readonly property int mixerHandleW: 13
-    readonly property int mixerHandleH: 3
+    readonly property int mixerHandleH: retro ? 7 : 3
     readonly property int mixerIconBox: 24
     readonly property int mixerIcon: 16
     readonly property int mixerGap: 10
@@ -1230,25 +1242,29 @@ Singleton {
     readonly property real settingsContentScaleFrom: 0.97
     readonly property real settingsMoveResponse: 0.2
     readonly property real settingsMoveDamping: springDamping
-    readonly property int settingsToggleW: 34
-    readonly property int settingsToggleH: 20
+    readonly property int settingsToggleW: retro ? 16 : 34
+    readonly property int settingsToggleH: retro ? 16 : 20
     readonly property int settingsToggleKnob: 16
+    readonly property int settingsCheck: 12
+    readonly property real settingsCheckStroke: 2
     readonly property int settingsDotD: 16
     readonly property int settingsDotGap: 10
     readonly property int settingsDotRingPad: 3
     readonly property int settingsSliderH: 4
     readonly property int settingsSliderKnobD: 10
+    readonly property int settingsSliderKnobW: retro ? 8 : settingsSliderKnobD
+    readonly property int settingsSliderKnobH: retro ? 16 : settingsSliderKnobD
     readonly property int settingsSliderHitPad: 8
     readonly property int settingsFieldH: 26
     readonly property int settingsFieldW: 140
     readonly property int settingsPathW: 200
-    readonly property color settingsFieldBg: veil(settingsBg, 0.13)
+    readonly property color settingsFieldBg: retro ? retroWell : veil(settingsBg, 0.13)
     readonly property int settingsSliderW: 120
-    readonly property int settingsSegW: 190
+    readonly property int settingsSegW: retro ? 192 : 190
     readonly property int settingsSegH: settingsRowH - 10
     readonly property int settingsSegRadius: inner(settingsCardRadius, 4)
     readonly property int settingsSegPadX: 10
-    readonly property color settingsSegBg: veil(settingsBg, 0.04)
+    readonly property color settingsSegBg: retro ? retroWell : veil(settingsBg, 0.04)
     readonly property real settingsFocusWidth: 1.5
     readonly property int settingsFocusPad: 3
     readonly property int settingsFocusRadius: corner(7)

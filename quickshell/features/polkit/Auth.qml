@@ -1,6 +1,7 @@
 import qs.core
 import qs.motion
 import qs.ui
+import qs.styles.retro
 import QtQuick
 import QtQuick.Shapes
 
@@ -226,12 +227,17 @@ Panel {
                 width: parent.width
                 height: Theme.authFieldH
                 radius: Theme.authFieldR
-                color: Theme.chip
+                color: Theme.field
                 border.width: Theme.surfaceBorderWidth
                 border.color: root.slip ? Theme.red : input.activeFocus ? Theme.accent : Theme.surfaceBorder
                 antialiasing: true
 
                 Behavior on border.color { ColorAnimation { duration: Theme.feedbackDuration } }
+
+                Edge {
+                    visible: !root.slip && !input.activeFocus
+                    sunk: true
+                }
 
                 TextInput {
                     id: input
@@ -363,6 +369,8 @@ Panel {
                         target: cancelArea.pressed ? Theme.feedbackPressScale : cancelArea.containsMouse ? Theme.feedbackHoverScale : 1
                     }
 
+                    Edge { sunk: cancelArea.pressed }
+
                     Behavior on lit { NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease } }
 
                     Shape {
@@ -403,6 +411,8 @@ Panel {
                     scale: okScale.shaped
                     antialiasing: true
                     transformOrigin: Item.Center
+
+                    Edge { sunk: okArea.pressed }
 
                     ScaleSpring {
                         id: okScale

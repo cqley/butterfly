@@ -1,6 +1,7 @@
 import qs.core
 import qs.motion
 import qs.ui
+import qs.styles.retro
 import QtQuick
 import QtQuick.Shapes
 
@@ -180,10 +181,12 @@ Pick {
                 property real lit: root.dndLit ? 1 : 0
                 property real on: Notifs.dnd ? 1 : 0
                 color: Theme.blend(Theme.blend(Theme.chip, Theme.tile, lit), Theme.blend(Theme.dndTone, Theme.dndToneHover, lit), on)
-                border.width: Theme.surfaceBorderWidth
+                border.width: Theme.retro ? 0 : Theme.surfaceBorderWidth
                 border.color: root.dndLit ? Theme.surfaceBorderHover : Theme.surfaceBorder
                 scale: dndScale.shaped
                 antialiasing: true
+
+                Edge { sunk: dndArea.pressed || Notifs.dnd }
 
                 Behavior on lit {
                     NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }
@@ -262,11 +265,13 @@ Pick {
                 radius: Theme.corner(width / 2)
                 property real lit: root.clearLit ? 1 : 0
                 color: Theme.blend(Theme.chip, Theme.tile, lit)
-                border.width: Theme.surfaceBorderWidth
+                border.width: Theme.retro ? 0 : Theme.surfaceBorderWidth
                 border.color: root.clearLit ? Theme.surfaceBorderHover : Theme.surfaceBorder
                 opacity: root.n === 0 ? Theme.dimHint : 1
                 scale: clearScale.shaped
                 antialiasing: true
+
+                Edge { sunk: clearArea.pressed }
 
                 Behavior on lit {
                     NumberAnimation { duration: Theme.feedbackDuration; easing.type: Theme.ease }

@@ -1,5 +1,6 @@
 import qs.core
 import qs.ui
+import qs.styles.retro
 import QtQuick
 
 Rectangle {
@@ -16,6 +17,8 @@ Rectangle {
     antialiasing: true
 
     onTextChanged: if (!input.activeFocus) input.text = root.text
+
+    Edge { sunk: true }
 
     SettingsFocus {
         radius: root.radius + Theme.corner(Theme.settingsFocusPad)

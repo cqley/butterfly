@@ -1,6 +1,7 @@
 import qs.core
 import qs.motion
 import qs.ui
+import qs.styles.retro
 import QtQuick
 
 Pick {
@@ -394,8 +395,10 @@ Pick {
                         width: fields.width
                         height: Theme.netFieldH
                         radius: Theme.corner(height / 2)
-                        color: Theme.chip
+                        color: Theme.field
                         antialiasing: true
+
+                        Edge { sunk: true }
 
                         Rectangle {
                             anchors.fill: parent

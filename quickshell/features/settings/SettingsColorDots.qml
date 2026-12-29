@@ -1,4 +1,5 @@
 import qs.core
+import qs.styles.retro
 import QtQuick
 
 FocusScope {
@@ -54,9 +55,11 @@ FocusScope {
                     height: Theme.settingsDotD
                     radius: Theme.corner(width / 2)
                     color: dot.modelData
-                    border.width: Theme.surfaceBorderWidth
+                    border.width: Theme.retro ? 0 : Theme.surfaceBorderWidth
                     border.color: Theme.surfaceBorder
                     antialiasing: true
+
+                    Edge { sunk: true }
 
                     Rectangle {
                         anchors.centerIn: parent

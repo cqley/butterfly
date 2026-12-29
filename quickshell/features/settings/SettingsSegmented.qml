@@ -1,6 +1,7 @@
 import qs.core
 import qs.motion
 import qs.ui
+import qs.styles.retro
 import QtQuick
 
 Rectangle {
@@ -33,6 +34,8 @@ Rectangle {
         }, "hold")
     }
 
+    Edge { sunk: true }
+
     SettingsFocus {
         radius: root.radius + Theme.corner(Theme.settingsFocusPad)
         focused: root.activeFocus
@@ -48,12 +51,15 @@ Rectangle {
     }
 
     Rectangle {
-        x: root.segW * thumb.value
-        width: root.segW
-        height: parent.height
+        x: root.segW * thumb.value + Theme.retroCut
+        y: Theme.retroCut
+        width: root.segW - 2 * Theme.retroCut
+        height: parent.height - 2 * Theme.retroCut
         radius: parent.radius
-        color: Theme.settingsTrack
+        color: Theme.retro ? Theme.retroKey : Theme.settingsTrack
         antialiasing: true
+
+        Edge {}
     }
 
     Row {

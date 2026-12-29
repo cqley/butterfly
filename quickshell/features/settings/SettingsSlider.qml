@@ -1,5 +1,6 @@
 import qs.core
 import qs.motion
+import qs.styles.retro
 import QtQuick
 
 Item {
@@ -17,14 +18,14 @@ Item {
     readonly property real axis: root.trackY + Theme.settingsSliderH / 2
 
     width: Theme.settingsSliderW
-    height: Theme.settingsSliderKnobD
+    height: Theme.settingsSliderKnobH
     activeFocusOnTab: true
 
-    onRatioChanged: if (drag.pressed) pos.land(root.ratio)
+    onRatioChanged: if (drag.pressed) pos.land(Theme.retroRest(root.ratio, root.width - Theme.settingsSliderKnobW))
 
     Spring {
         id: pos
-        target: root.ratio
+        target: Theme.retroRest(root.ratio, root.width - Theme.settingsSliderKnobW)
         response: Theme.settingsMoveResponse
         damping: Theme.settingsMoveDamping
         epsilon: Theme.springUnitEps
@@ -73,7 +74,7 @@ Item {
         width: parent.width
         height: Theme.settingsSliderH
         radius: Theme.corner(height / 2)
-        color: Theme.settingsTrack
+        color: Theme.retro ? Theme.retroWell : Theme.settingsTrack
         antialiasing: true
 
         Rectangle {
@@ -83,21 +84,25 @@ Item {
             color: Theme.accent
             antialiasing: true
         }
+
+        Edge { sunk: true }
     }
 
     Rectangle {
         x: pos.value * (root.width - width)
         y: root.axis - height / 2
-        width: Theme.settingsSliderKnobD
-        height: Theme.settingsSliderKnobD
+        width: Theme.settingsSliderKnobW
+        height: Theme.settingsSliderKnobH
         radius: Theme.corner(width / 2)
-        color: Theme.knobInk
+        color: Theme.retro ? Theme.retroKey : Theme.knobInk
         antialiasing: true
         scale: knobScale.shaped
 
+        Edge {}
+
         ScaleSpring {
             id: knobScale
-            size: Theme.settingsSliderKnobD
+            size: Theme.settingsSliderKnobH
             target: drag.pressed ? Theme.feedbackPressScale : 1
         }
     }

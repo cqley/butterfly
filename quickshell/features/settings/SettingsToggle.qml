@@ -1,6 +1,8 @@
 import qs.core
 import qs.motion
+import qs.styles.retro
 import QtQuick
+import QtQuick.Shapes
 
 Rectangle {
     id: root
@@ -17,7 +19,7 @@ Rectangle {
     width: Theme.settingsToggleW
     height: Theme.settingsToggleH
     radius: Theme.corner(height / 2)
-    color: Theme.blend(Theme.settingsTrack, Theme.accent, root.lit)
+    color: Theme.retro ? Theme.retroWell : Theme.blend(Theme.settingsTrack, Theme.accent, root.lit)
     antialiasing: true
     activeFocusOnTab: true
 
@@ -48,7 +50,29 @@ Rectangle {
         rest: Theme.springUnitStop
     }
 
+    Edge { sunk: true }
+
+    Shape {
+        anchors.centerIn: parent
+        width: Theme.iconGrid
+        height: Theme.iconGrid
+        scale: Theme.settingsCheck / Theme.iconGrid
+        visible: Theme.retro
+        opacity: root.lit
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            strokeWidth: Theme.glyphStroke(Theme.settingsCheck, Theme.settingsCheckStroke)
+            strokeColor: Theme.accent
+            fillColor: "transparent"
+            capStyle: ShapePath.FlatCap
+            joinStyle: ShapePath.MiterJoin
+            PathSvg { path: Theme.retroCheckPath }
+        }
+    }
+
     Rectangle {
+        visible: !Theme.retro
         x: root.gap + knob.value * (root.width - width - 2 * root.gap)
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.settingsToggleKnob
@@ -64,6 +88,7 @@ Rectangle {
 
     MouseArea {
         anchors.fill: parent
+        anchors.margins: Theme.retro ? -Theme.settingsSliderHitPad : 0
         cursorShape: Qt.PointingHandCursor
         onClicked: {
             Settings.keyNav = false

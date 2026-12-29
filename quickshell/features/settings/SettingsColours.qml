@@ -99,7 +99,7 @@ Column {
         SettingsRow {
             label: "white knobs"
             token: "whiteKnobs"
-            off: Theme.paper ? "off in paper mode" : ""
+            off: Theme.retro ? "off in retro mode" : Theme.paper ? "off in paper mode" : ""
 
             SettingsToggle {
                 checked: Theme.whiteKnobs
