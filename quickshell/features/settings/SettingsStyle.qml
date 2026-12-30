@@ -84,19 +84,6 @@ Column {
                 }
             }
         }
-
-        SettingsRow {
-            label: "japanese"
-            token: "japanese"
-
-            SettingsToggle {
-                checked: Theme.japanese
-                onToggled: on => {
-                    Cfg.set("japanese", on)
-                    Cfg.flush()
-                }
-            }
-        }
     }
 
     SettingsGroup {

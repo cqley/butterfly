@@ -3,7 +3,7 @@ import QtQuick
 
 Text {
     color: Theme.fg
-    font.family: Theme.font
+    font.family: Lang.face(text, Theme.font)
     font.pixelSize: Theme.fsM
     font.weight: Font.Medium
     renderType: Text.QtRendering

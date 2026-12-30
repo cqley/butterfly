@@ -7,7 +7,7 @@ Text {
     height: parent.height
     verticalAlignment: Text.AlignVCenter
     color: Theme.clockInk
-    font.family: Theme.wideFont
+    font.family: Lang.face(text, Theme.wideFont)
     font.pixelSize: Theme.widePx
     font.features: Theme.tabular
     renderType: Text.QtRendering

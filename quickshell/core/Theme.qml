@@ -17,7 +17,7 @@ Singleton {
     readonly property string font: retro ? retroFont : fontVariable ? "Inter Variable" : "Inter"
     readonly property real fontScale: cfg("fontScale", 1, 0.8, 1.4)
     readonly property var tabular: ({ "tnum": 1 })
-    readonly property bool japanese: cfg("japanese", false)
+    readonly property string language: cfg("language", "en", ["en", "ja", "zh"])
     readonly property int jobLimit: 15000
     readonly property int jobKill: 3000
     readonly property int jobStart: 500

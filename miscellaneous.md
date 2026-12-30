@@ -35,7 +35,7 @@ programs.butterfly.live = true; # run ~/.config/quickshell instead of the pinned
 | power profiles                | `power-profiles-daemon`                                     |
 | visualizer                    | `cava`, has a fallback without it                           |
 | retro mode                    | `Courier Prime` font                                        |
-| japanese                      | a japanese font, like `Noto Sans CJK JP`                    |
+| japanese, chinese             | a cjk font, like `Noto Sans CJK`                            |
 
 ## controls
 
